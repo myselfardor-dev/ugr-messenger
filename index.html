@@ -365,6 +365,14 @@ body{background:radial-gradient(ellipse at 10% 0%,#22204244,transparent 38%),rad
 .gift-scene{height:156px}
 @media(max-width:680px){.gift-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.gift-card{padding:10px}.gift-scene{height:128px}}
 @media(max-width:360px){.gift-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.gift-card{padding:8px}.gift-description{font-size:11px}}
+
+/* Real illustrated UGR collection gifts */
+.gift-object-real{width:112px;height:124px;display:grid;place-items:center;filter:drop-shadow(0 12px 12px #0009)}
+.gift-real-art{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--ga),transparent 58%))}
+.gift-golden_duck{--ga:#ffbd42;--gb:#a94c12}
+.gift-myselvor{--ga:#d7d9e8;--gb:#55596d}
+.gift-reveal .gift-object-real{width:190px;height:210px}
+.gift-collection-item .gift-object-real{width:68px;height:76px;margin:0 auto}
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -806,7 +814,11 @@ function playGiftReveal(g,caption){
  for(let i=0;i<22;i++){const p=document.createElement('i');p.className='gift-reveal-particle';p.style.left='50%';p.style.top='48%';p.style.setProperty('--dx',(Math.random()*360-180)+'px');p.style.setProperty('--dy',(Math.random()*360-180)+'px');p.style.animationDelay=(Math.random()*.35)+'s';layer.append(p)}
  const close=()=>layer.remove();layer.querySelector('.gift-reveal-close').onclick=close;layer.addEventListener('click',e=>{if(e.target===layer)close()});document.body.append(layer);setTimeout(()=>{if(layer.isConnected)close()},6500);
 }
-function giftVisual(key,emoji){return '<div class="gift-scene gift-'+escapeHtml(key||'gift')+'"><div class="gift-aura"></div><div class="gift-object"><div class="gift-lid"></div><div class="gift-box"></div><div class="gift-ribbon"></div><div class="gift-bow"></div><div class="gift-emblem">'+escapeHtml(emoji||'🎁')+'</div></div><i class="gift-spark s1"></i><i class="gift-spark s2"></i><i class="gift-spark s3"></i></div>'}
+function giftVisual(key,emoji){
+ const art={'golden_duck':'assets/ugr-duck-gift.webp','myselvor':'assets/myselvor-gift.webp'}[key];
+ const object=art?'<img class="gift-real-art" src="'+art+'" alt="" loading="lazy">':'<div class="gift-lid"></div><div class="gift-box"></div><div class="gift-ribbon"></div><div class="gift-bow"></div><div class="gift-emblem">'+escapeHtml(emoji||'🎁')+'</div>';
+ return '<div class="gift-scene gift-'+escapeHtml(key||'gift')+'"><div class="gift-aura"></div><div class="gift-object'+(art?' gift-object-real':'')+'">'+object+'</div><i class="gift-spark s1"></i><i class="gift-spark s2"></i><i class="gift-spark s3"></i></div>'
+}
 async function openGiftShop(){
  $('modalTitle').textContent='🎁 UGR Gifts';$('modalBody').innerHTML='<div class="muted">Загружаем подарки…</div>';$('modal').classList.remove('hidden');
  try{const [cat]=await Promise.all([sb.from('ugr_gift_catalog').select('gift_key,title,emoji,description,price_xp,rarity').eq('active',true).order('sort_order')]);if(cat.error)throw cat.error;giftCatalog=cat.data||[];const xp=await refreshMyXp();
