@@ -461,9 +461,9 @@ async function submitPhoneAuth(){
  $('authError').textContent='';
  try{
   if(!phoneOtpPending){
-   const phone=$('phone').value.replace(/[\\s()-]/g,'');
+   const phone=$('phone').value.replace(/[\s()-]/g,'');
    const username=$('phoneUsername').value.trim().toLowerCase();
-   if(!/^\\+[1-9]\\d{7,14}$/.test(phone))throw Error('Укажи номер в международном формате, например +79001234567.');
+   if(!/^\+[1-9]\d{7,14}$/.test(phone))throw Error('Укажи номер в международном формате, например +79001234567.');
    if(phoneAuthMode==='signup'&&!/^[a-z0-9_]{3,20}$/.test(username))throw Error('Ник: 3–20 символов, латиница, цифры или _.');
    const {error}=await sb.auth.signInWithOtp({phone,options:{shouldCreateUser:phoneAuthMode==='signup',data:phoneAuthMode==='signup'?{username}:undefined}});
    if(error)throw error;
@@ -474,7 +474,7 @@ async function submitPhoneAuth(){
    $('authError').textContent='Код отправлен. Проверь SMS и введи 6 цифр.';
   }else{
    const token=$('phoneCode').value.trim();
-   if(!/^\\d{6}$/.test(token))throw Error('Введи шестизначный код из SMS.');
+   if(!/^\d{6}$/.test(token))throw Error('Введи шестизначный код из SMS.');
    const {data,error}=await sb.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});
    if(error)throw error;
    if(!data.session||!data.user)throw Error('Код принят, но сессия не создана. Попробуй войти ещё раз.');
@@ -503,7 +503,7 @@ async function loadProfile(){
  const {data,error}=await sb.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
  if(error)throw error;profile=data;
  if(!profile){toast('Профиль не найден. Проверь SQL-настройку в Supabase.');return}
- $('myName').textContent='@'+profile.username;$('myEmail').textContent=currentUser.email||'';renderAvatar($('myAvatar'),profile);
+ $('myName').textContent='@'+profile.username;$('myEmail').textContent=currentUser.email||currentUser.phone||'';renderAvatar($('myAvatar'),profile);
 }
 async function updateMyLastSeen(){
  if(!currentUser||!sb)return;const stamp=new Date().toISOString();
