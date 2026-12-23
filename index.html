@@ -358,6 +358,13 @@ body{background:radial-gradient(ellipse at 10% 0%,#22204244,transparent 38%),rad
 .auth-method.active{background:rgba(133,92,205,.28);color:var(--text,#fff);box-shadow:0 1px 5px rgba(0,0,0,.12)}
 #phoneAuthFields{display:flex;flex-direction:column;gap:10px}
 #emailAuthFields{display:flex;flex-direction:column;gap:10px}
+
+/* UGR GIFTS — three-column catalog */
+.gift-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gift-card{padding:12px}
+.gift-scene{height:156px}
+@media(max-width:680px){.gift-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.gift-card{padding:10px}.gift-scene{height:128px}}
+@media(max-width:360px){.gift-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.gift-card{padding:8px}.gift-description{font-size:11px}}
 </style>
 </head>
 <body><div id="authScreen" class="screen">
