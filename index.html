@@ -283,6 +283,50 @@ body{background:radial-gradient(ellipse at 10% 0%,#22204244,transparent 38%),rad
 .gift-collection-item .gift-scene{height:104px;margin:0 -3px 7px}.gift-collection-item .gift-object{transform:scale(.78)}.gift-collection-item .gift-emblem{font-size:22px}.gift-history-row .gift-scene{width:84px;height:84px;flex:none;margin:0}.gift-history-row .gift-object{transform:scale(.65)}
 @media(prefers-reduced-motion:reduce){.gift-object,.gift-emblem,.gift-aura,.gift-scene:before,.gift-scene:after,.gift-spark{animation:none!important}}
 
+/* UGR GIFTS — enhanced collectible animation layer */
+.gift-card{transform-style:preserve-3d}
+.gift-card:before{content:"";position:absolute;z-index:8;inset:-70% -35%;pointer-events:none;background:linear-gradient(112deg,transparent 42%,#ffffff0d 48%,#fff5 50%,#ffffff0d 52%,transparent 58%);transform:translateX(-65%) rotate(12deg);transition:transform .8s ease}
+.gift-card:hover:before{transform:translateX(65%) rotate(12deg)}
+.gift-scene{perspective:700px}
+.gift-scene:after{box-shadow:0 0 22px color-mix(in srgb,var(--ga),transparent 75%)}
+.gift-object{transform-style:preserve-3d;will-change:transform}
+.gift-box{overflow:hidden}
+.gift-box:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,#fff4 48%,transparent 72%);transform:translateX(-130%);animation:giftShimmer 3.8s ease-in-out infinite}
+.gift-lid{transform-origin:12% 100%;animation:giftLidHover 3.2s ease-in-out infinite}
+.gift-bow{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ga),transparent 35%))}
+.gift-scene:before{box-shadow:0 0 20px color-mix(in srgb,var(--ga),transparent 75%)}
+.gift-scene:after{border-style:dashed;opacity:.7}
+.gift-card .gift-scene{transition:filter .3s ease,transform .3s ease}
+.gift-card:hover .gift-scene{filter:saturate(1.25) brightness(1.12)}
+.gift-card:hover .gift-object{animation:giftShowcase .85s ease-in-out, giftFloat 3.2s .85s ease-in-out infinite}
+.gift-card:active{transform:translateY(-1px) scale(.985)}
+.gift-rarity{display:flex;align-items:center;gap:6px}
+.gift-rarity:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
+.gift-card.rarity-редкий,.gift-collection-item.rarity-редкий{border-color:#4c9bd0!important}
+.gift-card.rarity-эпический,.gift-collection-item.rarity-эпический{border-color:#a16be8!important}
+.gift-card.rarity-легендарный,.gift-collection-item.rarity-легендарный{border-color:#d6a64d!important;box-shadow:0 0 22px #e8b94c18,inset 0 0 18px #e8b94c0a}
+.gift-card.rarity-легендарный .gift-rarity{color:#ffd477}
+.gift-card.rarity-эпический .gift-rarity{color:#c79aff}
+.gift-card.rarity-редкий .gift-rarity{color:#83d6ff}
+.gift-reveal{position:fixed;inset:0;z-index:120;background:radial-gradient(ellipse at center,#35234deF,#080810f5 72%);display:grid;place-items:center;padding:24px;animation:giftRevealBg .35s ease-out}
+.gift-reveal-inner{width:min(420px,100%);text-align:center;animation:giftRevealIn .7s cubic-bezier(.16,1.3,.3,1)}
+.gift-reveal .gift-scene{height:250px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--ga),transparent 78%),transparent 65%)}
+.gift-reveal .gift-object{transform:scale(1.7);animation:giftRevealObject 1.15s cubic-bezier(.2,.8,.2,1) both}
+.gift-reveal .gift-emblem{font-size:34px}
+.gift-reveal-title{font-size:22px;font-weight:900;margin-top:12px;text-shadow:0 0 22px #b58aff66}
+.gift-reveal-caption{color:#b8adc9;font-size:12px;margin-top:7px}
+.gift-reveal-close{margin-top:20px;padding:11px 22px;border-radius:12px;background:#704ac0;font-weight:800}
+.gift-reveal-particle{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px #b78aff;animation:giftParticle 1.8s ease-out forwards}
+@keyframes giftShimmer{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+@keyframes giftLidHover{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes giftShowcase{0%{transform:scale(1) rotateY(0)}45%{transform:scale(1.16) rotateY(24deg) rotateZ(-4deg)}100%{transform:scale(1) rotateY(0)}}
+@keyframes giftRevealBg{from{opacity:0}to{opacity:1}}
+@keyframes giftRevealIn{from{opacity:0;transform:translateY(28px) scale(.72)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes giftRevealObject{0%{transform:scale(.3) rotateY(-100deg);filter:brightness(2)}65%{transform:scale(1.85) rotateY(18deg)}100%{transform:scale(1.7) rotateY(0)}}
+@keyframes giftParticle{0%{opacity:0;transform:translate(0,0) scale(.2)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
+@media(prefers-reduced-motion:reduce){.gift-card:before,.gift-box:after,.gift-lid,.gift-reveal-particle{animation:none!important}.gift-reveal-inner{animation:none!important}.gift-reveal .gift-object{animation:none!important}}
+
+
 /* UGR animated profile identity */
 .avatar,.profilepic,.profile-hero-avatar,.profile-preview-avatar{position:relative;isolation:isolate}
 .avatar-frame-neon,.profilepic.avatar-frame-neon,.profile-hero-avatar.avatar-frame-neon,.profile-preview-avatar.avatar-frame-neon{outline:2px solid #9b75ff;box-shadow:0 0 0 3px #9b75ff33,0 0 16px #9b75ff99}
@@ -749,12 +793,18 @@ async function refreshMyXp(){
  const {data,error}=await sb.from('user_xp').select('xp').eq('user_id',currentUser.id).maybeSingle();
  if(error){console.warn('XP balance:',error.message);return totalXp}totalXp=Number(data?.xp||0);return totalXp;
 }
+function playGiftReveal(g,caption){
+ const layer=document.createElement('div');layer.className='gift-reveal';
+ layer.innerHTML='<div class="gift-reveal-inner">'+giftVisual(g.gift_key,g.emoji)+'<div class="gift-reveal-title">'+escapeHtml(g.title||'Подарок')+'</div><div class="gift-reveal-caption">'+escapeHtml(caption||'Новый подарок')+'</div><button class="gift-reveal-close" type="button">Продолжить</button></div>';
+ for(let i=0;i<22;i++){const p=document.createElement('i');p.className='gift-reveal-particle';p.style.left='50%';p.style.top='48%';p.style.setProperty('--dx',(Math.random()*360-180)+'px');p.style.setProperty('--dy',(Math.random()*360-180)+'px');p.style.animationDelay=(Math.random()*.35)+'s';layer.append(p)}
+ const close=()=>layer.remove();layer.querySelector('.gift-reveal-close').onclick=close;layer.addEventListener('click',e=>{if(e.target===layer)close()});document.body.append(layer);setTimeout(()=>{if(layer.isConnected)close()},6500);
+}
 function giftVisual(key,emoji){return '<div class="gift-scene gift-'+escapeHtml(key||'gift')+'"><div class="gift-aura"></div><div class="gift-object"><div class="gift-lid"></div><div class="gift-box"></div><div class="gift-ribbon"></div><div class="gift-bow"></div><div class="gift-emblem">'+escapeHtml(emoji||'🎁')+'</div></div><i class="gift-spark s1"></i><i class="gift-spark s2"></i><i class="gift-spark s3"></i></div>'}
 async function openGiftShop(){
  $('modalTitle').textContent='🎁 UGR Gifts';$('modalBody').innerHTML='<div class="muted">Загружаем подарки…</div>';$('modal').classList.remove('hidden');
  try{const [cat]=await Promise.all([sb.from('ugr_gift_catalog').select('gift_key,title,emoji,description,price_xp,rarity').eq('active',true).order('sort_order')]);if(cat.error)throw cat.error;giftCatalog=cat.data||[];const xp=await refreshMyXp();
   $('modalBody').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><div class="muted">Покупай подарки за ежедневные и накопленные XP.</div><strong id="giftXpBalance">⭐ ${xp} XP</strong></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="smallbtn" id="giftHistoryButton">История подарков</button></div><div class="gift-grid" id="giftGrid"></div>`;
-  $('giftHistoryButton').onclick=openGiftHistory;const grid=$('giftGrid');giftCatalog.forEach(g=>{const card=document.createElement('div');card.className='gift-card';card.innerHTML=`<div class="gift-rarity">${escapeHtml(g.rarity||'Обычный')}</div>${giftVisual(g.gift_key,g.emoji)}<div class="gift-title">${escapeHtml(g.title)}</div><div class="gift-description">${escapeHtml(g.description||'Подарок для профиля')}</div><div class="gift-price">⭐ ${Number(g.price_xp)} XP</div><button class="smallbtn">Подарить</button>`;card.querySelector('button').onclick=()=>openGiftRecipient(g.gift_key);grid.append(card)});
+  $('giftHistoryButton').onclick=openGiftHistory;const grid=$('giftGrid');giftCatalog.forEach(g=>{const card=document.createElement('div');card.className='gift-card rarity-'+String(g.rarity||'обычный').toLowerCase().replace(/[^а-яa-z0-9_-]/g,'');card.innerHTML=`<div class="gift-rarity">${escapeHtml(g.rarity||'Обычный')}</div>${giftVisual(g.gift_key,g.emoji)}<div class="gift-title">${escapeHtml(g.title)}</div><div class="gift-description">${escapeHtml(g.description||'Подарок для профиля')}</div><div class="gift-price">⭐ ${Number(g.price_xp)} XP</div><button class="smallbtn">Подарить</button>`;card.querySelector('button').onclick=()=>openGiftRecipient(g.gift_key);grid.append(card)});
   if(!giftCatalog.length)grid.textContent='Каталог пока пуст.';
  }catch(e){$('modalBody').textContent='Не удалось загрузить магазин: '+(e.message||e)}
 }
@@ -766,7 +816,7 @@ async function openGiftRecipient(giftKey){
 }
 async function sendUgrGift(giftKey,recipientId,username){
  const g=giftCatalog.find(x=>x.gift_key===giftKey);if(!g)return;if(!confirm(`Отправить «${g.title}» пользователю @${username||'пользователь'} за ${g.price_xp} XP?`))return;
- try{const {data,error}=await sb.rpc('send_ugr_gift',{p_gift_key:giftKey,p_recipient_id:recipientId,p_message:null});if(error)throw error;const result=Array.isArray(data)?data[0]:data;totalXp=Number(result?.remaining_xp??totalXp);toast(`🎁 Подарок отправлен пользователю @${username||'пользователь'}!`);openGiftShop();}
+ try{const {data,error}=await sb.rpc('send_ugr_gift',{p_gift_key:giftKey,p_recipient_id:recipientId,p_message:null});if(error)throw error;const result=Array.isArray(data)?data[0]:data;totalXp=Number(result?.remaining_xp??totalXp);playGiftReveal(g,`Подарок отправлен пользователю @${username||'пользователь'}`);toast(`🎁 Подарок отправлен пользователю @${username||'пользователь'}!`);openGiftShop();}
  catch(e){toast('Не удалось отправить подарок: '+(e.message||e))}
 }
 async function loadGiftCollection(container,userId){
