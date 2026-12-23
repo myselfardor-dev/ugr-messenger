@@ -361,6 +361,27 @@ body{background:radial-gradient(ellipse at 10% 0%,#22204244,transparent 38%),rad
 .top10-row .rank-xp{color:#7de4ff;text-shadow:0 0 10px #24cfff66;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.avatar-animated-pulse,.avatar-animated-orbit,.avatar-animated-glitch{animation:none!important}}
 
+
+/* UGR SOCIAL HOME — VK-inspired navigation and feed shell */
+.home-screen{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;overflow:hidden;background:#101116;color:#f5f4fa}
+.home-header{height:72px;flex:none;display:flex;align-items:center;gap:13px;padding:0 22px;border-bottom:1px solid #292a35;background:#15161d}
+.home-brand{display:flex;align-items:center;gap:11px;flex:1;min-width:0}.home-brand img{width:39px;height:39px;border-radius:13px;object-fit:cover}.home-brand-title{font-size:21px;font-weight:850;letter-spacing:.2px}.home-brand-sub{font-size:11px;color:#9293a3}
+.home-head-action{width:42px;height:42px;border-radius:50%;background:#242530;color:#f4f1ff;font-size:22px}
+.home-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px max(16px,calc((100% - 900px)/2)) 24px}
+.home-stories{display:flex;gap:17px;overflow-x:auto;padding:2px 2px 16px;scrollbar-width:none}.home-stories::-webkit-scrollbar{display:none}
+.home-story{width:88px;flex:none;text-align:center;background:none;padding:0;color:#e9e8ef}.home-story-ring{width:78px;height:78px;border-radius:50%;padding:3px;margin:0 auto 7px;background:linear-gradient(145deg,#bd69ff,#6639df 55%,#30214f);display:grid;place-items:center}.home-story:first-child .home-story-ring{background:#292a33}.home-story-inner{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#22232c;border:3px solid #101116;font-size:27px;font-weight:800}.home-story-inner img{width:100%;height:100%;object-fit:cover}.home-story-label{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-section-head{display:flex;align-items:center;justify-content:space-between;margin:9px 2px 12px}.home-section-head strong{font-size:18px}.home-muted{color:#9293a3;font-size:12px}
+.home-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}.home-shortcut{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border:1px solid #2b2c39;border-radius:16px;background:linear-gradient(135deg,#20212c,#191a22);min-width:0}.home-shortcut-icon{width:43px;height:43px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#6e49cb,#39266d);font-size:21px}.home-shortcut strong{display:block;font-size:13px}.home-shortcut small{display:block;color:#9b9bab;font-size:11px;margin-top:3px}
+.home-composer{display:flex;align-items:center;gap:11px;padding:13px 15px;background:#1a1b24;border:1px solid #2b2c39;border-radius:17px;margin-bottom:14px}.home-me-avatar{width:39px;height:39px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#9b75f4,#5131a5);font-weight:800;overflow:hidden}.home-me-avatar img{width:100%;height:100%;object-fit:cover}.home-composer-placeholder{flex:1;text-align:left;color:#a6a6b5;background:transparent;font-size:13px}
+.home-feed-card{border:1px solid #2b2c39;border-radius:18px;background:#191a22;overflow:hidden;margin:12px 0}.home-feed-empty{padding:27px 20px;text-align:center}.home-feed-empty-icon{font-size:35px;margin-bottom:9px}.home-feed-empty strong{display:block;font-size:15px}.home-feed-empty p{max-width:380px;margin:7px auto 0;color:#9a9aa9;font-size:12px;line-height:1.55}
+.home-bottom-nav{height:66px;flex:none;display:grid;grid-template-columns:repeat(5,1fr);padding:5px 8px max(5px,env(safe-area-inset-bottom));border-top:1px solid #292a35;background:#15161d}.home-nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:#858694;font-size:10px}.home-nav-btn span:first-child{font-size:22px;line-height:1.2}.home-nav-btn.active{color:#b995ff}.home-nav-btn.active span:first-child{filter:drop-shadow(0 0 7px #9d70ff)}
+.home-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-menu-grid button{background:#242530;border:1px solid #363746;border-radius:12px;padding:13px;text-align:left}
+.app{position:relative}
+.app.show-chat .home-screen,.app.show-list .home-screen{display:none}
+@media(min-width:701px){.home-scroll{padding-left:max(24px,calc((100% - 900px)/2));padding-right:max(24px,calc((100% - 900px)/2))}.home-bottom-nav{height:70px}.home-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.app:not(.show-chat):not(.show-list) .sidebar,.app:not(.show-chat):not(.show-list) .main{display:none}.app.show-list .sidebar{display:flex}.app.show-list .main{display:none}.app.show-chat .sidebar{display:none}.app.show-chat .main{display:flex}.home-header{height:65px;padding:0 15px}.home-scroll{padding:14px 13px 18px}.home-story{width:79px}.home-story-ring{width:70px;height:70px}.home-shortcuts{gap:8px}.home-shortcut{padding:11px;gap:9px}.home-shortcut-icon{width:38px;height:38px}.home-bottom-nav{height:62px}}
+@media(prefers-reduced-motion:reduce){.home-nav-btn,.home-shortcut{transition:none!important}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -390,6 +411,40 @@ body{background:radial-gradient(ellipse at 10% 0%,#22204244,transparent 38%),rad
   <section class="messages" id="messages"><div class="empty"><div style="font-size:42px">✦</div>Найди друга и начни общение</div></section>
   <div class="composer-wrap" id="composer-wrap"><div class="composer"><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button class="record-btn" id="recordVoice" onclick="toggleVoiceRecording()" title="Записать голосовое" disabled>🎙</button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button></div><div class="hint">Enter — отправить · Shift + Enter — новая строка</div></div>
  </main>
+
+ <section class="home-screen" id="homeScreen">
+  <header class="home-header">
+   <div class="home-brand"><img src="./icons/icon-192.png?v=2" alt="UGR"><div><div class="home-brand-title">Главная</div><div class="home-brand-sub">UGR · ТВОЁ ПРОСТРАНСТВО</div></div></div>
+   <button class="home-head-action" onclick="ugrHomeCreate()" aria-label="Создать">＋</button>
+   <button class="home-head-action" onclick="openNotifications()" aria-label="Уведомления">♧</button>
+  </header>
+  <div class="home-scroll">
+   <div class="home-stories" id="homeStories">
+    <button class="home-story" onclick="ugrHomeCreateStory()"><div class="home-story-ring"><div class="home-story-inner">＋</div></div><div class="home-story-label">История</div></button>
+    <button class="home-story" onclick="openProfile()"><div class="home-story-ring"><div class="home-story-inner" id="homeStoryAvatar">U</div></div><div class="home-story-label" id="homeStoryName">Моя история</div></button>
+    <button class="home-story" onclick="ugrHomeTrack()"><div class="home-story-ring"><div class="home-story-inner">♫</div></div><div class="home-story-label">Трек дня</div></button>
+    <button class="home-story" onclick="openUgrWorld()"><div class="home-story-ring"><div class="home-story-inner">✦</div></div><div class="home-story-label">Интересное</div></button>
+   </div>
+   <div class="home-section-head"><strong>Быстрый доступ</strong><span class="home-muted">UGR</span></div>
+   <div class="home-shortcuts">
+    <button class="home-shortcut" onclick="ugrHomeNav('messages')"><span class="home-shortcut-icon">☏</span><span><strong>Сообщения</strong><small>Твои переписки</small></span></button>
+    <button class="home-shortcut" onclick="openFind()"><span class="home-shortcut-icon">⌕</span><span><strong>Поиск людей</strong><small>Найти пользователя</small></span></button>
+    <button class="home-shortcut" onclick="openUgrWorld()"><span class="home-shortcut-icon">🌌</span><span><strong>UGR WORLD</strong><small>Питомцы и активности</small></span></button>
+    <button class="home-shortcut" onclick="openGiftShop()"><span class="home-shortcut-icon">🎁</span><span><strong>Подарки</strong><small>Коллекция и магазин</small></span></button>
+   </div>
+   <div class="home-section-head"><strong>Лента</strong><span class="home-muted">Свежее из UGR</span></div>
+   <div class="home-composer"><div class="home-me-avatar" id="homeMeAvatar">U</div><button class="home-composer-placeholder" onclick="ugrHomeCreate()">Что нового?</button><button class="icon-btn" onclick="ugrHomeCreate()" aria-label="Добавить фото">▧</button></div>
+   <div class="home-feed-card"><div class="home-feed-empty"><div class="home-feed-empty-icon">✦</div><strong>Твоя лента UGR начинается здесь</strong><p>Публикации, фотографии, видео и обновления друзей будут собираться в одном месте. Сейчас подключён интерфейс главной страницы; для общей ленты нужна отдельная таблица публикаций и загрузка медиа.</p></div></div>
+  </div>
+  <nav class="home-bottom-nav" aria-label="Основная навигация">
+   <button class="home-nav-btn active" data-tab="home" onclick="ugrHomeNav('home')"><span>⌂</span><span>Главная</span></button>
+   <button class="home-nav-btn" data-tab="search" onclick="ugrHomeNav('search')"><span>⌕</span><span>Поиск</span></button>
+   <button class="home-nav-btn" data-tab="messages" onclick="ugrHomeNav('messages')"><span>◯</span><span>Чаты</span></button>
+   <button class="home-nav-btn" data-tab="world" onclick="ugrHomeNav('world')"><span>✧</span><span>Мир</span></button>
+   <button class="home-nav-btn" data-tab="menu" onclick="ugrHomeNav('menu')"><span>☰</span><span>Меню</span></button>
+  </nav>
+ </section>
+
 </div>
 <div id="modal" class="screen hidden"><div class="panel"><div class="row"><h2 id="modalTitle" style="flex:1;margin:0">Поиск</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><div id="modalBody" class="form"></div></div></div>
 <div id="toast" class="toast hidden"></div>
@@ -402,6 +457,30 @@ const DEVELOPER_USER_ID='3bc957da-10a5-4587-aa76-05f4d1d67bb2';
 let lastSeenByUser=new Map(),lastSeenHeartbeatTimer=null,giftCatalog=[];
 const $=id=>document.getElementById(id);
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2600)}
+
+function ugrHomeNav(tab){
+ document.querySelectorAll('.home-nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ const app=$('app');app.classList.remove('show-chat','show-list');
+ if(tab==='messages'){app.classList.add('show-list');return}
+ if(tab==='search'){openFind();return}
+ if(tab==='world'){openUgrWorld();return}
+ if(tab==='menu'){
+  $('modalTitle').textContent='Меню UGR';$('modalBody').innerHTML='<div class="home-menu-grid"><button onclick="closeModal();openProfile()">👤 Профиль</button><button onclick="closeModal();openTop10()">🏆 Рейтинг TOP-10</button><button onclick="closeModal();openGiftShop()">🎁 Подарки</button><button onclick="closeModal();openUgrWorld()">🌌 UGR WORLD</button><button onclick="closeModal();openNotifications()">🔔 Уведомления</button><button onclick="closeModal();signOut()">↪ Выйти</button></div>';$('modal').classList.remove('hidden');return;
+ }
+}
+function ugrHomeCreate(){toast('Создание публикаций подключим вместе с системой ленты UGR.');}
+function ugrHomeCreateStory(){toast('Истории появятся после подключения хранилища публикаций UGR.');}
+function ugrHomeTrack(){
+ $('modalTitle').textContent='♫ Трек дня';$('modalBody').innerHTML='<div class="home-feed-empty"><div class="home-feed-empty-icon">♫</div><strong>Трек дня UGR</strong><p>Музыкальный блок главной страницы готов. Для автоматического трека дня понадобится источник музыки или интеграция с карточкой артиста.</p></div>';$('modal').classList.remove('hidden');
+}
+function ugrSyncHomeProfile(){
+ if(!profile)return;
+ const name=$('homeStoryName');if(name)name.textContent=profile.username||'Моя история';
+ const source=$('myAvatar'),target=$('homeMeAvatar'),story=$('homeStoryAvatar');
+ if(source&&target){target.textContent='';target.style.backgroundImage=source.style.backgroundImage;target.style.backgroundSize='cover';target.textContent=source.textContent}
+ if(source&&story){story.textContent='';story.style.backgroundImage=source.style.backgroundImage;story.style.backgroundSize='cover';story.textContent=source.textContent}
+}
+
 function initSupabase(){
  if(!window.supabase){$('authSubtitle').textContent='Не удалось загрузить клиент Supabase. Проверь подключение к интернету и перезапусти приложение.';return}
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
@@ -434,7 +513,7 @@ async function loadProfile(){
  const {data,error}=await sb.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
  if(error)throw error;profile=data;
  if(!profile){toast('Профиль не найден. Проверь SQL-настройку в Supabase.');return}
- $('myName').textContent='@'+profile.username;$('myEmail').textContent=currentUser.email||'';renderAvatar($('myAvatar'),profile);
+ $('myName').textContent='@'+profile.username;$('myEmail').textContent=currentUser.email||'';renderAvatar($('myAvatar'),profile);ugrSyncHomeProfile();
 }
 async function updateMyLastSeen(){
  if(!currentUser||!sb)return;const stamp=new Date().toISOString();
@@ -580,6 +659,7 @@ async function startChat(person){
 }
 let replyingTo=null;
 async function openChat(c){
+ $('app').classList.remove('show-list');
  if(receiptPoll){clearInterval(receiptPoll);receiptPoll=null}
  if(channel){await sb.removeChannel(channel);channel=null}
  clearSelection();activeChat=c;const isDev=(c.other.id||c.other.user_id)===DEVELOPER_USER_ID;$('headName').textContent=isDev?'Разработчик UGR':'@'+(c.other.username||'пользователь');$('headStatus').textContent=getUserStatus(c.other.id||c.other.user_id);renderAvatar($('headAvatar'),c.other);$('headName').onclick=()=>viewUserProfile(c.other.id||c.other.user_id);$('headAvatar').onclick=()=>viewUserProfile(c.other.id||c.other.user_id);$('headName').style.cursor='pointer';$('headAvatar').style.cursor='pointer';$('headAvatar').classList.add('profile-card-open');
