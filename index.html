@@ -361,6 +361,12 @@ body{background:radial-gradient(ellipse at 10% 0%,#22204244,transparent 38%),rad
 .top10-row .rank-xp{color:#7de4ff;text-shadow:0 0 10px #24cfff66;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.avatar-animated-pulse,.avatar-animated-orbit,.avatar-animated-glitch{animation:none!important}}
 
+
+.auth-methods{display:flex;gap:8px;margin:4px 0 14px;padding:4px;border-radius:12px;background:rgba(255,255,255,.06)}
+.auth-method{flex:1;border:0;border-radius:9px;padding:10px;background:transparent;color:var(--muted,#aaa);font:inherit;cursor:pointer}
+.auth-method.active{background:rgba(133,92,205,.28);color:var(--text,#fff);box-shadow:0 1px 5px rgba(0,0,0,.12)}
+#phoneAuthFields{display:flex;flex-direction:column;gap:10px}
+#emailAuthFields{display:flex;flex-direction:column;gap:10px}
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -368,11 +374,25 @@ body{background:radial-gradient(ellipse at 10% 0%,#22204244,transparent 38%),rad
   <img class="logo" src="./icons/icon-192.png?v=2" alt="UGR"><h1 style="margin-top:15px">UGR MESSENGER</h1>
   <div class="muted" id="authSubtitle">Твой личный мессенджер</div>
   <div id="authForm" class="form hidden">
-   <input id="email" class="field" type="email" autocomplete="email" placeholder="Электронная почта">
-   <input id="password" class="field" type="password" autocomplete="current-password" placeholder="Пароль (минимум 8 символов)">
-   <input id="username" class="field hidden" autocomplete="username" placeholder="Уникальный ник (латиница, цифры, _)">
-   <button id="authSubmit" class="primary" onclick="submitAuth()">Войти</button>
-   <button class="link" id="authSwitch" onclick="toggleAuthMode()">Нет аккаунта? Зарегистрироваться</button>
+   <div class="auth-methods">
+    <button type="button" id="emailMethod" class="auth-method active" onclick="setAuthMethod('email')">Почта</button>
+    <button type="button" id="phoneMethod" class="auth-method" onclick="setAuthMethod('phone')">Телефон</button>
+   </div>
+   <div id="emailAuthFields">
+    <input id="email" class="field" type="email" autocomplete="email" placeholder="Электронная почта">
+    <input id="password" class="field" type="password" autocomplete="current-password" placeholder="Пароль (минимум 8 символов)">
+    <input id="username" class="field hidden" autocomplete="username" placeholder="Уникальный ник (латиница, цифры, _)">
+    <button id="authSubmit" class="primary" onclick="submitAuth()">Войти</button>
+    <button class="link" id="authSwitch" onclick="toggleAuthMode()">Нет аккаунта? Зарегистрироваться</button>
+   </div>
+   <div id="phoneAuthFields" class="hidden">
+    <input id="phone" class="field" type="tel" autocomplete="tel" inputmode="tel" placeholder="Номер с кодом страны, например +7 900 000-00-00">
+    <input id="phoneUsername" class="field hidden" autocomplete="username" placeholder="Уникальный ник (латиница, цифры, _)">
+    <input id="phoneCode" class="field hidden" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Код из SMS">
+    <button id="phoneSubmit" class="primary" onclick="submitPhoneAuth()">Получить код из SMS</button>
+    <button class="link" id="phoneAuthSwitch" onclick="togglePhoneAuthMode()">Уже есть аккаунт? Войти</button>
+    <button class="link hidden" id="phoneBack" onclick="resetPhoneAuth()">Изменить номер</button>
+   </div>
    <div id="authError" class="error"></div>
   </div>
  </div>
@@ -397,7 +417,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#22204244,transparent 38%),rad
 <script>
 const SUPABASE_URL='https://wpdltxncbzcuwmidtzys.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_PNACWSzOfHMNLFB-1Lbj7g_kqLVvKnM';
-let sb=null, currentUser=null, profile=null, chats=[], activeChat=null, channel=null, receiptPoll=null, authMode='login', notificationChannel=null, unreadNotifications=0, totalXp=0, selectedAvatarEmoji='🙂', selectedAvatarPhoto=false, selectedCurtainColor='#5a3b8d', selectedAvatarAnimation='none', selectedAvatarFrame='none', presenceChannel=null, onlineUsers=new Set(), typingTimer=null, mediaRecorder=null, voiceChunks=[], isRecordingVoice=false;
+let sb=null, currentUser=null, profile=null, chats=[], activeChat=null, channel=null, receiptPoll=null, authMode='login', authMethod='email', phoneAuthMode='login', phoneOtpPending=false, pendingPhone='', notificationChannel=null, unreadNotifications=0, totalXp=0, selectedAvatarEmoji='🙂', selectedAvatarPhoto=false, selectedCurtainColor='#5a3b8d', selectedAvatarAnimation='none', selectedAvatarFrame='none', presenceChannel=null, onlineUsers=new Set(), typingTimer=null, mediaRecorder=null, voiceChunks=[], isRecordingVoice=false;
 const DEVELOPER_USER_ID='3bc957da-10a5-4587-aa76-05f4d1d67bb2';
 let lastSeenByUser=new Map(),lastSeenHeartbeatTimer=null,giftCatalog=[];
 const $=id=>document.getElementById(id);
@@ -408,10 +428,59 @@ function initSupabase(){
  $('authForm').classList.remove('hidden');
  sb.auth.getSession().then(({data,error})=>{if(error)console.warn(error);if(data.session)enterApp(data.session.user)});
 }
+function setAuthMethod(method){
+ authMethod=method;
+ $('emailAuthFields').classList.toggle('hidden',method!=='email');
+ $('phoneAuthFields').classList.toggle('hidden',method!=='phone');
+ $('emailMethod').classList.toggle('active',method==='email');
+ $('phoneMethod').classList.toggle('active',method==='phone');
+ $('authError').textContent='';
+}
 function toggleAuthMode(){
  authMode=authMode==='login'?'signup':'login';$('username').classList.toggle('hidden',authMode!=='signup');
  $('authSubmit').textContent=authMode==='login'?'Войти':'Создать аккаунт';
  $('authSwitch').textContent=authMode==='login'?'Нет аккаунта? Зарегистрироваться':'Уже есть аккаунт? Войти';$('authError').textContent='';
+}
+function togglePhoneAuthMode(){
+ if(phoneOtpPending)return;
+ phoneAuthMode=phoneAuthMode==='login'?'signup':'login';
+ $('phoneUsername').classList.toggle('hidden',phoneAuthMode!=='signup');
+ $('phoneSubmit').textContent=phoneAuthMode==='login'?'Получить код из SMS':'Зарегистрироваться по номеру';
+ $('phoneAuthSwitch').textContent=phoneAuthMode==='login'?'Нет аккаунта? Зарегистрироваться':'Уже есть аккаунт? Войти';
+ $('authError').textContent='';
+}
+function resetPhoneAuth(){
+ phoneOtpPending=false;pendingPhone='';
+ $('phone').readOnly=false;$('phone').classList.remove('hidden');
+ $('phoneCode').classList.add('hidden');$('phoneBack').classList.add('hidden');
+ $('phoneSubmit').textContent=phoneAuthMode==='login'?'Получить код из SMS':'Зарегистрироваться по номеру';
+ $('phoneAuthSwitch').classList.remove('hidden');$('phoneUsername').classList.toggle('hidden',phoneAuthMode!=='signup');
+ $('authError').textContent='';
+}
+async function submitPhoneAuth(){
+ $('authError').textContent='';
+ try{
+  if(!phoneOtpPending){
+   const phone=$('phone').value.replace(/[\\s()-]/g,'');
+   const username=$('phoneUsername').value.trim().toLowerCase();
+   if(!/^\\+[1-9]\\d{7,14}$/.test(phone))throw Error('Укажи номер в международном формате, например +79001234567.');
+   if(phoneAuthMode==='signup'&&!/^[a-z0-9_]{3,20}$/.test(username))throw Error('Ник: 3–20 символов, латиница, цифры или _.');
+   const {error}=await sb.auth.signInWithOtp({phone,options:{shouldCreateUser:phoneAuthMode==='signup',data:phoneAuthMode==='signup'?{username}:undefined}});
+   if(error)throw error;
+   pendingPhone=phone;phoneOtpPending=true;$('phone').readOnly=true;
+   $('phoneCode').classList.remove('hidden');$('phoneBack').classList.remove('hidden');
+   $('phoneAuthSwitch').classList.add('hidden');$('phoneUsername').classList.add('hidden');
+   $('phoneSubmit').textContent='Подтвердить код';$('phoneCode').focus();
+   $('authError').textContent='Код отправлен. Проверь SMS и введи 6 цифр.';
+  }else{
+   const token=$('phoneCode').value.trim();
+   if(!/^\\d{6}$/.test(token))throw Error('Введи шестизначный код из SMS.');
+   const {data,error}=await sb.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});
+   if(error)throw error;
+   if(!data.session||!data.user)throw Error('Код принят, но сессия не создана. Попробуй войти ещё раз.');
+   enterApp(data.user);
+  }
+ }catch(e){$('authError').textContent=e.message||'Ошибка авторизации по телефону'}
 }
 async function submitAuth(){
  const email=$('email').value.trim(),password=$('password').value,username=$('username').value.trim().toLowerCase();
