@@ -51,59 +51,6 @@ body{background:radial-gradient(ellipse at 10% 0%,#22204244,transparent 38%),rad
 
 
 
-/* UGR WORLD */
-#modal.world-modal .panel{width:min(100%,900px);background:radial-gradient(ellipse at 80% 0%,#34234b 0%,#17151f 42%,#101016 100%);border-color:#59416f}
-#modal.world-modal #modalBody{display:block}
-.world-hero{position:relative;overflow:hidden;border:1px solid #624a80;border-radius:20px;padding:22px;background:linear-gradient(120deg,#261b35,#15141e 70%);margin-bottom:14px}
-.world-kicker{font-size:10px;letter-spacing:3px;color:#c4a6ff;font-weight:800}
-.world-title{font-size:28px;font-weight:900;letter-spacing:1px;margin:5px 0}
-.world-sub{color:#b7adca;font-size:13px;max-width:560px}
-.world-wallet{display:inline-flex;align-items:center;gap:7px;background:#0f0e16;border:1px solid #66502c;color:#ffdc83;padding:8px 12px;border-radius:12px;margin-top:14px;font-weight:800}
-.world-section-title{font-weight:850;letter-spacing:1px;margin:18px 0 10px}
-.world-pet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.world-pet-card{background:linear-gradient(145deg,#211d2b,#15141c);border:1px solid #373044;border-radius:16px;padding:13px;min-width:0}
-.world-pet-card.selected{border-color:#ae83ff;box-shadow:0 0 0 1px #ae83ff44,inset 0 0 28px #9b68ff12}
-.world-pet-emoji{height:78px;display:grid;place-items:center;font-size:48px;background:radial-gradient(circle,#49345f,#211a2c 70%,transparent);border-radius:12px;margin-bottom:9px}
-.world-pet-name{font-weight:800}.world-rarity{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#c3a3ff;margin-top:3px}
-.world-pet-desc{font-size:11px;color:#a9a0b9;min-height:31px;margin-top:6px}
-.world-stat{margin:9px 0}.world-stat-head{display:flex;justify-content:space-between;font-size:11px;color:#c9c1d5;margin-bottom:4px}
-.world-stat-bar{height:7px;background:#302a3a;border-radius:20px;overflow:hidden}.world-stat-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#8156d6,#c19cff)}
-.world-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
-.world-action{background:#292137;border:1px solid #57436f;border-radius:12px;padding:11px 5px;font-size:12px;font-weight:750}
-.world-action:disabled{opacity:.4;cursor:not-allowed}
-.world-primary{background:linear-gradient(135deg,#9364dc,#6037a9);border:1px solid #b18be9;border-radius:12px;padding:11px 15px;font-weight:800}
-.world-muted{font-size:12px;color:#a69db5}
-.world-pet-room{display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:center;background:#17151f;border:1px solid #383044;border-radius:16px;padding:14px;margin-top:12px}
-.world-pet-avatar{height:170px;border-radius:16px;display:grid;place-items:center;font-size:82px;background:radial-gradient(circle at 50% 40%,#674b85,#2a2138 65%,#17151f);position:relative;overflow:hidden}.world-pet-avatar .pet-sprite{display:inline-block;filter:drop-shadow(0 9px 8px #0008);transform-origin:50% 85%;animation:none!important;transform:translateY(5px) scaleY(.9) rotate(-3deg)}.world-pet-avatar.state-hungry .pet-sprite{animation:petHungry 1.5s ease-in-out infinite}.world-pet-avatar.state-thirsty .pet-sprite{animation:petThirsty 1.2s ease-in-out infinite}.world-pet-avatar.state-sleep .pet-sprite{animation:petSleep 2.8s ease-in-out infinite}.world-pet-avatar.state-play .pet-sprite{animation:petPlay .65s ease-in-out infinite alternate}.world-pet-avatar.state-happy .pet-sprite{animation:petHappy .55s ease-in-out 3}.pet-status-bubble{position:absolute;right:12px;top:10px;font-size:22px;animation:none!important}.pet-clean{color:#b8e7d0}.world-stat-fill.low{background:linear-gradient(90deg,#b94b5b,#f08b8b)}@keyframes petIdle{0%,100%{transform:translateY(0) rotate(-2deg)}25%{transform:translateY(-4px) rotate(1deg)}55%{transform:translateY(1px) rotate(2deg)}80%{transform:translateY(-2px) rotate(-1deg)}}@keyframes petHungry{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(3px) scale(.97) rotate(-5deg)}}@keyframes petThirsty{0%,100%{transform:rotate(0)}35%{transform:rotate(-8deg)}70%{transform:rotate(8deg)}}@keyframes petSleep{0%,100%{transform:translateY(4px) scaleY(.88)}50%{transform:translateY(7px) scaleY(.84)}}@keyframes petPlay{from{transform:translate(-7px,-3px) rotate(-8deg)}to{transform:translate(7px,-10px) rotate(8deg)}}@keyframes petHappy{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px) rotate(8deg)}}@keyframes bubbleIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
-@keyframes worldFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.world-pet-details{min-width:0}.world-level{color:#d4b8ff;font-weight:800;font-size:12px;margin:3px 0 10px}
-.world-empty{border:1px dashed #51435f;border-radius:16px;padding:20px;text-align:center;color:#b8afc7}
-@media(max-width:620px){.world-pet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.world-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.world-pet-room{grid-template-columns:1fr}.world-pet-avatar{height:125px}.world-title{font-size:23px}}
-@media(prefers-reduced-motion:reduce){.world-pet-avatar{animation:none}}
-.world-room-wrap{margin-top:14px;background:#17151f;border:1px solid #40334f;border-radius:18px;padding:13px}
-.world-room-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.world-room-stage{position:relative;overflow:hidden;aspect-ratio:16/9;min-height:210px;border:1px solid #6d5883;border-radius:14px;background:linear-gradient(180deg,#302544 0%,#49365d 65%,#211a2b 66%,#17131f 100%);isolation:isolate}
-.world-room-stage.theme-neon{background:linear-gradient(180deg,#18263d 0%,#2b3b59 65%,#211a2b 66%,#17131f 100%)}
-.world-room-stage.theme-forest{background:linear-gradient(180deg,#1c3b35 0%,#34594a 65%,#28271f 66%,#171a16 100%)}
-.world-room-stage.floor-wood{background:linear-gradient(180deg,#302544 0%,#49365d 65%,#4a2f2b 66%,#211714 100%)}
-.world-room-stage.floor-star{background:linear-gradient(180deg,#302544 0%,#49365d 65%,#27264a 66%,#15152c 100%)}
-.world-room-stage:before{content:"";position:absolute;left:0;right:0;top:65%;height:2px;background:#c7a5e866;z-index:1}
-.world-room-window{position:absolute;top:9%;right:8%;width:21%;height:39%;border:5px solid #34263f;border-radius:9px;background:radial-gradient(circle at 70% 25%,#fff0bb 0 5%,transparent 6%),linear-gradient(145deg,#18233e,#65558a);box-shadow:0 0 22px #b69bff33}
-.world-room-window:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:#604a75;transform:translateX(-50%);box-shadow:0 0 0 1px #34263f}
-.world-room-floor-glow{position:absolute;left:8%;right:8%;bottom:8%;height:14%;background:radial-gradient(ellipse,#a782d833,transparent 70%);pointer-events:none}
-.world-room-pet{position:absolute;left:50%;bottom:13%;transform:translateX(-50%) rotate(-8deg);font-size:clamp(42px,8vw,72px);z-index:3;filter:drop-shadow(0 7px 7px #0007);animation:none!important}
-@keyframes worldRoomIdle{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-7px)}}
-.world-room-item{position:absolute;z-index:2;transform:translate(-50%,-50%);font-size:clamp(22px,4.4vw,38px);filter:drop-shadow(0 4px 4px #0008);user-select:none;background:transparent;color:inherit;border:0;padding:0;line-height:1;appearance:none}
-.world-room-item.item-bed{font-size:clamp(32px,6vw,54px)}
-.world-room-item.item-window{font-size:0}
-.world-room-items{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.world-room-items button,.world-room-select{background:#252131;border:1px solid #4b3c5d;border-radius:10px;padding:8px 10px;font-size:11px}
-.world-room-items button.active{border-color:#c19cff;background:#403054}
-.world-room-tools{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.world-room-save{background:linear-gradient(135deg,#9364dc,#6037a9);border:1px solid #b18be9;border-radius:10px;padding:9px 13px;font-weight:800;font-size:12px}
-.world-room-note{font-size:11px;color:#a99eb8;margin-top:7px}
-@media(prefers-reduced-motion:reduce){.world-room-pet{animation:none}}
-
 /* MOBILE PROFILE MODAL: prevent top clipping and allow full content scroll */
 
 #modal.screen{
@@ -401,7 +348,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#22204244,transparent 38%),rad
  <aside class="sidebar">
   <div class="brand"><img class="logo" src="./icons/icon-192.png?v=2" alt="UGR"><div><div class="brand-name">UGR</div><div class="brand-sub">MESSENGER</div></div></div>
   <div class="search"><input id="searchChats" placeholder="Поиск чатов..." oninput="renderChats()"></div>
-  <div class="toolbar"><button class="smallbtn" onclick="openFind()">＋ Найти пользователя</button><button class="smallbtn" onclick="openProfile()">Профиль</button><button class="smallbtn world-launch" onclick="openUgrWorld()">🌌 UGR WORLD</button><button class="smallbtn" onclick="openTop10()">🏆 TOP-10</button><button class="smallbtn gift-launch" onclick="openGiftShop()">🎁 Подарки</button></div>
+  <div class="toolbar"><button class="smallbtn" onclick="openFind()">＋ Найти пользователя</button><button class="smallbtn" onclick="openProfile()">Профиль</button><button class="smallbtn" onclick="openTop10()">🏆 TOP-10</button><button class="smallbtn gift-launch" onclick="openGiftShop()">🎁 Подарки</button></div>
   <div class="section">ВАШИ ЧАТЫ</div><div class="chat-list" id="chatList"></div>
   <div class="sidebar-bottom"><div class="me-avatar" id="myAvatar">U</div><div class="me"><strong id="myName">Профиль</strong><small id="myEmail"></small></div><button class="icon-btn" onclick="signOut()" title="Выйти">↪</button></div>
  </aside>
@@ -837,94 +784,7 @@ async function openGiftHistory(){
  $('modalBody').replaceChildren(out);const back=document.createElement('button');back.className='link';back.textContent='← В магазин';back.onclick=openGiftShop;$('modalBody').append(back);
 }
 
-const UGR_PET_VISUALS={
- shadow_cat:{emoji:'🐈‍⬛',name:'Теневой кот',rarity:'Обычный',color:'#9d8cb8'},
- frost_fox:{emoji:'🦊',name:'Морозный лис',rarity:'Редкий',color:'#8bbde8'},
- cyber_bunny:{emoji:'🐰',name:'Кибер-кролик',rarity:'Обычный',color:'#c58bff'},
- magma_drake:{emoji:'🐲',name:'Магма-дракончик',rarity:'Эпический',color:'#f08b5a'},
- moon_owl:{emoji:'🦉',name:'Лунная сова',rarity:'Редкий',color:'#9b9af2'},
- void_slime:{emoji:'🟣',name:'Слайм Пустоты',rarity:'Легендарный',color:'#bd82ff'}
-};
-let ugrWorldPets=[],ugrWorldCatalog=[],ugrWorldWallet=0,ugrWorldChannel=null,ugrWorldBusy=false;
-let ugrWorldRoom={room_theme:'violet',floor_theme:'midnight',furniture:[]},ugrRoomSelected='bed';
-const UGR_ROOM_ITEMS={
- bed:{emoji:'🛏️',label:'Кровать'},food_bowl:{emoji:'🥣',label:'Миска еды'},
- water_bowl:{emoji:'💧',label:'Вода'},ball:{emoji:'⚽',label:'Мяч'},
- plant:{emoji:'🪴',label:'Растение'},lamp:{emoji:'💡',label:'Лампа'},
- window:{emoji:'🌙',label:'Окно'},rug:{emoji:'🟣',label:'Ковёр'},
- bookshelf:{emoji:'📚',label:'Полка'},poster:{emoji:'🖼️',label:'Постер'},
- cactus:{emoji:'🌵',label:'Кактус'},moon_lamp:{emoji:'🌕',label:'Лунный свет'}
-};
-let ugrNeedsTicker=null;
-function openUgrWorld(){
- if(!currentUser){toast('Сначала войди в аккаунт');return}
- $('modalTitle').textContent='🌌 UGR WORLD';
- $('modalBody').innerHTML='<div class="world-empty">Загружаем мир UGR…</div>';
- $('modal').classList.add('world-modal');$('modal').classList.remove('hidden');
- loadUgrWorld();if(ugrNeedsTicker)clearInterval(ugrNeedsTicker);ugrNeedsTicker=setInterval(()=>{if(!$('modal').classList.contains('hidden')&&$('modal').classList.contains('world-modal')){ugrSyncPetNeeds().then(renderUgrWorld)}},60000);
-}
-function closeModal(){
- $('modal').classList.add('hidden');$('modal').classList.remove('world-modal');
- if(ugrWorldChannel){sb.removeChannel(ugrWorldChannel);ugrWorldChannel=null;}
-}
-async function loadUgrWorld(){
- try{
-  const [cat,pets]=await Promise.all([
-   sb.from('ugr_pet_catalog').select('pet_key,display_name,rarity,description,base_stats').eq('active',true).order('sort_order'),
-   sb.from('ugr_user_pets').select('*').order('created_at',{ascending:true})
-  ]);
-  if(cat.error)throw cat.error;if(pets.error)throw pets.error;
-  ugrWorldCatalog=cat.data||[];ugrWorldPets=pets.data||[];
-  await ugrSyncPetNeeds();
-  renderUgrWorld();
-  if(ugrWorldChannel)sb.removeChannel(ugrWorldChannel);
-  ugrWorldChannel=sb.channel('ugr-world-user-'+currentUser.id)
-   .on('postgres_changes',{event:'*',schema:'public',table:'ugr_user_pets',filter:'user_id=eq.'+currentUser.id},()=>refreshUgrWorldData())
-   .subscribe();
- }catch(e){$('modalBody').innerHTML='<div class="world-empty">Не удалось загрузить UGR WORLD.<br><span class="world-muted">'+escapeHtml(e.message||'Ошибка базы данных')+'</span></div>'}
-}
-async function refreshUgrWorldData(){
- const {data:pets,error}=await sb.from('ugr_user_pets').select('*').order('created_at',{ascending:true});
- if(!error){ugrWorldPets=pets||[];await ugrSyncPetNeeds();renderUgrWorld()}
-}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-
-async function ugrSyncPetNeeds(){
- const active=ugrWorldPets.find(p=>p.is_active)||ugrWorldPets[0];if(!active)return;
- const {data,error}=await sb.rpc('ugr_update_pet_needs',{p_pet_id:active.id});
- if(!error&&data){const pet=data.pet||data;ugrWorldPets=ugrWorldPets.map(p=>p.id===active.id?pet:p)}
- else console.warn('UGR pet needs migration may be required:',error?.message);
-}
-function petState(p){if(p.energy<=15)return 'sleep';if(p.hunger<=20)return 'hungry';if(p.thirst<=20)return 'thirsty';if(p.mood>=75)return 'happy';return 'idle'}
-function petHint(p){const st=petState(p);return ({sleep:'💤',hungry:'🍖',thirsty:'💧',happy:'💜',idle:'✨'})[st]}
-function renderUgrWorld(){
- const active=ugrWorldPets.find(p=>p.is_active)||ugrWorldPets[0];
- let content=`<div class="world-hero"><div class="world-kicker">YOUR UNIVERSE · EST. UGR</div><div class="world-title">UGR WORLD</div><div class="world-sub">Твой маленький мир: заботься о питомце, играй и открывай награды.</div></div>`;
- const stat=(label,key)=>{const value=Math.max(0,Math.min(100,Number(active[key]??80)));return `<div class="world-stat"><div class="world-stat-head"><span>${label}</span><b>${value}%</b></div><div class="world-stat-bar"><div class="world-stat-fill ${value<25?'low':''}" style="width:${value}%"></div></div></div>`};
- if(active){const v=UGR_PET_VISUALS[active.pet_key]||{emoji:'🐾',name:active.pet_key};const state=petState(active);const bubble=petHint(active);content+=`<div class="world-section-title">ТВОЙ ПИТОМЕЦ</div><div class="world-pet-room"><div class="world-pet-avatar state-${state}"><span class="pet-sprite">${v.emoji}</span><span class="pet-status-bubble">${bubble}</span></div><div class="world-pet-details"><div class="world-pet-name" style="font-size:21px">${escapeHtml(active.nickname)}</div><div class="world-level">✦ ${v.name} · Уровень ${active.level} · ${active.xp} XP</div>${stat('🍖 Сытость','hunger')}${stat('💧 Вода','thirst')}${stat('⚡ Энергия','energy')}${stat('💜 Настроение','mood')}${stat('🫧 Чистота','cleanliness')}<div class="world-muted">${state==='sleep'?'Питомец очень устал и отдыхает.':'Питомец живёт своей жизнью и нуждается в заботе.'} Опыт до следующего уровня: ${100-(active.xp%100)} XP</div></div></div><div class="world-actions"><button class="world-action" onclick="ugrPetAction('feed')">🍖 Кормить</button><button class="world-action" onclick="ugrPetAction('water')">💧 Напоить</button><button class="world-action" onclick="ugrPetAction('play')">🎾 Играть</button><button class="world-action" onclick="ugrPetAction('pet')">💜 Гладить</button><button class="world-action" onclick="ugrPetAction('sleep')">🌙 Сон</button></div>`;
-  if(ugrWorldPets.length>1)content+=`<div class="world-section-title">МОЯ КОЛЛЕКЦИЯ</div><div class="world-pet-grid">${ugrWorldPets.map(p=>{const pv=UGR_PET_VISUALS[p.pet_key]||{emoji:'🐾',rarity:p.rarity};return `<div class="world-pet-card ${p.id===active.id?'selected':''}"><div class="world-pet-emoji">${pv.emoji}</div><div class="world-pet-name">${escapeHtml(p.nickname)}</div><div class="world-rarity">${pv.rarity||p.rarity} · ур. ${p.level}</div><button class="smallbtn" style="width:100%;margin-top:10px" onclick="ugrSelectActivePet('${p.id}')" ${p.is_active?'disabled':''}>${p.is_active?'Активен':'Выбрать'}</button></div>`}).join('')}</div>`;
- }else{content+=`<div class="world-section-title">ВЫБЕРИ ПЕРВОГО ПИТОМЦА</div><div class="world-muted" style="margin-bottom:12px">Первый питомец бесплатный.</div><div class="world-pet-grid">${ugrWorldCatalog.map(c=>{const v=UGR_PET_VISUALS[c.pet_key]||{emoji:'🐾',rarity:c.rarity};return `<div class="world-pet-card"><div class="world-pet-emoji">${v.emoji}</div><div class="world-pet-name">${escapeHtml(c.display_name)}</div><div class="world-rarity">${v.rarity||c.rarity}</div><div class="world-pet-desc">${escapeHtml(c.description)}</div><button class="world-primary" style="width:100%;margin-top:9px" onclick="ugrChoosePet('${c.pet_key}')">Выбрать</button></div>`}).join('')}</div>`}
- content+=`<div class="world-section-title">МИР UGR</div><div class="world-pet-grid"><div class="world-pet-card"><div class="world-pet-name">🎮 UGR GAMES</div><div class="world-pet-desc">Игровые режимы и мини-игры</div></div><div class="world-pet-card"><div class="world-pet-name">🏆 НАГРАДЫ</div><div class="world-pet-desc">Достижения и прогресс питомца</div></div></div>`;
- $('modalBody').innerHTML=content;
-}
-async function ugrChoosePet(key){
- const nick=prompt('Как назовём питомца? (1–24 символа)');if(nick===null)return;
- if(!nick.trim()){toast('Введи имя питомца');return}
- await ugrWorldRpc('ugr_adopt_first_pet',{p_pet_key:key,p_nickname:nick.trim()},'Питомец присоединился к тебе!');
-}
-async function ugrSelectActivePet(id){await ugrWorldRpc('ugr_set_active_pet',{p_pet_id:id},'Питомец выбран')}
-async function ugrPetAction(action){
- const p=ugrWorldPets.find(x=>x.is_active)||ugrWorldPets[0];if(!p)return;
- const names={feed:'Питомец ест 🍖',water:'Питомец пьёт воду 💧',play:'Питомец играет 🎾',pet:'Питомцу приятно 💜',sleep:'Питомец отдыхает 🌙'};
- await ugrWorldRpc('ugr_interact_with_pet',{p_pet_id:p.id,p_action:action},names[action]);
-}async function ugrWorldRpc(fn,args,success){
- if(ugrWorldBusy)return;ugrWorldBusy=true;
- try{
-  const {data,error}=await sb.rpc(fn,args);if(error)throw error;
-  toast(success);
-  await refreshUgrWorldData();
-  if(data?.coins_awarded)toast(success+' · получена награда');
- }catch(e){toast(e.message||'Не удалось выполнить действие')}finally{ugrWorldBusy=false}}
 
 async function signOut(){if(sb)await sb.auth.signOut();localStorage.removeItem('ugr_session_hint');location.reload()}
 $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
