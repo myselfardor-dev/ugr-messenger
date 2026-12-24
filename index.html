@@ -833,6 +833,27 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 #modal.settings-fullscreen .ugr-control-card>strong{display:block}
 
 
+
+/* Lightweight animated chat wallpapers: CSS only, no video/GIF/network requests */
+#messages.ugr-wallpaper-forest,#messages.ugr-wallpaper-stars{isolation:isolate;overflow-x:hidden}
+#messages.ugr-wallpaper-forest{background-image:radial-gradient(ellipse at 50% 100%,#254b35aa 0%,transparent 58%),radial-gradient(ellipse at 12% 35%,#183b2c 0%,transparent 48%),linear-gradient(180deg,#07151b 0%,#102b2b 48%,#101b19 100%)!important;background-size:cover!important}
+#messages.ugr-wallpaper-forest:before,#messages.ugr-wallpaper-stars:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none}
+#messages.ugr-wallpaper-forest:before{background:radial-gradient(3px 3px at 12% 68%,#d9f6a8cc 35%,transparent 100%),radial-gradient(2px 2px at 27% 82%,#c9ef9dcc 35%,transparent 100%),radial-gradient(3px 3px at 67% 72%,#e4f6a5bb 35%,transparent 100%),radial-gradient(2px 2px at 84% 54%,#d2f5aacc 35%,transparent 100%),radial-gradient(2px 2px at 48% 42%,#c6f2a0aa 35%,transparent 100%),linear-gradient(115deg,transparent 0 9%,#06120d66 9.2% 10%,transparent 10.2% 89%,#06120d55 89.2% 90%,transparent 90.2%);background-size:100% 100%;animation:ugrFireflies 18s ease-in-out infinite alternate}
+#messages.ugr-wallpaper-forest:after{content:"⌁";position:absolute;z-index:0;pointer-events:none;top:17%;left:-12%;font-size:30px;line-height:1;color:#07100d;text-shadow:0 1px 2px #9bb9a044;animation:ugrBirdFlight 23s linear infinite}
+#messages.ugr-wallpaper-stars{background-image:radial-gradient(ellipse at 50% 0%,#29345e66,transparent 55%),linear-gradient(180deg,#070b1a,#101329 65%,#080b17)!important;background-size:cover!important}
+#messages.ugr-wallpaper-stars:before{background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff 45%,transparent 70%),radial-gradient(1px 1px at 33% 42%,#c8d8ff 45%,transparent 70%),radial-gradient(2px 2px at 72% 21%,#fff 45%,transparent 70%),radial-gradient(1px 1px at 86% 66%,#d7dcff 45%,transparent 70%),radial-gradient(1.5px 1.5px at 55% 78%,#fff 45%,transparent 70%),radial-gradient(1px 1px at 22% 84%,#c8d8ff 45%,transparent 70%);background-size:100% 100%;animation:ugrStarTwinkle 5s ease-in-out infinite alternate}
+#messages.ugr-wallpaper-stars:after{content:"";position:absolute;z-index:0;pointer-events:none;width:90px;height:1px;top:18%;left:-120px;transform:rotate(-25deg);background:linear-gradient(90deg,transparent,#dce8ff,transparent);filter:drop-shadow(0 0 5px #b8ceff);animation:ugrShootingStar 13s ease-in infinite}
+#messages.ugr-wallpaper-forest>.bubble,#messages.ugr-wallpaper-stars>.bubble,#messages.ugr-wallpaper-forest>.empty,#messages.ugr-wallpaper-stars>.empty{z-index:1}
+.wallpaper-option[data-key="forest"]{background-image:radial-gradient(ellipse at 50% 100%,#315d3d,transparent 65%),linear-gradient(180deg,#07151b,#183326)!important}
+.wallpaper-option[data-key="stars"]{background-image:radial-gradient(2px 2px at 20% 25%,#fff 45%,transparent 70%),radial-gradient(1px 1px at 70% 40%,#cbd8ff 45%,transparent 70%),linear-gradient(145deg,#080a18,#202342)!important}
+.wallpaper-option[data-key="forest"]:after,.wallpaper-option[data-key="stars"]:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(2px 2px at 25% 60%,#e2f6b9 40%,transparent 70%),radial-gradient(2px 2px at 75% 35%,#e2f6b9 40%,transparent 70%);animation:ugrFireflies 7s ease-in-out infinite alternate}
+@keyframes ugrFireflies{0%{transform:translate3d(-5px,3px,0);opacity:.45}50%{opacity:.95}100%{transform:translate3d(8px,-5px,0);opacity:.65}}
+@keyframes ugrBirdFlight{0%{left:-12%;top:19%;transform:scale(.75) rotate(-8deg)}45%{top:12%;transform:scale(1) rotate(4deg)}100%{left:112%;top:22%;transform:scale(.8) rotate(-5deg)}}
+@keyframes ugrStarTwinkle{0%{opacity:.45;transform:scale(.99)}100%{opacity:1;transform:scale(1.01)}}
+@keyframes ugrShootingStar{0%,68%{left:-120px;top:18%;opacity:0}72%{opacity:1}86%{left:110%;top:52%;opacity:0}100%{left:110%;top:52%;opacity:0}}
+@media(prefers-reduced-motion:reduce){#messages.ugr-wallpaper-forest:before,#messages.ugr-wallpaper-forest:after,#messages.ugr-wallpaper-stars:before,#messages.ugr-wallpaper-stars:after,.wallpaper-option[data-key="forest"]:after,.wallpaper-option[data-key="stars"]:after{animation:none!important}}
+body.ugr-reduced-motion #messages.ugr-wallpaper-forest:before,body.ugr-reduced-motion #messages.ugr-wallpaper-forest:after,body.ugr-reduced-motion #messages.ugr-wallpaper-stars:before,body.ugr-reduced-motion #messages.ugr-wallpaper-stars:after{animation:none!important}
+
 /* Per-conversation wallpaper picker */
 .wallpaper-settings-intro{font-size:12px;color:var(--muted);line-height:1.5;margin:4px 0 14px}
 .wallpaper-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
@@ -1140,8 +1161,9 @@ function ugrApplyChatWallpaper(){
  const el=$('messages');if(!el)return;
  const saved=activeChat?ugrGetChatWallpaper(activeChat.id):null;
  const preset=saved?.preset||'default';
+ el.classList.remove('ugr-wallpaper-forest','ugr-wallpaper-stars');
  if(saved?.image){el.style.backgroundImage='linear-gradient(#08080d55,#08080d55),url("'+saved.image+'")';el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.style.backgroundAttachment='scroll';}
- else{const item=UGR_CHAT_WALLPAPERS[preset]||UGR_CHAT_WALLPAPERS.default;el.style.backgroundImage=item.image;el.style.backgroundColor=item.color;el.style.backgroundSize=preset==='graphite'?'22px 22px,cover':'cover';el.style.backgroundPosition='center';el.style.backgroundAttachment='scroll';}
+ else{const item=UGR_CHAT_WALLPAPERS[preset]||UGR_CHAT_WALLPAPERS.default;el.style.backgroundImage=item.image;el.style.backgroundColor=item.color;el.style.backgroundSize=preset==='graphite'?'22px 22px,cover':'cover';el.style.backgroundPosition='center';el.style.backgroundAttachment='scroll';if(preset==='forest'||preset==='stars')el.classList.add('ugr-wallpaper-'+preset);}
 }
 function openChatWallpaperSettings(){
  if(!activeChat){toast('Сначала открой переписку');return}
@@ -1150,7 +1172,7 @@ function openChatWallpaperSettings(){
  $('modal').classList.add('settings-fullscreen');$('modal').classList.remove('hidden');
  const grid=$('chatWallpaperGrid'),current=ugrGetChatWallpaper(activeChat.id);
  Object.entries(UGR_CHAT_WALLPAPERS).forEach(([key,item])=>{
-  const card=document.createElement('button');card.type='button';card.className='wallpaper-option'+(!current&&key==='default'||current?.preset===key?' active':'');card.style.backgroundImage=item.image;card.innerHTML='<span>'+item.label+'</span>';
+  const card=document.createElement('button');card.type='button';card.dataset.key=key;card.className='wallpaper-option'+(!current&&key==='default'||current?.preset===key?' active':'');card.style.backgroundImage=item.image;card.innerHTML='<span>'+item.label+(key==='forest'||key==='stars'?' · анимированные':'')+'</span>';
   card.onclick=()=>{try{localStorage.setItem(ugrChatWallpaperKey(activeChat.id),JSON.stringify({preset:key}))}catch(e){toast('Не удалось сохранить обои');return}grid.querySelectorAll('.wallpaper-option').forEach(x=>x.classList.remove('active'));card.classList.add('active');ugrApplyChatWallpaper()};
   grid.append(card);
  });
@@ -1168,7 +1190,6 @@ function openChatWallpaperSettings(){
   e.target.value='';
  };
  $('chatWallpaperReset').onclick=()=>{localStorage.removeItem(ugrChatWallpaperKey(activeChat.id));ugrApplyChatWallpaper();grid.querySelectorAll('.wallpaper-option').forEach(x=>x.classList.toggle('active',x.dataset.key==='default'));toast('Стандартные обои восстановлены')};
- grid.querySelectorAll('.wallpaper-option').forEach((el,i)=>el.dataset.key=Object.keys(UGR_CHAT_WALLPAPERS)[i]);
 }
 async function openChat(c){
  ugrUnreadInOpenChat=0;ugrLastTimelineDay='';
