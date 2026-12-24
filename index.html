@@ -824,6 +824,14 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
  #modal.settings-fullscreen .settings-control-value{flex-basis:125px}
 }
 
+
+/* Account controls inside the full-screen settings view */
+#modal.settings-fullscreen .settings-form-card{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#modal.settings-fullscreen .settings-form-card .field{width:100%;max-width:100%}
+#modal.settings-fullscreen .ugr-tool-button{align-self:flex-start;max-width:100%;white-space:normal}
+#modal.settings-fullscreen .ugr-control-card small{display:block;color:var(--muted);font-size:11px;line-height:1.4;margin-top:3px}
+#modal.settings-fullscreen .ugr-control-card>strong{display:block}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -1412,28 +1420,85 @@ function ugrOpenControlCenter(){
  ugrPrefCard('showPreviews','Предпросмотр сообщений','Показывать текст последнего сообщения в списке чатов')+
  '</div>'+
  '<div class="settings-group-title">КОНФИДЕНЦИАЛЬНОСТЬ</div><div class="settings-group">'+
- ugrPrefCard('showOnline','Статус «В сети»','Показывать онлайн и время последнего посещения')+
- ugrPrefCard('showReadMarks','Отметки о прочтении','Показывать статусы доставки и прочтения')+
+ '<div class="ugr-control-card"><label><span><strong>Закрытый профиль</strong><small>Ограничить публичную видимость профиля</small></span><input type="checkbox" data-private-profile></label></div>'+
+ ugrPrefCard('showOnline','Статус «В сети»','Скрывать статус только в этом интерфейсе')+
+ ugrPrefCard('showReadMarks','Отметки о прочтении','Скрывать отметки только в этом интерфейсе')+
  '</div>'+
  '<div class="settings-group-title">ЧАТЫ</div><div class="settings-group">'+
  ugrPrefCard('autoScroll','Автопрокрутка','Переходить к новым сообщениям автоматически')+
  ugrPrefCard('confirmDelete','Подтверждать удаление','Спрашивать перед удалением сообщения')+
  ugrPrefCard('compactChats','Компактный список чатов','Больше диалогов помещается на экране')+
+ '<div class="ugr-control-card"><strong>Экспорт переписок</strong><small>Скачать сообщения из всех доступных чатов в JSON</small><button type="button" class="smallbtn ugr-tool-button" data-export-all>Экспортировать все чаты</button></div>'+
  '</div>'+
  '<div class="settings-group-title">ВНЕШНИЙ ВИД</div><div class="settings-group">'+
  ugrPrefCard('reducedMotion','Уменьшить анимацию','Отключить часть декоративных движений')+
  '<div class="settings-control-row"><div><strong>Размер текста</strong><small>Масштаб интерфейса</small></div><div class="settings-control-value"><input type="range" min="90" max="120" step="5" data-range="fontScale" value="'+p.fontScale+'"><span data-range-value="fontScale">'+p.fontScale+'%</span></div></div>'+
  '<div class="settings-control-row"><div><strong>Фон переписки</strong><small>Оформление области сообщений</small></div><select class="field settings-select" data-select="wallpaper"><option value="dots">Точки</option><option value="stars">Звёзды</option><option value="plain">Без узора</option></select></div>'+
  '</div>'+
- '<div class="settings-footer"><button class="smallbtn" data-action="resetPrefs">Сбросить настройки</button><span>Настройки сохраняются на этом устройстве</span></div>'+
+ '<div class="settings-group-title">АККАУНТ И БЕЗОПАСНОСТЬ</div><div class="settings-group">'+
+ '<div class="ugr-control-card settings-form-card"><strong>Изменить почту</strong><small>На новый адрес может прийти письмо для подтверждения</small><input class="field" id="settingsNewEmail" type="email" autocomplete="email" placeholder="Новая почта"><button type="button" class="smallbtn ugr-tool-button" data-change-email>Обновить почту</button></div>'+
+ '<div class="ugr-control-card settings-form-card"><strong>Изменить пароль</strong><small>Используй не менее 8 символов</small><input class="field" id="settingsNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Новый пароль"><button type="button" class="smallbtn ugr-tool-button" data-change-password>Обновить пароль</button></div>'+
+ '<div class="ugr-control-card"><strong>Текущий аккаунт</strong><small>'+escapeHtml(currentUser?.email||'Вход выполнен')+'</small><button type="button" class="smallbtn ugr-tool-button" data-sign-out>Выйти из аккаунта</button></div>'+
+ '</div>'+
+ '<div class="settings-footer"><button class="smallbtn" data-action="resetPrefs">Сбросить настройки</button><span>Внешний вид сохраняется на этом устройстве</span></div>'+
  '<button class="primary settings-done" onclick="closeModal()">Готово</button>';
  const body=$('modalBody');
+ $('modal').classList.add('settings-fullscreen');
+ $('modal').classList.remove('hidden');
  body.querySelector('[data-settings-profile]').onclick=()=>{closeModal();openProfile()};
+ const privateToggle=body.querySelector('[data-private-profile]');
+ privateToggle.checked=!!profile?.profile_private;
+ privateToggle.onchange=async()=>{
+  const value=privateToggle.checked;
+  privateToggle.disabled=true;
+  const {data,error}=await sb.from('profiles').update({profile_private:value}).eq('id',currentUser.id).select().single();
+  privateToggle.disabled=false;
+  if(error){privateToggle.checked=!value;toast('Не удалось изменить приватность: '+error.message);return}
+  profile=data;toast(value?'Профиль закрыт':'Профиль открыт');
+ };
  body.querySelectorAll('[data-pref]').forEach(el=>{el.checked=!!p[el.dataset.pref];el.onchange=()=>saveUgrPrefs({[el.dataset.pref]:el.checked})});
  body.querySelectorAll('[data-range]').forEach(el=>{el.oninput=()=>{const v=Number(el.value);saveUgrPrefs({[el.dataset.range]:v});const label=body.querySelector('[data-range-value="'+el.dataset.range+'"]');if(label)label.textContent=v+'%'}});
  body.querySelectorAll('[data-select]').forEach(el=>{el.value=p[el.dataset.select];el.onchange=()=>saveUgrPrefs({[el.dataset.select]:el.value})});
  body.querySelector('[data-action="resetPrefs"]').onclick=()=>ugrRunTool('resetPrefs');
- $('modal').classList.remove('hidden');
+ body.querySelector('[data-export-all]').onclick=ugrExportAllChats;
+ body.querySelector('[data-change-email]').onclick=ugrChangeEmail;
+ body.querySelector('[data-change-password]').onclick=ugrChangePassword;
+ body.querySelector('[data-sign-out]').onclick=()=>{if(confirm('Выйти из аккаунта UGR на этом устройстве?'))signOut()};
+}
+async function ugrChangeEmail(){
+ const input=$('settingsNewEmail'),email=input?.value.trim();
+ if(!email||!/^\S+@\S+\.\S+$/.test(email)){toast('Укажи корректную новую почту');return}
+ const btn=$('modalBody').querySelector('[data-change-email]');btn.disabled=true;btn.textContent='Отправляем…';
+ const {error}=await sb.auth.updateUser({email});
+ btn.disabled=false;btn.textContent='Обновить почту';
+ if(error){toast('Не удалось обновить почту: '+error.message);return}
+ input.value='';toast('Письмо для подтверждения отправлено на новую почту');
+}
+async function ugrChangePassword(){
+ const input=$('settingsNewPassword'),password=input?.value||'';
+ if(password.length<8){toast('Пароль должен содержать минимум 8 символов');return}
+ const btn=$('modalBody').querySelector('[data-change-password]');btn.disabled=true;btn.textContent='Обновляем…';
+ const {error}=await sb.auth.updateUser({password});
+ btn.disabled=false;btn.textContent='Обновить пароль';
+ if(error){toast('Не удалось изменить пароль: '+error.message);return}
+ input.value='';toast('Пароль успешно изменён');
+}
+async function ugrExportAllChats(){
+ const btn=$('modalBody').querySelector('[data-export-all]');btn.disabled=true;btn.textContent='Собираем переписки…';
+ try{
+  const {data:members,error:memberError}=await sb.from('conversation_members').select('conversation_id').eq('user_id',currentUser.id);
+  if(memberError)throw memberError;
+  const ids=[...new Set((members||[]).map(x=>x.conversation_id))],result=[];
+  for(const id of ids){
+   const {data:messages,error}=await sb.from('messages').select('*').eq('conversation_id',id).order('created_at',{ascending:true});
+   if(error)throw error;
+   const chat=chats.find(x=>x.id===id);
+   result.push({conversation_id:id,username:chat?.other?.username||null,messages:messages||[]});
+  }
+  ugrDownload('UGR-export-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({exported_at:new Date().toISOString(),user_id:currentUser.id,chats:result},null,2),'application/json;charset=utf-8');
+  toast('Экспортировано чатов: '+result.length);
+ }catch(e){toast('Не удалось экспортировать переписки: '+(e.message||e))}
+ finally{if(btn){btn.disabled=false;btn.textContent='Экспортировать все чаты'}}
 }
 
 function ugrPrefCard(key,title,desc){return '<div class="ugr-control-card"><label><span><strong>'+title+'</strong><small>'+desc+'</small></span><input type="checkbox" data-pref="'+key+'"></label></div>'}
