@@ -1324,6 +1324,33 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
  button,.smallbtn,.icon-btn,.record-btn,.send,.primary,.chat,.chat.active{transition:none!important}
 }
 
+
+/* UGR complete micro motion pack v2 */
+@keyframes ugrUnreadSweep{0%{background-position:180% 0}100%{background-position:-180% 0}}
+@keyframes ugrTypingBounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-3px);opacity:1}}
+@keyframes ugrProfileIn{from{opacity:0;transform:translateY(9px) scale(.975);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes ugrTabLine{from{transform:scaleX(.25);opacity:.3}to{transform:scaleX(1);opacity:1}}
+@keyframes ugrAvatarReveal{from{opacity:.35;filter:blur(7px);transform:scale(.97)}to{opacity:1;filter:blur(0);transform:scale(1)}}
+@keyframes ugrVoiceFlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+.badge-count,#notificationBadge{position:relative;overflow:hidden}
+.badge-count.ugr-unread-flash,#notificationBadge.ugr-unread-flash{background-image:linear-gradient(110deg,transparent 30%,#ffffffa8 48%,transparent 66%);background-size:220% 100%;animation:ugrUnreadSweep .72s ease-out 1}
+#headStatus{position:relative}
+#headStatus.ugr-typing{color:#c8b3ff!important}
+#headStatus.ugr-typing:after{content:' •••';display:inline-block;letter-spacing:1px;color:#b99aff}
+#headStatus.ugr-typing:after{animation:ugrTypingBounce 1.05s ease-in-out infinite}
+#modal:not(.hidden) .panel{animation:ugrProfileIn .27s cubic-bezier(.2,.8,.2,1) both}
+#modal:not(.hidden){backdrop-filter:blur(5px)}
+.toolbar .smallbtn{position:relative;overflow:hidden}
+.toolbar .smallbtn.ugr-nav-active:after{content:'';position:absolute;left:18%;right:18%;bottom:3px;height:2px;border-radius:4px;background:linear-gradient(90deg,transparent,#c6a9ff,transparent);transform-origin:center;animation:ugrTabLine .22s ease-out both}
+.profilepic,.msgpic,.rank-avatar,.profile-hero-avatar img,.profile-preview-avatar img{animation:ugrAvatarReveal .38s ease-out both}
+.voice-card.ugr-audio-playing .voice-wave span{animation:ugrVoiceFlow .8s ease-in-out infinite alternate}
+.voice-card.ugr-audio-playing .voice-wave span:nth-child(3n){animation-delay:-.25s}
+.voice-card.ugr-audio-playing .voice-wave span:nth-child(3n + 1){animation-delay:-.5s}
+@media(prefers-reduced-motion:reduce){
+ .badge-count.ugr-unread-flash,#notificationBadge.ugr-unread-flash,#headStatus.ugr-typing:after,#modal:not(.hidden) .panel,.toolbar .smallbtn.ugr-nav-active:after,.profilepic,.msgpic,.rank-avatar,.profile-hero-avatar img,.profile-preview-avatar img,.voice-card.ugr-audio-playing .voice-wave span{animation:none!important}
+ #modal:not(.hidden){backdrop-filter:none}
+}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -2259,6 +2286,27 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const xp=event.target.closest?.('.xp-pill');
   if(xp){xp.classList.remove('ugr-xp-pop');void xp.offsetWidth;xp.classList.add('ugr-xp-pop');setTimeout(()=>xp.classList.remove('ugr-xp-pop'),380);}
  });
+})();
+</script>
+
+
+<script>
+/* v2 interaction hooks: visual only, no changes to message, audio, or curtain behavior */
+(()=>{
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const status=document.getElementById('headStatus');
+ if(status){
+  const syncTyping=()=>status.classList.toggle('ugr-typing',status.textContent.trim().startsWith('Печатает'));
+  new MutationObserver(syncTyping).observe(status,{childList:true,characterData:true,subtree:true});syncTyping();
+ }
+ const badgeIds=['notificationBadge','unreadBadge','chatUnreadBadge'];
+ badgeIds.forEach(id=>{const el=document.getElementById(id);if(!el)return;new MutationObserver(()=>{if(!el.classList.contains('hidden')&&el.textContent.trim()&&el.textContent.trim()!=='0'){el.classList.remove('ugr-unread-flash');void el.offsetWidth;el.classList.add('ugr-unread-flash');}}).observe(el,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']});});
+ document.addEventListener('click',e=>{
+  const nav=e.target.closest?.('.toolbar .smallbtn');if(nav){document.querySelectorAll('.toolbar .smallbtn.ugr-nav-active').forEach(x=>x.classList.remove('ugr-nav-active'));nav.classList.add('ugr-nav-active');}
+ });
+ document.addEventListener('play',e=>{if(e.target instanceof HTMLAudioElement){const card=e.target.closest('.voice-card');card?.classList.add('ugr-audio-playing');}},true);
+ document.addEventListener('pause',e=>{if(e.target instanceof HTMLAudioElement)e.target.closest('.voice-card')?.classList.remove('ugr-audio-playing');},true);
+ document.addEventListener('ended',e=>{if(e.target instanceof HTMLAudioElement)e.target.closest('.voice-card')?.classList.remove('ugr-audio-playing');},true);
 })();
 </script>
 
