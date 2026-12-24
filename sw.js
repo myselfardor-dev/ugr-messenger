@@ -1,4 +1,4 @@
-const CACHE='ugr-pwa-shell-v14-chat-tools';
+const CACHE='ugr-pwa-shell-v15-control-center';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/favicon.png','./icons/icon-192-maskable.png','./icons/icon-512-maskable.png','./ugr-chat-wallpaper.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
