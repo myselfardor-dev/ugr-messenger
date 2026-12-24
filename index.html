@@ -2054,9 +2054,9 @@ async function openGiftHistory(){
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 
-const UGR_PREF_DEFAULTS={enterToSend:true,compactChats:false,compactMessages:false,sounds:true,reducedMotion:false,showPreviews:true,showOnline:false,autoScroll:true,confirmDelete:true,showReadMarks:false,fontScale:100,bubbleRadius:18,accent:'#9b78f5',focusMode:false,signature:''};
+const UGR_PREF_DEFAULTS={enterToSend:true,compactChats:false,compactMessages:false,sounds:true,reducedMotion:false,showPreviews:true,showOnline:true,autoScroll:true,confirmDelete:true,showReadMarks:true,fontScale:100,bubbleRadius:18,accent:'#9b78f5',focusMode:false,signature:''};
 function ugrPrefsKey(){return 'ugr:prefs:'+(currentUser?.id||'guest')}
-function getUgrPrefs(){try{const key=ugrPrefsKey(),prefs={...UGR_PREF_DEFAULTS,...JSON.parse(localStorage.getItem(key)||'{}')},migrationKey='ugr:defaults-v2:'+(currentUser?.id||'guest');if(!localStorage.getItem(migrationKey)){prefs.sounds=true;prefs.showOnline=false;prefs.showReadMarks=false;localStorage.setItem(key,JSON.stringify(prefs));localStorage.setItem(migrationKey,'1')}return prefs}catch(e){return {...UGR_PREF_DEFAULTS}}}
+function getUgrPrefs(){try{const key=ugrPrefsKey(),prefs={...UGR_PREF_DEFAULTS,...JSON.parse(localStorage.getItem(key)||'{}')},migrationKey='ugr:defaults-v3:'+(currentUser?.id||'guest');if(!localStorage.getItem(migrationKey)){prefs.sounds=true;prefs.showOnline=true;prefs.showReadMarks=true;localStorage.setItem(key,JSON.stringify(prefs));localStorage.setItem(migrationKey,'1')}return prefs}catch(e){return {...UGR_PREF_DEFAULTS}}}
 function saveUgrPrefs(patch){const next={...getUgrPrefs(),...patch};try{localStorage.setItem(ugrPrefsKey(),JSON.stringify(next))}catch(e){console.warn('UGR preferences:',e)}applyUgrPrefs(next);return next}
 function applyUgrPrefs(p=getUgrPrefs()){
  const b=document.body;
