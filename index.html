@@ -1591,7 +1591,7 @@ async function openGiftHistory(){
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 
-const UGR_PREF_DEFAULTS={enterToSend:true,compactChats:false,compactMessages:false,sounds:false,reducedMotion:false,showPreviews:true,showOnline:true,autoScroll:true,confirmDelete:true,showReadMarks:true,fontScale:100,bubbleRadius:18,accent:'#9b78f5',wallpaper:'dots',focusMode:false,signature:''};
+const UGR_PREF_DEFAULTS={enterToSend:true,compactChats:false,compactMessages:false,sounds:false,reducedMotion:false,showPreviews:true,showOnline:true,autoScroll:true,confirmDelete:true,showReadMarks:true,fontScale:100,bubbleRadius:18,accent:'#9b78f5',focusMode:false,signature:''};
 function ugrPrefsKey(){return 'ugr:prefs:'+(currentUser?.id||'guest')}
 function getUgrPrefs(){try{return {...UGR_PREF_DEFAULTS,...JSON.parse(localStorage.getItem(ugrPrefsKey())||'{}')}}catch(e){return {...UGR_PREF_DEFAULTS}}}
 function saveUgrPrefs(patch){const next={...getUgrPrefs(),...patch};try{localStorage.setItem(ugrPrefsKey(),JSON.stringify(next))}catch(e){console.warn('UGR preferences:',e)}applyUgrPrefs(next);return next}
@@ -1605,7 +1605,6 @@ function applyUgrPrefs(p=getUgrPrefs()){
  document.documentElement.style.setProperty('--ugr-bubble-radius',(Number(p.bubbleRadius)||18)+'px');
  document.documentElement.style.setProperty('--accent',p.accent||'#9b78f5');
  document.querySelectorAll('.bubble').forEach(el=>el.style.borderRadius=(Number(p.bubbleRadius)||18)+'px');
- const msg=document.getElementById('messages');if(msg){msg.style.backgroundImage=p.wallpaper==='plain'?'none':p.wallpaper==='stars'?'radial-gradient(#9b78f522 1px,transparent 1px)':'radial-gradient(#30344722 1px,transparent 1px)';msg.style.backgroundSize=p.wallpaper==='plain'?'auto':'22px 22px'}
  document.documentElement.style.fontSize=((Number(p.fontScale)||100)/100*16)+'px';
 }
 function ugrMessageNodes(){return [...document.querySelectorAll('#messages .bubble')]}
@@ -1639,7 +1638,7 @@ function ugrOpenControlCenter(){
  '<div class="settings-group-title">ВНЕШНИЙ ВИД</div><div class="settings-group">'+
  ugrPrefCard('reducedMotion','Уменьшить анимацию','Отключить часть декоративных движений')+
  '<div class="settings-control-row"><div><strong>Размер текста</strong><small>Масштаб интерфейса</small></div><div class="settings-control-value"><input type="range" min="90" max="120" step="5" data-range="fontScale" value="'+p.fontScale+'"><span data-range-value="fontScale">'+p.fontScale+'%</span></div></div>'+
- '<div class="settings-control-row"><div><strong>Фон переписки</strong><small>Оформление области сообщений</small></div><select class="field settings-select" data-select="wallpaper"><option value="dots">Точки</option><option value="stars">Звёзды</option><option value="plain">Без узора</option></select></div>'+
+
  '</div>'+
  '<div class="settings-group-title">АККАУНТ И БЕЗОПАСНОСТЬ</div><div class="settings-group">'+
  '<div class="ugr-control-card settings-form-card"><strong>Изменить почту</strong><small>На новый адрес может прийти письмо для подтверждения</small><input class="field" id="settingsNewEmail" type="email" autocomplete="email" placeholder="Новая почта"><button type="button" class="smallbtn ugr-tool-button" data-change-email>Обновить почту</button></div>'+
