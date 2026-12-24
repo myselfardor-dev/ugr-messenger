@@ -1114,6 +1114,55 @@ body.ugr-reduced-motion #messages>.ugr-wallpaper-fx .fx-scene{animation:none!imp
  }
 }
 
+
+/* Silk curtain finish: true color control, soft vertical folds and fabric movement. */
+#modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain{
+ background-color:var(--curtain-base,#594080)!important;
+ background-image:
+  linear-gradient(90deg,
+   color-mix(in srgb,var(--curtain-base,#594080),black 48%) 0%,
+   color-mix(in srgb,var(--curtain-base,#594080),white 28%) 7%,
+   color-mix(in srgb,var(--curtain-base,#594080),black 24%) 15%,
+   color-mix(in srgb,var(--curtain-base,#594080),white 20%) 25%,
+   color-mix(in srgb,var(--curtain-base,#594080),black 34%) 37%,
+   color-mix(in srgb,var(--curtain-base,#594080),white 34%) 49%,
+   color-mix(in srgb,var(--curtain-base,#594080),black 22%) 61%,
+   color-mix(in srgb,var(--curtain-base,#594080),white 18%) 73%,
+   color-mix(in srgb,var(--curtain-base,#594080),black 40%) 86%,
+   color-mix(in srgb,var(--curtain-base,#594080),white 18%) 96%,
+   color-mix(in srgb,var(--curtain-base,#594080),black 48%) 100%)!important;
+ box-shadow:0 20px 34px #05020c88,inset 0 0 24px #0005,inset 12px 0 18px #ffffff12,inset -12px 0 18px #0003!important;
+ animation:ugrSilkSway 6.8s ease-in-out infinite alternate!important;
+}
+#modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain:before{
+ content:""!important;position:absolute!important;inset:0!important;opacity:.72!important;
+ background:
+  repeating-linear-gradient(90deg,transparent 0 8px,#ffffff20 10px 12px,transparent 17px 25px,#00000022 31px 35px,transparent 42px 53px),
+  linear-gradient(180deg,#ffffff18 0%,transparent 22%,#00000012 74%,#ffffff20 100%)!important;
+ filter:blur(.35px)!important;
+}
+#modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain:after{
+ content:""!important;position:absolute!important;inset:-3% -8%!important;
+ height:auto!important;bottom:auto!important;opacity:.55!important;
+ background:repeating-linear-gradient(90deg,transparent 0 14px,#ffffff18 17px 20px,transparent 24px 37px,#0000001c 43px 47px,transparent 53px 68px)!important;
+ filter:blur(2px)!important;transform-origin:50% 0!important;
+ animation:ugrSilkRipple 4.8s ease-in-out infinite alternate!important;
+}
+#modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain.right{animation-delay:-3.2s!important}
+@keyframes ugrSilkSway{
+ 0%{filter:brightness(.96);background-position:0 0;transform:skewX(-.35deg) scaleY(1)}
+ 50%{filter:brightness(1.035);background-position:8px 0;transform:skewX(.55deg) scaleY(1.006)}
+ 100%{filter:brightness(.99);background-position:2px 0;transform:skewX(-.2deg) scaleY(.998)}
+}
+@keyframes ugrSilkRipple{
+ from{transform:translateX(-1.5%) skewX(-1.1deg) scaleX(.985);opacity:.36}
+ to{transform:translateX(1.5%) skewX(1.1deg) scaleX(1.015);opacity:.72}
+}
+@media(prefers-reduced-motion:reduce){
+ #modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain,
+ #modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain:after{animation:none!important}
+}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -1660,10 +1709,10 @@ async function openProfile(){
  $('modalBody').innerHTML=`<div class="profile-view profile-editor"><div class="profile-cover-editor" id="ownProfileCover"><button class="cover-change" type="button" onclick="document.getElementById('coverFile').click()">🖼 Обложка</button><div class="profile-curtain-stage" id="ownCurtainPreview"><div class="curtain left"></div><div class="curtain right"></div></div></div><input id="coverFile" type="file" accept="image/*" hidden>
  <div class="profile-editor-head"><div class="profile-hero-avatar" id="previewAvatar">U</div><div class="profile-editor-identity"><div class="profile-display-name" id="previewDisplayName"></div><div class="profile-username" id="previewNick"></div></div><button class="smallbtn" type="button" onclick="document.getElementById('avatarFile').click()">Фото профиля</button></div><input id="avatarFile" type="file" accept="image/*" hidden>
  <div class="profile-section profile-fields"><label>Имя<input id="displayName" class="field profile-input" maxlength="40"></label><label>Ник<input id="profileUsername" class="field profile-input" maxlength="20"></label><label>О себе<textarea id="bio" class="field profile-input profile-bio-input" maxlength="240" rows="2"></textarea></label><button class="primary" type="button" onclick="saveProfile()">Сохранить профиль</button></div>
- <div class="profile-section profile-privacy-row"><div><strong>Личные сообщения</strong><div class="muted">Профиль виден всем, но написать вам нельзя</div></div><div class="curtain-tools" id="curtainTools"><button class="smallbtn" id="curtainDecorButton" type="button" onclick="scatterCurtainEmojis()">✨ Украшения</button><label class="curtain-color-control">🎨 Цвет<input type="color" value="#d9c6a9" oninput="setCurtainTone(this.value)" aria-label="Цвет штор"></label><button class="smallbtn" id="curtainButton" type="button" onclick="toggleCurtains()">Закрыть шторы</button></div></div>
+ <div class="profile-section profile-privacy-row"><div><strong>Личные сообщения</strong><div class="muted">Профиль виден всем, но написать вам нельзя</div></div><div class="curtain-tools" id="curtainTools"><button class="smallbtn" id="curtainDecorButton" type="button" onclick="scatterCurtainEmojis()">✨ Украшения</button><label class="curtain-color-control">🎨 Цвет<input id="curtainTonePicker" type="color" value="#594080" oninput="setCurtainTone(this.value)" onchange="saveCurtainTone(this.value)" aria-label="Цвет штор"></label><button class="smallbtn" id="curtainButton" type="button" onclick="toggleCurtains()">Закрыть шторы</button></div></div>
  <div class="profile-section" id="pushSettings"><div class="profile-section-title">Уведомления</div><div id="pushStatus" class="muted">Проверяем поддержку уведомлений…</div><div class="row"><button class="primary" id="pushEnableButton" type="button" onclick="enablePushNotifications()">Включить</button><button class="smallbtn" id="pushDisableButton" type="button" onclick="disablePushNotifications()" style="display:none">Выключить</button></div></div>
  <div class="profile-section"><div class="profile-section-title">Подарки</div><div id="myGiftCollection" class="gift-collection"></div></div><button class="link profile-signout" type="button" onclick="signOut()">Выйти из аккаунта</button></div>`;
- $('modalBody').prepend($('ownCurtainPreview'));$('modal').classList.remove('hidden');updatePushSettingsUI();loadGiftCollection($('myGiftCollection'),currentUser.id);
+ selectedCurtainColor=safeColor(profile.curtain_color||'#594080');$('modalBody').prepend($('ownCurtainPreview'));$('curtainTonePicker').value=selectedCurtainColor;$('ownCurtainPreview').style.setProperty('--curtain-base',selectedCurtainColor);$('curtainPreview')?.style.setProperty('--curtain-base',selectedCurtainColor);$('modal').classList.remove('hidden');updatePushSettingsUI();loadGiftCollection($('myGiftCollection'),currentUser.id);
  $('profileUsername').value=profile.username||'';$('displayName').value=profile.display_name||'';$('bio').value=profile.bio||'';
  $('previewNick').textContent='@'+(profile.username||'username');$('previewDisplayName').textContent=profile.display_name||'';renderAvatar($('previewAvatar'),profile);updateCurtainButton();
  if(profile.cover_url)$('ownProfileCover').style.backgroundImage="linear-gradient(180deg,#0002,#0008),url('"+profile.cover_url+"')";
@@ -1703,7 +1752,8 @@ function bindCurtainResistance(){
  document.addEventListener('pointerup',stop,{passive:true});document.addEventListener('pointercancel',stop,{passive:true});
 }
 function scatterCurtainEmojis(){const st=$('ownCurtainPreview');if(!st)return;st.querySelectorAll('.curtain-sticker').forEach(x=>x.remove());const pool=['✨','🦋','🌸','⭐','💫','🤍','🌙','🪷','🍃','🪽','💗','🫧','☁️','🌼','🐚','🪻','🍀','💎','🕊️','🎀','🌷','🧸','🪄','🌟','🩵','🍓'];for(let i=0,n=28+Math.floor(Math.random()*25);i<n;i++){const x=document.createElement('span');x.className='curtain-sticker';x.textContent=pool[Math.floor(Math.random()*pool.length)];x.style.left=(Math.random()*96)+'%';x.style.top=(Math.random()*94)+'%';x.style.fontSize=(13+Math.random()*17)+'px';x.style.setProperty('--tilt',(Math.random()*70-35)+'deg');x.style.animationDelay=(-Math.random()*4)+'s';st.appendChild(x)}}
-function setCurtainTone(color){const st=$('ownCurtainPreview');if(st)st.style.setProperty('--fabric-color',color)}
+function setCurtainTone(color){selectedCurtainColor=safeColor(color);const st=$('ownCurtainPreview');if(st)st.style.setProperty('--curtain-base',selectedCurtainColor);$('curtainPreview')?.style.setProperty('--curtain-base',selectedCurtainColor);$('ownProfileCover')?.style.setProperty('--ugr-cover',selectedCurtainColor)}
+async function saveCurtainTone(color){const value=safeColor(color);setCurtainTone(value);const {data,error}=await sb.from('profiles').update({curtain_color:value}).eq('id',currentUser.id).select().single();if(error){toast('Не удалось сохранить цвет штор: '+error.message);return}profile=data;toast('Цвет штор сохранён')}
 async function toggleCurtains(){
  const next=!profile.profile_private;const stage=$('ownCurtainPreview');if(stage){stage.classList.remove('closing');if(next){stage.classList.add('closing');clearTimeout(window.__ugrCurtainCloseTimer);window.__ugrCurtainCloseTimer=setTimeout(()=>stage.classList.remove('closing'),1050)}stage.classList.toggle('closed',next)}
  const {data,error}=await sb.from('profiles').update({profile_private:next}).eq('id',currentUser.id).select().single();
@@ -1716,7 +1766,7 @@ async function saveProfile(){
  if(file){if(file.size>5*1024*1024){toast('Фото должно быть меньше 5 МБ');return}const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg',path=currentUser.id+'/'+Date.now()+'.'+ext;const {error:upErr}=await sb.storage.from('ugr-avatars').upload(path,file,{upsert:true,contentType:file.type||'image/jpeg'});if(upErr){toast('Не удалось загрузить фото: '+upErr.message);return}avatar_url=sb.storage.from('ugr-avatars').getPublicUrl(path).data.publicUrl}
  let cover_url=profile.cover_url||null;const coverFile=$('coverFile')?.files?.[0];
  if(coverFile){if(coverFile.size>8*1024*1024){toast('Обложка должна быть меньше 8 МБ');return}const ext=(coverFile.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg',path=currentUser.id+'/cover-'+Date.now()+'.'+ext;const {error:coverErr}=await sb.storage.from('ugr-avatars').upload(path,coverFile,{upsert:true,contentType:coverFile.type||'image/jpeg'});if(coverErr){toast('Не удалось загрузить обложку: '+coverErr.message);return}cover_url=sb.storage.from('ugr-avatars').getPublicUrl(path).data.publicUrl}
- const {data,error}=await sb.from('profiles').update({username,display_name,bio,avatar_url,avatar_emoji:file?null:(profile.avatar_emoji||null),cover_url,profile_private:!!profile.profile_private}).eq('id',currentUser.id).select().single();
+ const {data,error}=await sb.from('profiles').update({username,display_name,bio,avatar_url,avatar_emoji:file?null:(profile.avatar_emoji||null),cover_url,profile_private:!!profile.profile_private,curtain_color:safeColor(selectedCurtainColor||profile.curtain_color||'#594080')}).eq('id',currentUser.id).select().single();
  if(error){toast('Не удалось сохранить профиль: '+error.message);return}
  profile=data;$('myName').textContent='@'+profile.username;renderAvatar($('myAvatar'),profile);closeModal();toast('Профиль сохранён');
 }
