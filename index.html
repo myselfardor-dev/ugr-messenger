@@ -633,12 +633,12 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 /* 06: symmetric panels with a proper centre overlap */
 #modal .profile-curtain-stage .curtain{position:absolute!important;top:0!important;bottom:0!important;width:53%!important;height:100%!important;opacity:1!important;pointer-events:auto!important;backface-visibility:hidden!important}
 /* 07: left panel starts fully outside the frame */
-#modal .profile-curtain-stage .curtain.left{left:0!important;right:auto!important;transform:translate3d(-108%,0,0)!important;transform-origin:0 0!important}
+#modal .profile-curtain-stage .curtain.left{left:0!important;right:auto!important;transform:translate3d(-108%,0,0) translateY(var(--grab-y,0px)) translateX(var(--grab-x,0px)) rotate(var(--grab-r,0deg))!important;transform-origin:0 0!important}
 /* 08: right panel mirrors the left panel */
-#modal .profile-curtain-stage .curtain.right{right:0!important;left:auto!important;transform:translate3d(108%,0,0)!important;transform-origin:100% 0!important}
+#modal .profile-curtain-stage .curtain.right{right:0!important;left:auto!important;transform:translate3d(108%,0,0) translateY(var(--grab-y,0px)) translateX(calc(-1 * var(--grab-x,0px))) rotate(calc(-1 * var(--grab-r,0deg)))!important;transform-origin:100% 0!important}
 /* 09: closed state fully covers the profile identity */
-#modal .profile-curtain-stage.closed .curtain.left{transform:translate3d(0,0,0)!important}
-#modal .profile-curtain-stage.closed .curtain.right{transform:translate3d(0,0,0)!important}
+#modal .profile-curtain-stage.closed .curtain.left{transform:translate3d(0,0,0) translateY(var(--grab-y,0px)) translateX(var(--grab-x,0px)) rotate(var(--grab-r,0deg))!important}
+#modal .profile-curtain-stage.closed .curtain.right{transform:translate3d(0,0,0) translateY(var(--grab-y,0px)) translateX(calc(-1 * var(--grab-x,0px))) rotate(calc(-1 * var(--grab-r,0deg)))!important}
 /* 10: open state removes panels completely, not just fades them */
 #modal .profile-curtain-stage:not(.closed) .curtain{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 /* 11: closed fabric is visible and interactive for the pull gesture */
