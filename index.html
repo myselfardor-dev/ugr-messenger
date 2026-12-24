@@ -523,6 +523,31 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 @keyframes ugrCurtainWind{0%{background-position:0 0,0 0;filter:brightness(.97)}50%{background-position:4px 0,0 0}100%{background-position:9px 0,0 0;filter:brightness(1.05)}}
 @media(prefers-reduced-motion:reduce){#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain{animation:none!important}}
 
+
+/* v23: loose beige silk, hand manipulation, emoji and tone controls */
+#modal.profile-fullscreen .profile-cover-editor{position:relative!important;height:clamp(170px,28vh,280px)!important;overflow:visible!important}
+#modal.profile-fullscreen .profile-editor-head{margin-top:-52px!important;position:relative!important;z-index:3!important;align-items:flex-start!important}
+#modal.profile-fullscreen .profile-editor-head .profile-hero-avatar{position:relative!important;z-index:4!important;margin-top:0!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage{position:absolute!important;inset:0 auto auto 0!important;width:100%!important;height:calc(clamp(170px,28vh,280px) + 165px)!important;z-index:6!important;overflow:hidden!important;pointer-events:none!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage:before{content:"";position:absolute;top:5px;left:3%;right:3%;height:2px;background:#a18a70;border-radius:100%;z-index:3}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain{position:absolute!important;top:8px!important;height:calc(100% - 8px)!important;width:52%!important;pointer-events:auto!important;touch-action:none!important;cursor:grab!important;border:0!important;border-radius:0 0 38% 16%!important;background-color:#dfcfb7!important;background-image:repeating-linear-gradient(90deg,#9b806333 0 3px,#fff8 7px 13px,#b79d7b22 18px 22px,#fff9 29px 35px,#92785c33 41px 47px),linear-gradient(90deg,#c8b69b,#f0e5d4 45%,#d1bea5)!important;box-shadow:0 10px 24px #0002,inset 0 0 18px #fff5!important;transition:transform .65s cubic-bezier(.2,.65,.25,1)!important;will-change:transform;animation:ugrLooseBreeze 5.7s ease-in-out infinite alternate!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9px,#ffffff40 12px 18px,transparent 23px 34px,#8d765b20 39px 44px,transparent 50px 63px);opacity:.9}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain:after{content:"";position:absolute;left:0;right:0;top:0;height:15px;background:repeating-linear-gradient(90deg,#b49e80 0 7px,#f6ead8 8px 13px,#c3ad90 14px 22px);box-shadow:0 2px 4px #6b584033}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.left{left:0!important;right:auto!important;transform:translate(var(--hand-x,0px),var(--hand-y,0px)) rotate(var(--hand-turn,0deg))!important;transform-origin:top left!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.right{right:0!important;left:auto!important;transform:translate(calc(-1 * var(--hand-x,0px)),var(--hand-y,0px)) rotate(calc(-1 * var(--hand-turn,0deg)))!important;transform-origin:top right!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.held{transition:none!important;animation-play-state:paused!important;cursor:grabbing!important;filter:brightness(1.05)}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.settling{transition:transform .85s cubic-bezier(.16,.8,.25,1)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.left{transform:translate(var(--hand-x,0px),var(--hand-y,0px)) rotate(var(--hand-turn,0deg))!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.right{transform:translate(calc(-1 * var(--hand-x,0px)),var(--hand-y,0px)) rotate(calc(-1 * var(--hand-turn,0deg)))!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage[data-tone="sand"] .curtain{background-image:repeating-linear-gradient(90deg,#9b806333 0 3px,#fff8 7px 13px,#b79d7b22 18px 22px,#fff9 29px 35px),linear-gradient(90deg,#c8b69b,#f0e5d4 45%,#d1bea5)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage[data-tone="rose"] .curtain{background-image:repeating-linear-gradient(90deg,#946d7033 0 3px,#fff8 7px 13px,#c38c9222 18px 22px,#fff9 29px 35px),linear-gradient(90deg,#c99fa0,#f4dedd 45%,#d9b3b0)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage[data-tone="lilac"] .curtain{background-image:repeating-linear-gradient(90deg,#78638a33 0 3px,#fff8 7px 13px,#9c87ad22 18px 22px,#fff9 29px 35px),linear-gradient(90deg,#b09fbe,#e7dfee 45%,#c2b1d0)!important}
+.curtain-tools{position:absolute;right:8px;bottom:7px;z-index:12;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:76%}
+.curtain-tools button{font-size:10px;padding:5px 7px;border:1px solid #fff8;border-radius:12px;background:#241d18a8;color:#fff}
+.curtain-sticker{position:absolute;z-index:8;font-size:21px;pointer-events:none;filter:drop-shadow(0 2px 2px #59452b55);transform:rotate(var(--tilt));animation:stickerFloat 3s ease-in-out infinite alternate}
+@keyframes ugrLooseBreeze{0%{margin-left:0;filter:brightness(.99)}35%{margin-left:2px}70%{margin-left:-2px;filter:brightness(1.04)}100%{margin-left:1px}}
+@keyframes stickerFloat{from{translate:0 0}to{translate:2px -3px}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -929,7 +954,7 @@ async function disablePushNotifications(){try{const reg=await navigator.serviceW
 async function openProfile(){
  if(!profile){toast('Профиль ещё загружается');return}
  $('modalTitle').textContent='Мой профиль';$('modal').classList.add('profile-fullscreen');
- $('modalBody').innerHTML=`<div class="profile-view profile-editor"><div class="profile-cover-editor" id="ownProfileCover"><button class="cover-change" type="button" onclick="document.getElementById('coverFile').click()">🖼 Обложка</button><div class="profile-curtain-stage" id="ownCurtainPreview"><div class="curtain left"></div><div class="curtain right"></div></div></div><input id="coverFile" type="file" accept="image/*" hidden>
+ $('modalBody').innerHTML=`<div class="profile-view profile-editor"><div class="profile-cover-editor" id="ownProfileCover"><button class="cover-change" type="button" onclick="document.getElementById('coverFile').click()">🖼 Обложка</button><div class="profile-curtain-stage" id="ownCurtainPreview"><div class="curtain left"></div><div class="curtain right"></div></div><div class="curtain-tools"><button type="button" onclick="scatterCurtainEmojis()">✨ Украшения</button><button type="button" onclick="setCurtainTone('sand')">Бежевый</button><button type="button" onclick="setCurtainTone('rose')">Пудровый</button><button type="button" onclick="setCurtainTone('lilac')">Сиреневый</button></div></div><input id="coverFile" type="file" accept="image/*" hidden>
  <div class="profile-editor-head"><div class="profile-hero-avatar" id="previewAvatar">U</div><div class="profile-editor-identity"><div class="profile-display-name" id="previewDisplayName"></div><div class="profile-username" id="previewNick"></div></div><button class="smallbtn" type="button" onclick="document.getElementById('avatarFile').click()">Фото профиля</button></div><input id="avatarFile" type="file" accept="image/*" hidden>
  <div class="profile-section profile-fields"><label>Имя<input id="displayName" class="field profile-input" maxlength="40"></label><label>Ник<input id="profileUsername" class="field profile-input" maxlength="20"></label><label>О себе<textarea id="bio" class="field profile-input profile-bio-input" maxlength="240" rows="2"></textarea></label><button class="primary" type="button" onclick="saveProfile()">Сохранить профиль</button></div>
  <div class="profile-section profile-privacy-row"><div><strong>Приватность профиля</strong><div class="muted">Скрыть информацию от других пользователей</div></div><button class="smallbtn" id="curtainButton" type="button" onclick="toggleCurtains()">Закрыть профиль</button></div>
@@ -968,41 +993,14 @@ async function copyOwnProfileLink(){const url=ownProfileUrl();try{await navigato
 async function shareOwnProfile(){const url=ownProfileUrl();if(navigator.share){try{await navigator.share({title:'Профиль UGR · @'+(profile?.username||''),text:profile?.display_name||'Мой профиль в UGR',url})}catch(e){if(e.name!=='AbortError')copyOwnProfileLink()}}else copyOwnProfileLink()}
 async function loadOwnProfileStats(){const box=$('ownProfileStats');if(!box||!currentUser)return;const [m,x,a,g]=await Promise.all([sb.from('messages').select('id',{count:'exact',head:true}).eq('sender_id',currentUser.id),sb.from('user_xp').select('xp').eq('user_id',currentUser.id).maybeSingle(),sb.from('ugr_user_achievements').select('achievement_key',{count:'exact',head:true}).eq('user_id',currentUser.id).not('unlocked_at','is',null),sb.from('ugr_user_gifts').select('id',{count:'exact',head:true}).eq('recipient_id',currentUser.id)]);const vals=[m.error?'—':Number(m.count||0).toLocaleString('ru-RU'),x.error?'—':Number(x.data?.xp||0).toLocaleString('ru-RU'),a.error?'—':Number(a.count||0).toLocaleString('ru-RU'),g.error?'—':Number(g.count||0).toLocaleString('ru-RU')];const labels=['Сообщения','Опыт XP','Достижения','Подарки'];box.innerHTML=vals.map((v,i)=>'<div class="ugr-profile-stat"><strong>'+v+'</strong><span>'+labels[i]+'</span></div>').join('');const errors=[m,x,a,g].filter(z=>z.error);if(errors.length)console.warn('Profile stats:',errors.map(z=>z.error.message))}
 function bindCurtainResistance(){
- if(window.__ugrCurtainsTouchBound)return;window.__ugrCurtainsTouchBound=true;
- let drag=null;
- const apply=(stage,l,r)=>{stage.style.setProperty('--drag-left',l+'px');stage.style.setProperty('--drag-right',r+'px')};
- document.addEventListener('pointerdown',e=>{
-  const stage=e.target.closest?.('.profile-curtain-stage');if(!stage)return;
-  const panel=e.target.closest('.curtain');if(!panel)return;
-  drag={stage,id:e.pointerId,x:e.clientX,y:e.clientY,side:panel.classList.contains('left')?'left':'right'};
-  stage.classList.add('touching');
-  try{panel.setPointerCapture(e.pointerId)}catch(_){}
- },{passive:true});
- document.addEventListener('pointermove',e=>{
-  if(!drag||drag.id!==e.pointerId)return;
-  const d=e.clientX-drag.x,lim=drag.stage.clientWidth*.52;
-  let l=0,r=0;
-  if(drag.side==='left')l=Math.max(0,Math.min(lim,d));
-  else r=Math.max(0,Math.min(lim,-d));
-  apply(drag.stage,l,r);
- },{passive:true});
- const stop=e=>{
-  if(!drag||drag.id!==e.pointerId)return;
-  const {stage}=drag;drag=null;stage.classList.remove('touching');
-  const l=parseFloat(stage.style.getPropertyValue('--drag-left'))||0;
-  const rr=parseFloat(stage.style.getPropertyValue('--drag-right'))||0;
-  if(Math.max(l,rr)>stage.clientWidth*.24){
-   stage.classList.add('hand-open');
-   clearTimeout(stage._handTimer);
-   stage._handTimer=setTimeout(()=>stage.classList.remove('hand-open'),2200);
-  }
-  setTimeout(()=>apply(stage,0,0),40);
- };
- document.addEventListener('pointerup',stop,{passive:true});
- document.addEventListener('pointercancel',stop,{passive:true});
+ if(window.__ugrLivingCurtains)return;window.__ugrLivingCurtains=true;let drag=null;
+ document.addEventListener('pointerdown',e=>{const p=e.target.closest?.('.profile-curtain-stage .curtain');if(!p)return;drag={p,id:e.pointerId,x:e.clientX,y:e.clientY,side:p.classList.contains('left')?1:-1};p.classList.add('held');try{p.setPointerCapture(e.pointerId)}catch(_){}},{passive:true});
+ document.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=(e.clientX-drag.x)*drag.side,dy=e.clientY-drag.y;drag.p.style.setProperty('--hand-x',Math.max(-180,Math.min(220,dx))+'px');drag.p.style.setProperty('--hand-y',Math.max(-150,Math.min(160,dy))+'px');drag.p.style.setProperty('--hand-turn',(dx*.045)+'deg');},{passive:true});
+ const stop=e=>{if(!drag||drag.id!==e.pointerId)return;const p=drag.p;drag=null;p.classList.remove('held');p.classList.add('settling');setTimeout(()=>{['--hand-x','--hand-y','--hand-turn'].forEach(k=>p.style.removeProperty(k));p.classList.remove('settling')},850)};
+ document.addEventListener('pointerup',stop,{passive:true});document.addEventListener('pointercancel',stop,{passive:true});
 }
-bindCurtainResistance();
-
+function scatterCurtainEmojis(){const st=$('ownCurtainPreview');if(!st)return;st.querySelectorAll('.curtain-sticker').forEach(x=>x.remove());const pool=['✨','🦋','🌸','⭐','💫','🤍','🌙','🪷','🍃','🪽','💗','🫧'];for(let i=0,n=8+Math.floor(Math.random()*9);i<n;i++){const x=document.createElement('span');x.className='curtain-sticker';x.textContent=pool[Math.floor(Math.random()*pool.length)];x.style.left=(5+Math.random()*88)+'%';x.style.top=(10+Math.random()*78)+'%';x.style.setProperty('--tilt',(Math.random()*30-15)+'deg');st.appendChild(x)}}
+function setCurtainTone(t){const st=$('ownCurtainPreview');if(st)st.dataset.tone=t}
 async function toggleCurtains(){
  const next=!profile.profile_private;const stage=$('ownCurtainPreview');if(stage)stage.classList.toggle('closed',next);
  const {data,error}=await sb.from('profiles').update({profile_private:next}).eq('id',currentUser.id).select().single();
