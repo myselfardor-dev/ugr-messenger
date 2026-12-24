@@ -911,6 +911,26 @@ body.ugr-reduced-motion #messages>.ugr-wallpaper-fx .fx-scene{animation:none!imp
 .wallpaper-reset{width:100%;margin-top:12px;white-space:normal}
 @media(max-width:380px){.wallpaper-option{min-height:94px}}
 
+
+/* Unified sidebar search and four primary menu actions */
+.ugr-unified-search{margin:0 16px 12px}
+.ugr-search-wrap{position:relative;display:flex;align-items:center}
+.ugr-search-wrap input{width:100%;min-height:54px;padding:14px 44px 14px 45px;border-radius:16px;font-size:15px;background:linear-gradient(145deg,#1b1e2b,#151822);border:1px solid #34394b;box-shadow:0 8px 24px #0002}
+.ugr-search-icon{position:absolute;left:15px;z-index:1;font-size:25px;line-height:1;color:#a99ad8;pointer-events:none}
+.ugr-search-clear{position:absolute;right:9px;width:32px;height:32px;border-radius:50%;background:#303344;color:#c9cbe0;font-size:21px;line-height:1}
+.ugr-search-caption{font-size:10px;color:#81899e;padding:6px 4px 0}
+.ugr-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 16px 14px}
+.ugr-menu-grid .smallbtn{min-width:0;min-height:43px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-size:12px;font-weight:700;border-radius:13px;background:linear-gradient(145deg,#202433,#171b26);border:1px solid #30384a}
+.ugr-menu-grid .smallbtn span{font-size:15px}
+.ugr-menu-grid .smallbtn:hover{border-color:#7564c9;background:#25283a}
+.ugr-search-empty{padding:18px 12px;text-align:center;color:#8f96aa;font-size:12px}
+.ugr-search-section{padding-top:12px}
+.ugr-found-user{align-items:flex-start}
+.ugr-found-user .chat-info{display:flex;flex-direction:column;gap:3px}
+.ugr-found-actions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.ugr-found-actions .smallbtn{padding:7px 10px}
+@media(max-width:700px){.ugr-unified-search{margin:0 12px 10px}.ugr-search-wrap input{min-height:52px}.ugr-menu-grid{padding:0 12px 12px;gap:7px}.ugr-menu-grid .smallbtn{min-height:42px}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -944,8 +964,8 @@ body.ugr-reduced-motion #messages>.ugr-wallpaper-fx .fx-scene{animation:none!imp
 <div class="app hidden" id="app">
  <aside class="sidebar">
   <div class="brand"><img class="logo" src="./icons/icon-192.png?v=2" alt="UGR"><div><div class="brand-name">UGR</div><div class="brand-sub">MESSENGER</div></div></div>
-  <div class="search"><input id="searchChats" placeholder="Поиск чатов..." oninput="renderChats()"></div>
-  <div class="toolbar"><button class="smallbtn" onclick="openFind()">＋ Найти пользователя</button><button class="smallbtn" onclick="openProfile()">Профиль</button><button class="smallbtn" onclick="openTop10()">🏆 TOP-10</button><button class="smallbtn gift-launch" onclick="openGiftShop()">🎁 Подарки</button><button class="smallbtn" onclick="ugrOpenControlCenter()">⚙ Инструменты</button></div>
+  <div class="search ugr-unified-search"><div class="ugr-search-wrap"><span class="ugr-search-icon">⌕</span><input id="searchChats" placeholder="Поиск чатов или людей..." autocomplete="off" oninput="handleUnifiedSearch()"><button type="button" class="ugr-search-clear hidden" id="clearUnifiedSearch" onclick="clearUnifiedSearch()" aria-label="Очистить поиск">×</button></div><div class="ugr-search-caption">Ищи по нику пользователя или по своим чатам</div></div>
+  <nav class="toolbar ugr-menu-grid" aria-label="Главное меню"><button class="smallbtn" onclick="openProfile()"><span>◉</span>Профиль</button><button class="smallbtn gift-launch" onclick="openGiftShop()"><span>🎁</span>Подарки</button><button class="smallbtn" onclick="openTop10()"><span>🏆</span>TOP-10</button><button class="smallbtn" onclick="ugrOpenControlCenter()"><span>⚙</span>Настройки</button></nav>
   <div class="section">ВАШИ ЧАТЫ</div><div class="chat-list" id="chatList"></div>
   <div class="sidebar-bottom"><div class="me-avatar" id="myAvatar">U</div><div class="me"><strong id="myName">Профиль</strong><small id="myEmail"></small></div><button class="icon-btn" onclick="signOut()" title="Выйти">↪</button></div>
  </aside>
@@ -1152,8 +1172,9 @@ function formatLastSeen(value){
 }
 function getUserStatus(id){if(isUserOnline(id))return 'В сети';return formatLastSeen(lastSeenByUser.get(id))}
 function renderChats(){
- const q=$('searchChats').value.toLowerCase(),list=$('chatList'),savedScroll=list.scrollTop;list.replaceChildren();
- chats.filter(c=>('@'+(c.other.username||'')).toLowerCase().includes(q)||((c.other.id||c.other.user_id)===DEVELOPER_USER_ID&&'разработчик ugr'.includes(q))).forEach(c=>{
+ const q=$('searchChats').value.trim().toLowerCase(),list=$('chatList'),savedScroll=list.scrollTop;list.replaceChildren();
+ const matched=chats.filter(c=>('@'+(c.other.username||'')).toLowerCase().includes(q)||((c.other.id||c.other.user_id)===DEVELOPER_USER_ID&&'разработчик ugr'.includes(q)));
+ matched.forEach(c=>{
   const personId=c.other.id||c.other.user_id,isDev=personId===DEVELOPER_USER_ID;
   const el=document.createElement('div');el.className='chat'+(activeChat?.id===c.id?' active':'')+(isDev?' pinned-developer':'');
   const av=c.other.avatar_url?document.createElement('img'):document.createElement('div');av.className=c.other.avatar_url?'profilepic':'avatar';renderAvatar(av,c.other);if(c.other.avatar_url)av.src=c.other.avatar_url;
@@ -1165,8 +1186,45 @@ function renderChats(){
   const status=document.createElement('div');status.className='chat-status'+(isUserOnline(personId)?' online':'');status.textContent=getUserStatus(personId);
   top.append(n,t);info.append(top,p,status);el.append(av,info);el.onclick=()=>openChat(c);list.append(el);
  });
+ if(q.length>=2&&!window.ugrUnifiedSearchLoading&&matched.length===0){const empty=document.createElement('div');empty.className='ugr-search-empty';empty.textContent='Ищем пользователей…';list.append(empty)}
  list.scrollTop=savedScroll;
 }
+let ugrUnifiedSearchTimer=null,ugrUnifiedSearchSeq=0;
+function clearUnifiedSearch(){const input=$('searchChats');if(input)input.value='';$('clearUnifiedSearch')?.classList.add('hidden');ugrUnifiedSearchSeq++;clearTimeout(ugrUnifiedSearchTimer);window.ugrUnifiedSearchLoading=false;renderChats();input?.focus()}
+function handleUnifiedSearch(){
+ const input=$('searchChats'),q=input.value.trim().replace(/^@/,'').toLowerCase(),clear=$('clearUnifiedSearch');
+ clear?.classList.toggle('hidden',!input.value);
+ ugrUnifiedSearchSeq++;const seq=ugrUnifiedSearchSeq;clearTimeout(ugrUnifiedSearchTimer);window.ugrUnifiedSearchLoading=false;renderChats();
+ if(q.length<2)return;
+ ugrUnifiedSearchTimer=setTimeout(async()=>{
+  window.ugrUnifiedSearchLoading=true;
+  const {data,error}=await sb.rpc('search_profiles',{search_term:q});
+  if(seq!==ugrUnifiedSearchSeq||$('searchChats').value.trim().replace(/^@/,'').toLowerCase()!==q)return;
+  window.ugrUnifiedSearchLoading=false;
+  const list=$('chatList');
+  const existing=new Set(chats.map(c=>c.other?.id||c.other?.user_id));
+  const people=(data||[]).filter(p=>p.id!==currentUser?.id&&!existing.has(p.id));
+  if(error){const note=document.createElement('div');note.className='ugr-search-empty';note.textContent='Не удалось найти пользователей: '+error.message;list.append(note);return}
+  if(!people.length&&list.children.length===0){const note=document.createElement('div');note.className='ugr-search-empty';note.textContent='Ничего не найдено';list.append(note);return}
+  if(people.length){
+   const heading=document.createElement('div');heading.className='section ugr-search-section';heading.textContent='ПОЛЬЗОВАТЕЛИ';list.append(heading);
+   await attachAvatarAppearance(people);
+   if(seq!==ugrUnifiedSearchSeq)return;
+   people.forEach(person=>{
+    const row=document.createElement('div');row.className='chat ugr-found-user';
+    const av=document.createElement('div');av.className='avatar';renderAvatar(av,person);
+    const info=document.createElement('div');info.className='chat-info';
+    const name=document.createElement('div');name.className='chat-name';name.textContent='@'+(person.username||'пользователь');
+    const hint=document.createElement('div');hint.className='preview';hint.textContent='Найденный пользователь';
+    const actions=document.createElement('div');actions.className='ugr-found-actions';
+    const profileBtn=document.createElement('button');profileBtn.className='smallbtn';profileBtn.textContent='Профиль';profileBtn.onclick=e=>{e.stopPropagation();viewUserProfile(person.id)};
+    const writeBtn=document.createElement('button');writeBtn.className='smallbtn';writeBtn.textContent='Написать';writeBtn.onclick=e=>{e.stopPropagation();startChat(person)};
+    actions.append(profileBtn,writeBtn);info.append(name,hint,actions);row.append(av,info);row.onclick=()=>viewUserProfile(person.id);list.append(row);
+   });
+  }else if(!matchedChatsForUnifiedSearch(q).length&&list.children.length===0){const note=document.createElement('div');note.className='ugr-search-empty';note.textContent='Ничего не найдено';list.append(note)}
+ },320);
+}
+function matchedChatsForUnifiedSearch(q){return chats.filter(c=>('@'+(c.other?.username||'')).toLowerCase().includes(q)||((c.other?.id||c.other?.user_id)===DEVELOPER_USER_ID&&'разработчик ugr'.includes(q)))}
 async function openFind(){
  $('modalTitle').textContent='Найти пользователя';$('modalBody').innerHTML='<input id="findInput" class="field" placeholder="Введи ник без @"><button class="primary" id="findButton">Искать</button><div id="findResults"></div>';$('modal').classList.remove('hidden');
  $('findButton').onclick=searchUsers;$('findInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchUsers()});
