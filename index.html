@@ -744,6 +744,18 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
  #modal .profile-curtain-stage .curtain,#modal .profile-curtain-stage .curtain:before{animation:none!important;transition:none!important}
 }
 
+
+/* UGR chat timeline polish */
+#messages{position:relative;scroll-behavior:smooth}
+.chat-day-divider{align-self:center;position:sticky;top:8px;z-index:2;margin:5px auto 2px;padding:5px 12px;border:1px solid #ffffff16;border-radius:999px;background:#171923d9;color:#b9bdd0;font-size:11px;font-weight:700;letter-spacing:.25px;backdrop-filter:blur(14px);box-shadow:0 5px 18px #0003;pointer-events:none}
+.chat-jump-bottom{position:sticky;bottom:12px;align-self:flex-end;z-index:5;display:flex;align-items:center;gap:8px;margin:0 5px 0 0;padding:10px 13px;border:1px solid #8e78d866;border-radius:999px;background:linear-gradient(135deg,#292443f2,#171d2cf2);color:#f5f2ff;font-size:12px;font-weight:750;box-shadow:0 8px 26px #0008, inset 0 1px #ffffff18;backdrop-filter:blur(16px);opacity:0;transform:translateY(10px) scale(.96);pointer-events:none;transition:opacity .2s,transform .25s,border-color .2s}
+.chat-jump-bottom.visible{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.chat-jump-bottom .jump-count{display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#a78bfa;color:#171321;font-size:10px}
+#messages .bubble{animation:ugrMessageArrive .22s ease-out both}
+@keyframes ugrMessageArrive{from{opacity:0;transform:translateY(7px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+#messages .bubble:focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#messages{scroll-behavior:auto}#messages .bubble{animation:none}.chat-jump-bottom{transition:none}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -1026,6 +1038,7 @@ async function startChat(person){
 }
 let replyingTo=null;
 async function openChat(c){
+ ugrUnreadInOpenChat=0;ugrLastTimelineDay='';
  if(receiptPoll){clearInterval(receiptPoll);receiptPoll=null}
  if(channel){await sb.removeChannel(channel);channel=null}
  clearSelection();activeChat=c;const isDev=(c.other.id||c.other.user_id)===DEVELOPER_USER_ID;$('headName').textContent=isDev?'Разработчик UGR':'@'+(c.other.username||'пользователь');$('headStatus').textContent=getUserStatus(c.other.id||c.other.user_id);renderAvatar($('headAvatar'),c.other);$('headName').onclick=()=>viewUserProfile(c.other.id||c.other.user_id);$('headAvatar').onclick=()=>viewUserProfile(c.other.id||c.other.user_id);$('headName').style.cursor='pointer';$('headAvatar').style.cursor='pointer';$('headAvatar').classList.add('profile-card-open');
@@ -1063,8 +1076,34 @@ async function loadMessages(id){
  $('messages').innerHTML='';let dividerAdded=false;(data||[]).forEach(m=>{if(!dividerAdded&&m.sender_id!==currentUser.id&&!m.read_at){const d=document.createElement('div');d.className='new-messages-divider';d.textContent='Новые сообщения';$('messages').append(d);dividerAdded=true;}appendMessage(m)});scrollMessages(true);
 }
 let selectedMessageIds=new Set(),longPressTimer=null;
+
+let ugrUnreadInOpenChat=0,ugrLastTimelineDay='';
+function ugrDayKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function ugrDayLabel(date){
+ const d=new Date(date),now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),day=new Date(d.getFullYear(),d.getMonth(),d.getDate()),diff=Math.round((today-day)/86400000);
+ if(diff===0)return 'Сегодня';if(diff===1)return 'Вчера';
+ return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:d.getFullYear()===now.getFullYear()?undefined:'numeric'});
+}
+function ugrNearChatBottom(){const el=$('messages');return !el||el.scrollHeight-el.scrollTop-el.clientHeight<110}
+function ugrEnsureJumpButton(){
+ const box=$('messages');if(!box)return null;let btn=$('chatJumpBottom');
+ if(!btn){btn=document.createElement('button');btn.id='chatJumpBottom';btn.type='button';btn.className='chat-jump-bottom';btn.innerHTML='<span>↓ К новым</span><span class="jump-count hidden"></span>';btn.onclick=()=>{ugrUnreadInOpenChat=0;scrollMessages(true);ugrUpdateJumpButton()};box.append(btn)}
+ return btn;
+}
+function ugrUpdateJumpButton(){
+ const box=$('messages'),btn=$('chatJumpBottom');if(!box||!btn)return;
+ const away=box.scrollHeight-box.scrollTop-box.clientHeight>180;
+ btn.classList.toggle('visible',away);
+ const count=btn.querySelector('.jump-count');count.textContent=ugrUnreadInOpenChat>99?'99+':String(ugrUnreadInOpenChat);count.classList.toggle('hidden',!ugrUnreadInOpenChat);
+}
+function ugrAddDayDivider(message){
+ const box=$('messages'),key=ugrDayKey(message.created_at);if(key===ugrLastTimelineDay)return;
+ ugrLastTimelineDay=key;const divider=document.createElement('div');divider.className='chat-day-divider';divider.dataset.day=key;divider.textContent=ugrDayLabel(message.created_at);
+ const jump=$('chatJumpBottom');if(jump)box.insertBefore(divider,jump);else box.append(divider);
+}
+
 function appendMessage(m){
- if(!$('messages')||!m?.id||document.querySelector('[data-id="'+m.id+'"]'))return;const b=document.createElement('div');b.className='bubble'+(m.sender_id===currentUser.id?' mine':'');b.style.borderRadius=(Number(getUgrPrefs().bubbleRadius)||18)+'px';b.dataset.id=m.id;
+ if(!$('messages')||!m?.id||document.querySelector('[data-id="'+m.id+'"]'))return;const wasNearBottom=ugrNearChatBottom();ugrAddDayDivider(m);const b=document.createElement('div');b.className='bubble'+(m.sender_id===currentUser.id?' mine':'');b.style.borderRadius=(Number(getUgrPrefs().bubbleRadius)||18)+'px';b.dataset.id=m.id;
  if(m.pinned_at)b.classList.add('pinned');if(m.reply_to_id){const quote=document.createElement('div');quote.className='reply-preview';quote.textContent='↪ Ответ на сообщение';quote.onclick=()=>document.querySelector('[data-id="'+m.reply_to_id+'"]')?.scrollIntoView({behavior:'smooth',block:'center'});b.append(quote)}const body=document.createElement('div');body.className='msg-content';if(m.message_type==='voice'&&m.media_url){body.append(buildVoicePlayer(m.media_url,m.id));}else body.textContent=m.body||'';
  const tm=document.createElement('div');tm.className='msg-time';tm.textContent=new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});if(m.sender_id===currentUser.id){const mark=document.createElement('span');mark.className='readmark';mark.dataset.read='';mark.textContent=m.read_at?'🙉 прочитано':m.delivered_at?'🙊 доставлено':'🙈 отправлено';tm.append(mark)}b.append(body,tm);
  const rx=document.createElement('div');rx.className='message-tools reactions';const current=normalizeReactions(m.reactions);Object.entries(current).forEach(([e,users])=>{if(users.length){const r=document.createElement('button');r.type='button';r.className='reaction-chip'+(users.includes(currentUser.id)?' mine':'');r.textContent=e+' '+users.length;r.onclick=(ev)=>{ev.stopPropagation();toggleReaction(m.id,e)};rx.append(r)}});if(rx.childElementCount)b.append(rx);
@@ -1075,7 +1114,7 @@ function appendMessage(m){
  const endPress=()=>{clearTimeout(pressTimer);pressTimer=null};
  b.addEventListener('pointerup',endPress);b.addEventListener('pointercancel',endPress);b.addEventListener('pointerleave',endPress);
  b.addEventListener('click',e=>{if(e.target.closest('button')||e.target.closest('.voice-wave'))return;if(longPressed){e.preventDefault();longPressed=false;return}if(selectedMessageIds.size)toggleMessageSelection(m.id)});
- $('messages').append(b);scrollMessages();
+ const jump=ugrEnsureJumpButton();if(jump)$('messages').insertBefore(b,jump);else $('messages').append(b);if(m.sender_id!==currentUser.id&&!wasNearBottom)ugrUnreadInOpenChat++;if(wasNearBottom)scrollMessages(true);ugrUpdateJumpButton();
 }
 function renderReplyCompose(){document.querySelector('.reply-compose')?.remove();if(!replyingTo||!document.querySelector('.composer-wrap'))return;const el=document.createElement('div');el.className='reply-compose';const t=document.createElement('span');t.textContent='↪ Ответ: '+(replyingTo.body||'Голосовое сообщение').slice(0,100);const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{replyingTo=null;renderReplyCompose()};el.append(t,x);document.querySelector('.composer-wrap').prepend(el)}
 function setReply(m){replyingTo=m;renderReplyCompose();$('messageInput')?.focus();toast('Ответ на сообщение выбран')}
@@ -1107,7 +1146,7 @@ async function toggleReaction(id,emoji){
  if(updated)refreshMessage(updated);
 }
 
-function scrollMessages(force=false){if(!force&&getUgrPrefs().autoScroll===false)return;$('messages').scrollTop=$('messages').scrollHeight}
+function scrollMessages(force=false){if(!force&&getUgrPrefs().autoScroll===false)return;$('messages').scrollTop=$('messages').scrollHeight;ugrUnreadInOpenChat=0;requestAnimationFrame(ugrUpdateJumpButton)}
 async function markIncomingRead(conversationId){
  const now=new Date().toISOString();
  const {error}=await sb.from('messages').update({delivered_at:now,read_at:now}).eq('conversation_id',conversationId).neq('sender_id',currentUser.id).is('read_at',null);
@@ -1139,7 +1178,7 @@ async function toggleVoiceRecording(){
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Запись голосовых не поддерживается этим браузером');return}
  try{voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];mediaRecorder=new MediaRecorder(voiceStream);mediaRecorder.ondataavailable=e=>{if(e.data.size)voiceChunks.push(e.data)};mediaRecorder.onstop=async()=>{voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;const blob=new Blob(voiceChunks,{type:mediaRecorder.mimeType||'audio/webm'});restoreVoiceComposer();if(voiceDiscard){voiceChunks=[];return}if(blob.size>15*1024*1024){toast('Голосовое слишком большое (лимит 15 МБ)');return}await uploadVoice(blob)};mediaRecorder.start();voiceRecordStartedAt=Date.now();isRecordingVoice=true;voiceDiscard=false;showVoiceRecordPanel();voiceTimerInterval=setInterval(()=>{const t=voiceRecordPanel?.querySelector('.voice-record-timer');if(t)t.textContent=voiceElapsed()},250);}catch(e){toast('Нет доступа к микрофону: '+(e.message||e))}}
 async function uploadVoice(blob){if(!activeChat)return;const ext=blob.type.includes('ogg')?'ogg':blob.type.includes('mp4')?'m4a':'webm';const path=currentUser.id+'/'+activeChat.id+'/'+Date.now()+'.'+ext;const {error:up}=await sb.storage.from('ugr-voice').upload(path,blob,{upsert:false,contentType:blob.type||'audio/webm'});if(up){toast('Ошибка загрузки голосового: '+up.message);return}const {data:url}=sb.storage.from('ugr-voice').getPublicUrl(path);const {data,error}=await sb.from('messages').insert({conversation_id:activeChat.id,sender_id:currentUser.id,body:'Голосовое сообщение',message_type:'voice',media_url:url.publicUrl}).select().single();if(error){toast('Не удалось отправить голосовое: '+error.message);return}replyingTo=null;renderReplyCompose();appendMessage(data);const c=chats.find(x=>x.id===activeChat.id);if(c){c.last=data;renderChats()}}
-function backToChats(){if(receiptPoll){clearInterval(receiptPoll);receiptPoll=null}$('app').classList.remove('show-chat')}
+function backToChats(){ugrUnreadInOpenChat=0;ugrLastTimelineDay='';if(receiptPoll){clearInterval(receiptPoll);receiptPoll=null}$('app').classList.remove('show-chat')}
 function closeModal(){$('modal').classList.add('hidden');$('modal').classList.remove('profile-fullscreen')}
 const UGR_VAPID_PUBLIC_KEY='BLMJ5_e0up5jMmftCVCmRTDyI9wpK-Z2_ar22-omtb0uMea-FSesBBNNoOJZXkCssvMD5v5xa40eDebNoixy43w';
 function urlBase64ToUint8Array(base64String){const padding='='.repeat((4-base64String.length%4)%4);const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
@@ -1375,6 +1414,7 @@ window.addEventListener('resize',syncAppViewport);window.addEventListener('orien
 if(window.visualViewport){window.visualViewport.addEventListener('resize',syncAppViewport);window.visualViewport.addEventListener('scroll',syncAppViewport)}
 $('messageInput').addEventListener('focus',()=>setTimeout(syncAppViewport,180));$('messageInput').addEventListener('blur',()=>broadcastTyping(false));
 syncAppViewport();
+$('messages')?.addEventListener('scroll',ugrUpdateJumpButton,{passive:true});
 applyUgrPrefs();
 initSupabase();
 </script>
