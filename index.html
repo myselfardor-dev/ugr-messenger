@@ -958,6 +958,50 @@ body.ugr-reduced-motion #messages>.ugr-wallpaper-fx .fx-scene{animation:none!imp
 @media(max-width:600px){#modal.profile-fullscreen .profile-editor-head .profile-hero-avatar{width:108px!important;height:108px!important;flex-basis:108px!important}}
 @media(prefers-reduced-motion:reduce){#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain{transition:none!important}}
 
+
+/* Curtain motion correction: fabric gathers from its fixed outer edge, not as sliding slabs */
+#modal .profile-curtain-stage{isolation:isolate!important;overflow:hidden!important;background:#100819!important}
+#modal .profile-curtain-stage .curtain{
+  width:53%!important;
+  top:0!important;bottom:0!important;height:100%!important;
+  opacity:1!important;visibility:visible!important;
+  background-color:#28113f!important;
+  background-image:
+    radial-gradient(ellipse at 50% 3%,#e8cfff55,transparent 38%),
+    linear-gradient(90deg,#090411 0%,#43205f 8%,#1b0c2d 17%,#7950a0 28%,#29113f 40%,#9368b9 51%,#210d39 63%,#704795 76%,#170923 88%,#5a367f 97%,#100819 100%),
+    repeating-linear-gradient(90deg,#10091d 0 5px,#3c2254 8px 11px,#1b0c2d 16px 21px,#583b70 26px 30px,#170a29 36px 42px)!important;
+  background-blend-mode:normal!important;
+  box-shadow:0 18px 34px #05020c99,inset 0 0 24px #08030eaa,inset 7px 0 13px #d8b8ff22,inset -12px 0 18px #05020c88!important;
+  transition:transform 1.02s cubic-bezier(.18,1.28,.32,1),filter .5s ease!important;
+  will-change:transform!important;
+}
+#modal .profile-curtain-stage .curtain.left{
+  left:0!important;right:auto!important;
+  transform-origin:0% 50%!important;
+  transform:translateY(var(--grab-y,0px)) translateX(var(--grab-x,0px)) rotate(var(--grab-r,0deg)) scaleX(0)!important;
+}
+#modal .profile-curtain-stage .curtain.right{
+  right:0!important;left:auto!important;
+  transform-origin:100% 50%!important;
+  transform:translateY(var(--grab-y,0px)) translateX(calc(-1 * var(--grab-x,0px))) rotate(calc(-1 * var(--grab-r,0deg))) scaleX(0)!important;
+}
+#modal .profile-curtain-stage.closed .curtain.left{
+  transform:translateY(var(--grab-y,0px)) translateX(var(--grab-x,0px)) rotate(var(--grab-r,0deg)) scaleX(1)!important;
+}
+#modal .profile-curtain-stage.closed .curtain.right{
+  transform:translateY(var(--grab-y,0px)) translateX(calc(-1 * var(--grab-x,0px))) rotate(calc(-1 * var(--grab-r,0deg))) scaleX(1)!important;
+}
+#modal .profile-curtain-stage:not(.closed) .curtain{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#modal .profile-curtain-stage.closed .curtain{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#modal .profile-curtain-stage.closed .curtain.left,
+#modal .profile-curtain-stage.closed .curtain.right{animation:none!important}
+#modal .profile-curtain-stage.closed .curtain:before{opacity:.9!important}
+#modal .profile-curtain-stage.closed:after{z-index:60!important;text-shadow:0 2px 10px #000!important}
+#modal .profile-curtain-stage.closing .curtain:after{animation:ugrCurtainHemKick .92s cubic-bezier(.18,.72,.24,1) both!important}
+#modal .profile-curtain-stage .curtain.held{transition:none!important}
+#modal .profile-curtain-stage .curtain.settling{transition:transform 1.05s cubic-bezier(.12,.9,.22,1.18),filter .5s ease!important}
+@media(prefers-reduced-motion:reduce){#modal .profile-curtain-stage .curtain{transition:none!important}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
