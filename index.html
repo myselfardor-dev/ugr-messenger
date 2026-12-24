@@ -1352,6 +1352,7 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 }
 
 
+
 /* UGR DUEL arcade: isolated from chat wallpaper, curtains and voice recording */
 .ugr-game-launch{font-size:19px;background:linear-gradient(145deg,#29213d,#1b2030);border-color:#574477;flex:none}
 .ugr-arcade-intro{padding:12px 14px;border:1px solid #39334e;border-radius:14px;background:linear-gradient(120deg,#211b32,#151c29);color:#c9c1dc;font-size:12px}
@@ -1914,7 +1915,7 @@ function restoreVoiceComposer(){
  voiceRecordPanel.remove();
  const wrap=document.querySelector('.composer-wrap');if(!wrap)return;
  const c=document.createElement('div');c.className='composer';
- c.innerHTML='<textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button type="button" class="record-btn" id="recordVoice" title="Удерживайте для записи голосового" aria-label="Удерживайте для записи голосового" disabled><svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path></svg></button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button>';
+ c.innerHTML='<textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button type="button" class="record-btn ugr-game-launch" id="ugrGameLaunch" onclick="ugrOpenArcade()" title="Мини-игры UGR" aria-label="Мини-игры UGR">🎮</button><button type="button" class="record-btn" id="recordVoice" title="Удерживайте для записи голосового" aria-label="Удерживайте для записи голосового" disabled><svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path></svg></button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button>';
  wrap.insertBefore(c,wrap.firstChild);
  $('messageInput').disabled=!activeChat;$('recordVoice').disabled=!activeChat;$('send').disabled=!activeChat;
  $('messageInput').addEventListener('input',e=>{saveChatDraft();e.target.style.height='42px';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';broadcastTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>broadcastTyping(false),1500)});
@@ -2318,10 +2319,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
  document.addEventListener('pause',e=>{if(e.target instanceof HTMLAudioElement)e.target.closest('.voice-card')?.classList.remove('ugr-audio-playing');},true);
  document.addEventListener('ended',e=>{if(e.target instanceof HTMLAudioElement)e.target.closest('.voice-card')?.classList.remove('ugr-audio-playing');},true);
 })();
-</script>
-
-
-
 /* UGR DUEL: lightweight local arcade. No database schema changes. */
 const UGR_ARCADE_STATS_KEY='ugr:arcade-stats:v1';
 let ugrArcadeTimer=null,ugrArcadeStarted=0,ugrArcadeTaps=0,ugrArcadeReadyAt=0,ugrArcadeState='';
@@ -2342,6 +2339,11 @@ function ugrStartRps(){ugrArcadeState='rps';window.ugrRpsRound=0;window.ugrRpsSc
 function ugrRenderRps(message='Выбери ход'){ugrGameStage('<h2>✊ Камень, ножницы, бумага</h2><div class="ugr-game-score"><span id="ugrRpsPlayer">Ты: '+window.ugrRpsScore+'</span><span id="ugrRpsCpu">Бот: '+window.ugrRpsBot+'</span><span>Раунд '+(window.ugrRpsRound+1)+'/3</span></div><p id="ugrRpsHint">'+message+'</p><div class="ugr-game-options"><button onclick="ugrRpsPlay(0)" aria-label="Камень">✊</button><button onclick="ugrRpsPlay(1)" aria-label="Ножницы">✌️</button><button onclick="ugrRpsPlay(2)" aria-label="Бумага">✋</button></div>')}
 function ugrShowArcadeRecords(){const s=ugrArcadeStats();ugrGameStage('<h2>🏆 Твои рекорды</h2><p>⚡ Реакция: '+(s.reaction?.best?s.reaction.best+' мс':'пока нет результата')+'</p><p>🏁 Гонка: '+(s.race?.best??'пока нет результата')+' нажатий · '+(s.race?.plays||0)+' попыток</p><p>✊ Сыграно партий: '+(s.rps?.plays||0)+'</p>')}
 function ugrRpsPlay(player){if(ugrArcadeState!=='rps'||window.ugrRpsRound>=3)return;const cpu=Math.floor(Math.random()*3),names=['Камень','Ножницы','Бумага'],icons=['✊','✌️','✋'];let result='Ничья';if((player-cpu+3)%3===2){window.ugrRpsScore++;result='Ты выиграл раунд'}else if((cpu-player+3)%3===2){window.ugrRpsBot++;result='Бот выиграл раунд'}window.ugrRpsRound++;if(window.ugrRpsRound>=3){ugrArcadeState='';const final=window.ugrRpsScore>window.ugrRpsBot?'Ты победил 🏆':window.ugrRpsScore<window.ugrRpsBot?'Бот победил':'Ничья';ugrSaveArcadeResult('rps',null);ugrGameStage('<h2>'+final+'</h2><div class="ugr-game-big">'+window.ugrRpsScore+' : '+window.ugrRpsBot+'</div><p>Последний ход: '+names[player]+' '+icons[player]+' · '+names[cpu]+' '+icons[cpu]+'</p>');const share=document.createElement('button');share.className='ugr-game-action';share.textContent='Отправить результат в чат';share.onclick=()=>ugrShareGameResult('камень, ножницы, бумага: '+window.ugrRpsScore+' : '+window.ugrRpsBot+' ✊');$('ugrGameStage').append(share);return}ugrRenderRps(names[player]+' '+icons[player]+' против '+names[cpu]+' '+icons[cpu]+' · '+result)}
+</script>
+
+
+
+
 </body>
 </html>
 /* UGR Messenger collectible gift mark */
