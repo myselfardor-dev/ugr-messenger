@@ -601,6 +601,26 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 #modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage:not(.closed) .curtain-sticker{display:none!important}
 @media(max-width:600px){#modal.profile-fullscreen .profile-privacy-row{align-items:flex-start!important;flex-direction:column!important}#modal.profile-fullscreen .curtain-tools{width:100%;justify-content:flex-start!important}}
 
+
+/* v26: fully retractable matching curtains and avatar clearance */
+#modal.profile-fullscreen .profile-cover-editor{position:relative!important;z-index:2!important;margin-bottom:0!important;overflow:visible!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage{overflow:visible!important;z-index:6!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain{width:50%!important;box-sizing:border-box!important;border-radius:0!important;clip-path:polygon(0 0,100% 0,100% 100%,94% 98%,88% 94%,84% 88%,81% 80%,79% 70%,78% 60%,79% 50%,81% 40%,84% 30%,88% 20%,94% 10%,100% 0)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.left{left:0!important;right:auto!important;transform-origin:top left!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.right{right:0!important;left:auto!important;transform-origin:top right!important;clip-path:polygon(0 0,100% 0,100% 100%,6% 98%,12% 94%,16% 88%,19% 80%,21% 70%,22% 60%,21% 50%,19% 40%,16% 30%,12% 20%,6% 10%,0 0)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage:not(.closed) .curtain.left{transform:translateX(-110%) translateY(var(--grab-y,0px)) rotate(var(--grab-r,0deg))!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage:not(.closed) .curtain.right{transform:translateX(110%) translateY(var(--grab-y,0px)) rotate(calc(-1 * var(--grab-r,0deg)))!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.left{transform:translateX(var(--grab-x,0px)) translateY(var(--grab-y,0px)) rotate(var(--grab-r,0deg))!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.right{transform:translateX(calc(-1 * var(--grab-x,0px))) translateY(var(--grab-y,0px)) rotate(calc(-1 * var(--grab-r,0deg)))!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#modal.profile-fullscreen .profile-editor-head{position:relative!important;z-index:8!important;display:flex!important;align-items:flex-start!important;gap:12px!important;margin-top:0!important;padding-top:16px!important;overflow:visible!important}
+#modal.profile-fullscreen .profile-editor-head .profile-hero-avatar{position:relative!important;z-index:9!important;flex:0 0 76px!important;width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;margin:0!important;transform:none!important;align-self:flex-start!important;object-fit:cover!important;border-radius:50%!important;box-shadow:0 0 0 5px var(--panel,#fff)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain{background-size:180% 100%,100% 100%!important;filter:drop-shadow(0 5px 8px #0002);animation:ugrSilkShader 5.2s ease-in-out infinite alternate,ugrSilkLight 7s linear infinite!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain:before{mix-blend-mode:screen!important;opacity:.72!important;animation:ugrSilkFolds 4.4s ease-in-out infinite alternate!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.held{animation-play-state:paused!important}
+@keyframes ugrSilkShader{0%{background-position:0% 0%,0 0;filter:brightness(.98) drop-shadow(0 4px 7px #0002)}50%{background-position:48% 0%,0 0;filter:brightness(1.08) drop-shadow(0 8px 12px #0003)}100%{background-position:100% 0%,0 0;filter:brightness(1.02) drop-shadow(0 5px 9px #0002)}}
+@keyframes ugrSilkLight{0%{box-shadow:inset -12px 0 24px #fff3,inset 8px 0 18px #79604422,0 10px 22px #0002}50%{box-shadow:inset 15px 0 28px #fff6,inset -9px 0 20px #79604430,0 12px 26px #0003}100%{box-shadow:inset -8px 0 20px #fff4,inset 12px 0 22px #79604428,0 8px 20px #0002}}
+@keyframes ugrSilkFolds{0%{transform:skewX(-1deg) scaleX(.99);opacity:.5}50%{transform:skewX(1.6deg) scaleX(1.015);opacity:.9}100%{transform:skewX(-.6deg) scaleX(1);opacity:.65}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
