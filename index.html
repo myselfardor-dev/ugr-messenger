@@ -1102,6 +1102,18 @@ body.ugr-reduced-motion #messages>.ugr-wallpaper-fx .fx-scene{animation:none!imp
  #modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain{transition:none!important}
 }
 
+
+/* Keep the curtain pair centered, with visible breathing room on both sides. */
+#modal.profile-fullscreen #modalBody>#ownCurtainPreview{
+ left:10%!important;right:10%!important;width:80%!important;
+}
+#modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain{width:51%!important}
+@media(max-width:600px){
+ #modal.profile-fullscreen #modalBody>#ownCurtainPreview{
+  left:8%!important;right:8%!important;width:84%!important;
+ }
+}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
