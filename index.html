@@ -566,6 +566,23 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 .curtain-color-control input{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer}
 .curtain-sticker{z-index:9!important;filter:drop-shadow(0 2px 3px #57442b88);animation:stickerFloat 2.2s ease-in-out infinite alternate}
 
+
+/* v24 state override for own and public profile curtain layers */
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.left,#publicCurtainPreview .curtain.left{transform:translateX(-82%)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.right,#publicCurtainPreview .curtain.right{transform:translateX(82%)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.left,#publicCurtainPreview.closed .curtain.left{transform:translateX(0)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.right,#publicCurtainPreview.closed .curtain.right{transform:translateX(0)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.left{transform:translateX(calc(-82% + var(--grab-x,0px))) translateY(var(--grab-y,0px)) rotate(var(--grab-r,0deg))!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.right{transform:translateX(calc(82% - var(--grab-x,0px))) translateY(var(--grab-y,0px)) rotate(calc(-1 * var(--grab-r,0deg)))!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.left{transform:translateX(var(--grab-x,0px)) translateY(var(--grab-y,0px)) rotate(var(--grab-r,0deg))!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.right{transform:translateX(calc(-1 * var(--grab-x,0px))) translateY(var(--grab-y,0px)) rotate(calc(-1 * var(--grab-r,0deg)))!important}
+#publicCurtainPreview .curtain{pointer-events:auto!important;touch-action:none!important;animation:ugrCurtainSway 4.5s ease-in-out infinite alternate!important}
+#publicCurtainPreview .curtain.left{left:0!important;right:auto!important}
+#publicCurtainPreview .curtain.right{right:0!important;left:auto!important}
+#publicCurtainPreview.closed .curtain.left{transform:translateX(0)!important}
+#publicCurtainPreview.closed .curtain.right{transform:translateX(0)!important}
+#modal.profile-fullscreen .profile-editor-head .profile-hero-avatar{margin-top:0!important;align-self:flex-start!important;z-index:7!important}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
