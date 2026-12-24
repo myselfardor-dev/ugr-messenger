@@ -524,7 +524,7 @@ async function submitAuth(){
  }catch(e){$('authError').textContent=e.message||'Ошибка авторизации'}
 }
 async function enterApp(user){
- currentUser=user;$('authScreen').classList.add('hidden');$('app').classList.remove('hidden');
+ currentUser=user;applyUgrPrefs();$('authScreen').classList.add('hidden');$('app').classList.remove('hidden');
  await loadProfile();startLastSeenTracking();await ensureDeveloperChat();await loadChats();await claimDailyXp();await loadUnreadNotifications();subscribeGlobalMessages();subscribeNotifications();
  sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){if(lastSeenHeartbeatTimer)clearInterval(lastSeenHeartbeatTimer);location.reload()}});
 }
@@ -716,7 +716,7 @@ async function loadMessages(id){
 }
 let selectedMessageIds=new Set(),longPressTimer=null;
 function appendMessage(m){
- if(!$('messages')||!m?.id||document.querySelector('[data-id="'+m.id+'"]'))return;const b=document.createElement('div');b.className='bubble'+(m.sender_id===currentUser.id?' mine':'');b.dataset.id=m.id;
+ if(!$('messages')||!m?.id||document.querySelector('[data-id="'+m.id+'"]'))return;const b=document.createElement('div');b.className='bubble'+(m.sender_id===currentUser.id?' mine':'');b.style.borderRadius=(Number(getUgrPrefs().bubbleRadius)||18)+'px';b.dataset.id=m.id;
  if(m.pinned_at)b.classList.add('pinned');if(m.reply_to_id){const quote=document.createElement('div');quote.className='reply-preview';quote.textContent='↪ Ответ на сообщение';quote.onclick=()=>document.querySelector('[data-id="'+m.reply_to_id+'"]')?.scrollIntoView({behavior:'smooth',block:'center'});b.append(quote)}const body=document.createElement('div');body.className='msg-content';if(m.message_type==='voice'&&m.media_url){body.append(buildVoicePlayer(m.media_url,m.id));}else body.textContent=m.body||'';
  const tm=document.createElement('div');tm.className='msg-time';tm.textContent=new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});if(m.sender_id===currentUser.id){const mark=document.createElement('span');mark.className='readmark';mark.dataset.read='';mark.textContent=m.read_at?'🙉 прочитано':m.delivered_at?'🙊 доставлено':'🙈 отправлено';tm.append(mark)}b.append(body,tm);
  const rx=document.createElement('div');rx.className='message-tools reactions';const current=normalizeReactions(m.reactions);Object.entries(current).forEach(([e,users])=>{if(users.length){const r=document.createElement('button');r.type='button';r.className='reaction-chip'+(users.includes(currentUser.id)?' mine':'');r.textContent=e+' '+users.length;r.onclick=(ev)=>{ev.stopPropagation();toggleReaction(m.id,e)};rx.append(r)}});if(rx.childElementCount)b.append(rx);
@@ -991,7 +991,7 @@ async function ugrRunTool(action){
 function ugrPlaySound(){if(!getUgrPrefs().sounds)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=740;gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.035,ctx.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.16);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.17);osc.onended=()=>ctx.close()}catch(e){}}
 
 async function signOut(){if(sb)await sb.auth.signOut();localStorage.removeItem('ugr_session_hint');location.reload()}
-$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
+$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&getUgrPrefs().enterToSend!==false){e.preventDefault();sendMessage()}});
 $('messageInput').addEventListener('input',e=>{saveChatDraft();e.target.style.height='42px';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';broadcastTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>broadcastTyping(false),1500)});
 function syncAppViewport(){
  // visualViewport height can shrink when the mobile keyboard opens. Anchor app to its visible viewport.
