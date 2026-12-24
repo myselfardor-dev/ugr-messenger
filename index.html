@@ -437,6 +437,31 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 #modal.profile-fullscreen .profile-cover-editor .cover-change{z-index:5}
 #modal.profile-fullscreen .profile-action{overflow:hidden;max-width:100%;box-sizing:border-box}
 #modal.profile-fullscreen .profile-action .action-icon{flex:0 0 42px;max-width:100%}
+
+/* UGR iron curtain v19: lower placement, rigid metal panels, tactile resistance */
+.profile-cover-editor{position:relative;overflow:visible!important}
+.profile-cover-editor .profile-curtain-stage{top:auto!important;bottom:5px!important;height:54px!important;left:0;right:0;z-index:1!important;overflow:visible;pointer-events:auto!important;touch-action:pan-y}
+.profile-cover-editor .profile-curtain-stage .curtain{top:0!important;bottom:0!important;height:54px!important;width:50%!important;border-radius:2px!important;box-shadow:0 7px 18px #0009,inset 0 1px 0 #ffffff35,inset 0 -2px 0 #0009!important}
+#modal.profile-fullscreen .profile-editor-head{z-index:4!important}
+.profile-curtain-stage .curtain{background-color:#343b49!important;background-image:repeating-linear-gradient(180deg,#7f8998 0 2px,#46505f 2px 5px,#252d3a 5px 7px,#687383 7px 9px)!important;border:1px solid #9aa5b455!important;border-radius:2px!important;filter:none!important;animation:none!important;transition:transform .48s cubic-bezier(.18,.78,.2,1),filter .2s ease!important}
+.profile-curtain-stage .curtain:before{inset:0!important;opacity:.72!important;background:repeating-linear-gradient(90deg,transparent 0 18px,#dce3ed24 19px 20px,transparent 21px 38px),linear-gradient(180deg,#ffffff22,transparent 28%,#0005)!important}
+.profile-curtain-stage .curtain:after{inset:0!important;filter:none!important;background:repeating-linear-gradient(180deg,transparent 0 12px,#dce4ef20 13px 14px,transparent 15px 25px)!important}
+.profile-curtain-stage .curtain.left{transform:translateX(-105%)!important;border-radius:2px!important}
+.profile-curtain-stage .curtain.right{transform:translateX(105%)!important;border-radius:2px!important}
+.profile-curtain-stage.closed .curtain.left{transform:translateX(0)!important}
+.profile-curtain-stage.closed .curtain.right{transform:translateX(0)!important}
+.profile-curtain-stage.closed.tugging .curtain.left{transform:translateX(-8%)!important;filter:brightness(1.3)!important}
+.profile-curtain-stage.closed.tugging .curtain.right{transform:translateX(8%)!important;filter:brightness(1.3)!important}
+.profile-curtain-stage.closed .curtain:before{background-image:repeating-linear-gradient(90deg,transparent 0 18px,#dce3ed24 19px 20px,transparent 21px 38px),linear-gradient(180deg,#ffffff22,transparent 28%,#0005)!important}
+#publicCurtainPreview{top:105px!important;height:58px!important;z-index:2!important;pointer-events:auto!important;touch-action:pan-y}
+#publicCurtainPreview .curtain{top:0!important;bottom:0!important;height:58px!important;width:50%!important}
+#publicCurtainPreview.closed .curtain.left{transform:translateX(0)!important}
+#publicCurtainPreview.closed .curtain.right{transform:translateX(0)!important}
+#publicCurtainPreview.closed.tugging .curtain.left{transform:translateX(-8%)!important}
+#publicCurtainPreview.closed.tugging .curtain.right{transform:translateX(8%)!important}
+#foreignProfile .profile-hero{position:relative;z-index:3}
+@media(prefers-reduced-motion:reduce){.profile-curtain-stage .curtain{transition:none!important}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -881,6 +906,15 @@ function ownProfileUrl(){return location.origin+location.pathname+'?user='+encod
 async function copyOwnProfileLink(){const url=ownProfileUrl();try{await navigator.clipboard.writeText(url);toast('Ссылка на профиль скопирована')}catch(e){prompt('Скопируй ссылку на профиль:',url)}}
 async function shareOwnProfile(){const url=ownProfileUrl();if(navigator.share){try{await navigator.share({title:'Профиль UGR · @'+(profile?.username||''),text:profile?.display_name||'Мой профиль в UGR',url})}catch(e){if(e.name!=='AbortError')copyOwnProfileLink()}}else copyOwnProfileLink()}
 async function loadOwnProfileStats(){const box=$('ownProfileStats');if(!box||!currentUser)return;const [m,x,a,g]=await Promise.all([sb.from('messages').select('id',{count:'exact',head:true}).eq('sender_id',currentUser.id),sb.from('user_xp').select('xp').eq('user_id',currentUser.id).maybeSingle(),sb.from('ugr_user_achievements').select('achievement_key',{count:'exact',head:true}).eq('user_id',currentUser.id).not('unlocked_at','is',null),sb.from('ugr_user_gifts').select('id',{count:'exact',head:true}).eq('recipient_id',currentUser.id)]);const vals=[m.error?'—':Number(m.count||0).toLocaleString('ru-RU'),x.error?'—':Number(x.data?.xp||0).toLocaleString('ru-RU'),a.error?'—':Number(a.count||0).toLocaleString('ru-RU'),g.error?'—':Number(g.count||0).toLocaleString('ru-RU')];const labels=['Сообщения','Опыт XP','Достижения','Подарки'];box.innerHTML=vals.map((v,i)=>'<div class="ugr-profile-stat"><strong>'+v+'</strong><span>'+labels[i]+'</span></div>').join('');const errors=[m,x,a,g].filter(z=>z.error);if(errors.length)console.warn('Profile stats:',errors.map(z=>z.error.message))}
+function bindCurtainResistance(){
+ if(window.__ugrCurtainResistanceBound)return;window.__ugrCurtainResistanceBound=true;
+ let start=null;
+ document.addEventListener('pointerdown',e=>{const stage=e.target.closest?.('.profile-curtain-stage');if(!stage?.classList.contains('closed'))return;start={stage,x:e.clientX,y:e.clientY};},{passive:true});
+ document.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y,stage=start.stage;start=null;if(Math.abs(dx)<18||Math.abs(dx)<Math.abs(dy)*1.15)return;stage.classList.remove('tugging');void stage.offsetWidth;stage.classList.add('tugging');clearTimeout(stage._tugTimer);stage._tugTimer=setTimeout(()=>stage.classList.remove('tugging'),620);},{passive:true});
+ document.addEventListener('pointercancel',()=>{if(start){start.stage.classList.remove('tugging');start=null;}},{passive:true});
+}
+bindCurtainResistance();
+
 async function toggleCurtains(){
  const next=!profile.profile_private;const stage=$('ownCurtainPreview');if(stage)stage.classList.toggle('closed',next);
  const {data,error}=await sb.from('profiles').update({profile_private:next}).eq('id',currentUser.id).select().single();
