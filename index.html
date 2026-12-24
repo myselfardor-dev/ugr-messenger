@@ -373,6 +373,29 @@ body{background:radial-gradient(ellipse at 10% 0%,#22204244,transparent 38%),rad
 .gift-myselvor{--ga:#d7d9e8;--gb:#55596d}
 .gift-reveal .gift-object-real{width:190px;height:210px}
 .gift-collection-item .gift-object-real{width:68px;height:76px;margin:0 auto}
+
+/* UGR Control Center: local, reversible preferences */
+body.ugr-compact-chats .chat{padding:7px 10px;margin:1px 0}
+body.ugr-compact-messages .messages{gap:7px}
+body.ugr-compact-messages .bubble{padding:8px 11px}
+body.ugr-reduced-motion *,body.ugr-reduced-motion *:before,body.ugr-reduced-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+body.ugr-hide-previews .chat .preview{display:none!important}
+body.ugr-hide-online .chat-status,body.ugr-hide-online #headStatus{visibility:hidden!important}
+body.ugr-hide-readmarks .readmark{display:none!important}
+body.ugr-focus-mode .sidebar .toolbar,body.ugr-focus-mode .sidebar .section{display:none!important}
+body.ugr-focus-mode .sidebar .search{margin-top:14px}
+.ugr-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ugr-control-card{background:linear-gradient(145deg,#1d1b2a,#151722);border:1px solid #343044;border-radius:13px;padding:11px;min-width:0}
+.ugr-control-card strong{display:block;font-size:13px;margin-bottom:4px}
+.ugr-control-card small{display:block;color:var(--muted);font-size:11px;line-height:1.35}
+.ugr-control-card label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.ugr-control-card input[type=checkbox]{accent-color:#9b78f5;width:17px;height:17px}
+.ugr-control-card input[type=range],.ugr-control-card select,.ugr-control-card input[type=text]{width:100%;margin-top:8px}
+.ugr-control-section{font-size:11px;font-weight:900;letter-spacing:1.4px;color:#c5a9ff;margin:15px 0 8px}
+.ugr-tool-button{width:100%;text-align:left;min-height:44px}
+.ugr-tool-button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:520px){.ugr-control-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -407,7 +430,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#22204244,transparent 38%),rad
  <aside class="sidebar">
   <div class="brand"><img class="logo" src="./icons/icon-192.png?v=2" alt="UGR"><div><div class="brand-name">UGR</div><div class="brand-sub">MESSENGER</div></div></div>
   <div class="search"><input id="searchChats" placeholder="Поиск чатов..." oninput="renderChats()"></div>
-  <div class="toolbar"><button class="smallbtn" onclick="openFind()">＋ Найти пользователя</button><button class="smallbtn" onclick="openProfile()">Профиль</button><button class="smallbtn" onclick="openTop10()">🏆 TOP-10</button><button class="smallbtn gift-launch" onclick="openGiftShop()">🎁 Подарки</button></div>
+  <div class="toolbar"><button class="smallbtn" onclick="openFind()">＋ Найти пользователя</button><button class="smallbtn" onclick="openProfile()">Профиль</button><button class="smallbtn" onclick="openTop10()">🏆 TOP-10</button><button class="smallbtn gift-launch" onclick="openGiftShop()">🎁 Подарки</button><button class="smallbtn" onclick="ugrOpenControlCenter()">⚙ Инструменты</button></div>
   <div class="section">ВАШИ ЧАТЫ</div><div class="chat-list" id="chatList"></div>
   <div class="sidebar-bottom"><div class="me-avatar" id="myAvatar">U</div><div class="me"><strong id="myName">Профиль</strong><small id="myEmail"></small></div><button class="icon-btn" onclick="signOut()" title="Выйти">↪</button></div>
  </aside>
@@ -660,7 +683,7 @@ async function openChat(c){
  clearSelection();activeChat=c;const isDev=(c.other.id||c.other.user_id)===DEVELOPER_USER_ID;$('headName').textContent=isDev?'Разработчик UGR':'@'+(c.other.username||'пользователь');$('headStatus').textContent=getUserStatus(c.other.id||c.other.user_id);renderAvatar($('headAvatar'),c.other);$('headName').onclick=()=>viewUserProfile(c.other.id||c.other.user_id);$('headAvatar').onclick=()=>viewUserProfile(c.other.id||c.other.user_id);$('headName').style.cursor='pointer';$('headAvatar').style.cursor='pointer';$('headAvatar').classList.add('profile-card-open');
  replyingTo=null;renderReplyCompose();$('messageInput').disabled=false;$('send').disabled=false;$('recordVoice').disabled=false;$('messages').innerHTML='<div class="empty">Загружаем сообщения…</div>';$('app').classList.add('show-chat');renderChats();
  channel=sb.channel('ugr-chat-'+c.id,{config:{broadcast:{self:false},presence:{key:currentUser.id}}})
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+c.id},payload=>{if(payload.new.sender_id!==currentUser.id){appendMessage(payload.new);markIncomingRead(c.id)}})
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+c.id},payload=>{if(payload.new.sender_id!==currentUser.id){appendMessage(payload.new);markIncomingRead(c.id);ugrPlaySound()}})
   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:'conversation_id=eq.'+c.id},payload=>{refreshMessage(payload.new);if('pinned_at' in payload.new)loadPinnedMessage(c.id)})
   .on('broadcast',{event:'typing'},payload=>{if(payload.payload?.user_id!==currentUser.id){$('headStatus').textContent=payload.payload?.typing?'Печатает…':getUserStatus(c.other.id||c.other.user_id)}})
   .subscribe();
@@ -689,7 +712,7 @@ function broadcastTyping(value){if(!channel||!activeChat)return;channel.send({ty
 async function loadMessages(id){
  const {data,error}=await sb.from('messages').select('id,conversation_id,sender_id,body,created_at,delivered_at,read_at,message_type,media_url,reactions,reply_to_id,pinned_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(500);
  if(error){toast(error.message);return}
- $('messages').innerHTML='';let dividerAdded=false;(data||[]).forEach(m=>{if(!dividerAdded&&m.sender_id!==currentUser.id&&!m.read_at){const d=document.createElement('div');d.className='new-messages-divider';d.textContent='Новые сообщения';$('messages').append(d);dividerAdded=true;}appendMessage(m)});scrollMessages();
+ $('messages').innerHTML='';let dividerAdded=false;(data||[]).forEach(m=>{if(!dividerAdded&&m.sender_id!==currentUser.id&&!m.read_at){const d=document.createElement('div');d.className='new-messages-divider';d.textContent='Новые сообщения';$('messages').append(d);dividerAdded=true;}appendMessage(m)});scrollMessages(true);
 }
 let selectedMessageIds=new Set(),longPressTimer=null;
 function appendMessage(m){
@@ -712,13 +735,13 @@ function showMessageActions(m){if(!m||!m.id)return;selectMessage(m.id)}
 async function togglePin(m){const pinned=!!m.pinned_at;const {data,error}=await sb.from('messages').update({pinned_at:pinned?null:new Date().toISOString()}).eq('id',m.id).select('id,conversation_id,sender_id,body,created_at,delivered_at,read_at,message_type,media_url,reactions,reply_to_id,pinned_at').single();if(error){toast('Не удалось изменить закрепление: '+error.message);return}refreshMessage(data);await loadPinnedMessage(m.conversation_id)}
 async function loadPinnedMessage(id){const {data,error}=await sb.from('messages').select('id,body,message_type').eq('conversation_id',id).not('pinned_at','is',null).order('pinned_at',{ascending:false}).limit(1);if(error){console.warn('pinned message',error.message);return}document.querySelector('.pinned-banner')?.remove();if(data?.[0]){const bar=document.createElement('div');bar.className='pinned-banner';bar.innerHTML='<span>📌 Закреплено: '+escapeHtml((data[0].body||'Голосовое сообщение').slice(0,100))+'</span><b>Перейти →</b>';bar.onclick=()=>document.querySelector('[data-id="'+data[0].id+'"]')?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelector('.topbar').after(bar)}}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function deleteMessage(m){if(!confirm('Удалить это сообщение?'))return;const {error}=await sb.from('messages').delete().eq('id',m.id).eq('sender_id',currentUser.id);if(error)toast('Не удалось удалить: '+error.message);else{document.querySelector('[data-id="'+m.id+'"]')?.remove();toast('Сообщение удалено')}}
+async function deleteMessage(m){if(getUgrPrefs().confirmDelete!==false&&!confirm('Удалить это сообщение?'))return;const {error}=await sb.from('messages').delete().eq('id',m.id).eq('sender_id',currentUser.id);if(error)toast('Не удалось удалить: '+error.message);else{document.querySelector('[data-id="'+m.id+'"]')?.remove();toast('Сообщение удалено')}}
 function buildVoicePlayer(url,id){const card=document.createElement('div');card.className='voice-card';const audio=document.createElement('audio');audio.src=url;audio.preload='metadata';const play=document.createElement('button');play.type='button';play.className='voice-play';play.textContent='▶';const mid=document.createElement('div');mid.className='voice-mid';const wave=document.createElement('div');wave.className='voice-wave';const heights=[8,15,22,12,27,18,24,11,19,28,16,22,10,25,14,20,29,13,23,17,8,21,12,26,18,24,10,16,28,13,19,7,23,14,27,11,20,16,25,9,18,22,12,29];heights.forEach(h=>{const bar=document.createElement('span');bar.style.height=h+'px';wave.append(bar)});const time=document.createElement('div');time.className='voice-time';time.textContent='00:00';mid.append(wave,time);card.append(play,mid,audio);const fmt=n=>{if(!isFinite(n))return'0:00';return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')};function draw(){time.textContent=fmt(audio.duration).replace(/^([0-9]):/,'0$1:');const pct=audio.duration?audio.currentTime/audio.duration:0;wave.querySelectorAll('span').forEach((bar,i)=>bar.classList.toggle('played',i/ heights.length<pct))}audio.addEventListener('loadedmetadata',draw);audio.addEventListener('timeupdate',draw);audio.addEventListener('ended',()=>play.textContent='▶');play.onclick=()=>{if(audio.paused){document.querySelectorAll('.voice-card audio').forEach(a=>{if(a!==audio)a.pause()});audio.play().then(()=>play.textContent='Ⅱ').catch(()=>toast('Не удалось воспроизвести аудио'));}else{audio.pause();play.textContent='▶'}};wave.onclick=e=>{if(!audio.duration)return;const r=wave.getBoundingClientRect();audio.currentTime=Math.max(0,Math.min(audio.duration,(e.clientX-r.left)/r.width*audio.duration))};return card}
 function refreshMessage(m){const old=document.querySelector('[data-id="'+m.id+'"]');if(!old)return;const list=$('messages'),next=old.nextSibling,scrollTop=list.scrollTop,atBottom=list.scrollHeight-list.clientHeight-scrollTop<50;old.remove();selectedMessageIds.delete(m.id);appendMessage(m);const fresh=document.querySelector('[data-id="'+m.id+'"]');if(fresh&&next&&next.parentNode===list)list.insertBefore(fresh,next);if(!atBottom)list.scrollTop=scrollTop}
 function chooseReaction(id){const bubble=document.querySelector('[data-id="'+id+'"]');if(!bubble)return;let picker=bubble.querySelector('.reaction-picker');if(picker){picker.remove();return}picker=document.createElement('div');picker.className='reaction-picker message-tools';['❤️','🔥','👍','👎','😮','😂','😭','👏','🎉','🤡','💀','🥰','🤔','🙏','🤯','✨','🫡','🫶'].forEach(e=>{const b=document.createElement('button');b.className='reaction-chip';b.type='button';b.textContent=e;b.onclick=()=>{picker.remove();toggleReaction(id,e)};picker.append(b)});bubble.append(picker)}
 function selectMessage(id){if(!selectedMessageIds.has(id)){selectedMessageIds.add(id);document.querySelector('[data-id="'+id+'"]')?.classList.add('selected')}showSelectionBar()}
 function toggleMessageSelection(id){if(selectedMessageIds.has(id)){selectedMessageIds.delete(id);document.querySelector('[data-id="'+id+'"]').classList.remove('selected')}else{selectMessage(id)}showSelectionBar()}
-function showSelectionBar(){let bar=$('chatSelectionBar');if(!bar){bar=document.createElement('div');bar.id='chatSelectionBar';bar.className='chat-selection-bar';$('composer-wrap')?.before(bar)}bar.replaceChildren();if(!selectedMessageIds.size){bar.remove();return}const ids=[...selectedMessageIds];const count=document.createElement('span');count.className='selection-count';count.textContent='Выбрано: '+ids.length;bar.append(count);const add=(label,fn,disabled)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=!!disabled;b.onclick=fn;bar.append(b)};const one=ids.length===1?document.querySelector('[data-id="'+ids[0]+'"]'):null;const own=!!one?.classList.contains('mine');add('✕ Отмена',clearSelection);add('📋 Копировать',async()=>{const text=ids.map(id=>document.querySelector('[data-id="'+id+'"] .msg-content')?.innerText||'').join('\n');try{await navigator.clipboard.writeText(text);toast('Скопировано')}catch{toast('Не удалось скопировать')}clearSelection()});add('😊 Реакция',()=>{if(ids.length===1)chooseReaction(ids[0])},ids.length!==1);add('✏️ Изменить',async()=>{if(!one)return;const old=one.querySelector('.msg-content')?.innerText||'';const value=prompt('Изменить сообщение:',old);if(value===null||!value.trim())return;const {data,error}=await sb.from('messages').update({body:value.trim()}).eq('id',ids[0]).eq('sender_id',currentUser.id).select('id,conversation_id,sender_id,body,created_at,delivered_at,read_at,message_type,media_url,reactions,reply_to_id,pinned_at').single();if(error){toast('Ошибка изменения: '+error.message);return}refreshMessage(data);clearSelection();toast('Сообщение изменено')},!own||ids.length!==1);add('🗑 Удалить',async()=>{const mine=ids.filter(id=>document.querySelector('[data-id="'+id+'"]')?.classList.contains('mine'));if(!mine.length)return;if(!confirm('Удалить выбранные сообщения?'))return;for(const id of mine){const {error}=await sb.from('messages').delete().eq('id',id).eq('sender_id',currentUser.id);if(error){toast('Ошибка удаления: '+error.message);return}document.querySelector('[data-id="'+id+'"]')?.remove()}clearSelection();toast('Удалено: '+mine.length)})}
+function showSelectionBar(){let bar=$('chatSelectionBar');if(!bar){bar=document.createElement('div');bar.id='chatSelectionBar';bar.className='chat-selection-bar';$('composer-wrap')?.before(bar)}bar.replaceChildren();if(!selectedMessageIds.size){bar.remove();return}const ids=[...selectedMessageIds];const count=document.createElement('span');count.className='selection-count';count.textContent='Выбрано: '+ids.length;bar.append(count);const add=(label,fn,disabled)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=!!disabled;b.onclick=fn;bar.append(b)};const one=ids.length===1?document.querySelector('[data-id="'+ids[0]+'"]'):null;const own=!!one?.classList.contains('mine');add('✕ Отмена',clearSelection);add('📋 Копировать',async()=>{const text=ids.map(id=>document.querySelector('[data-id="'+id+'"] .msg-content')?.innerText||'').join('\n');try{await navigator.clipboard.writeText(text);toast('Скопировано')}catch{toast('Не удалось скопировать')}clearSelection()});add('😊 Реакция',()=>{if(ids.length===1)chooseReaction(ids[0])},ids.length!==1);add('✏️ Изменить',async()=>{if(!one)return;const old=one.querySelector('.msg-content')?.innerText||'';const value=prompt('Изменить сообщение:',old);if(value===null||!value.trim())return;const {data,error}=await sb.from('messages').update({body:value.trim()}).eq('id',ids[0]).eq('sender_id',currentUser.id).select('id,conversation_id,sender_id,body,created_at,delivered_at,read_at,message_type,media_url,reactions,reply_to_id,pinned_at').single();if(error){toast('Ошибка изменения: '+error.message);return}refreshMessage(data);clearSelection();toast('Сообщение изменено')},!own||ids.length!==1);add('🗑 Удалить',async()=>{const mine=ids.filter(id=>document.querySelector('[data-id="'+id+'"]')?.classList.contains('mine'));if(!mine.length)return;if(getUgrPrefs().confirmDelete!==false&&!confirm('Удалить выбранные сообщения?'))return;for(const id of mine){const {error}=await sb.from('messages').delete().eq('id',id).eq('sender_id',currentUser.id);if(error){toast('Ошибка удаления: '+error.message);return}document.querySelector('[data-id="'+id+'"]')?.remove()}clearSelection();toast('Удалено: '+mine.length)})}
 function clearSelection(){selectedMessageIds.forEach(id=>document.querySelector('[data-id="'+id+'"]').classList.remove('selected'));selectedMessageIds.clear();$('chatSelectionBar')?.remove()}
 function normalizeReactions(value){
  if(!value||typeof value!=='object'||Array.isArray(value))return{};
@@ -736,7 +759,7 @@ async function toggleReaction(id,emoji){
  if(updated)refreshMessage(updated);
 }
 
-function scrollMessages(){$('messages').scrollTop=$('messages').scrollHeight}
+function scrollMessages(force=false){if(!force&&getUgrPrefs().autoScroll===false)return;$('messages').scrollTop=$('messages').scrollHeight}
 async function markIncomingRead(conversationId){
  const now=new Date().toISOString();
  const {error}=await sb.from('messages').update({delivered_at:now,read_at:now}).eq('conversation_id',conversationId).neq('sender_id',currentUser.id).is('read_at',null);
@@ -760,7 +783,7 @@ async function sendMessage(){
 let voiceTimerInterval=null,voiceRecordStartedAt=0,voiceRecordPanel=null,voiceStream=null,voiceDiscard=false;
 function voiceElapsed(){const sec=Math.floor((Date.now()-voiceRecordStartedAt)/1000);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
 function showVoiceRecordPanel(){const wrap=document.querySelector('.composer-wrap'),composer=$('.composer');if(!wrap||!composer)return;voiceRecordPanel=document.createElement('div');voiceRecordPanel.className='voice-record-panel';voiceRecordPanel.innerHTML='<span class="record-dot"></span><span class="voice-record-timer">00:00</span><button class="voice-cancel">ОТМЕНА</button><button class="voice-send">➤</button>';composer.replaceWith(voiceRecordPanel);voiceRecordPanel.querySelector('.voice-cancel').onclick=()=>cancelVoiceRecording();voiceRecordPanel.querySelector('.voice-send').onclick=()=>finishVoiceRecording(true);}
-function restoreVoiceComposer(){if(voiceRecordPanel){const wrap=document.querySelector('.composer-wrap');voiceRecordPanel.remove();const c=document.createElement('div');c.className='composer';c.innerHTML='<textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button class="record-btn" id="recordVoice" onclick="toggleVoiceRecording()" title="Записать голосовое" disabled>🎙</button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button>';wrap.insertBefore(c,wrap.firstChild);$('messageInput').disabled=!activeChat;$('recordVoice').disabled=!activeChat;$('send').disabled=!activeChat;$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});$('messageInput').addEventListener('input',e=>{saveChatDraft();e.target.style.height='42px';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';broadcastTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>broadcastTyping(false),1500)});voiceRecordPanel=null;}}
+function restoreVoiceComposer(){if(voiceRecordPanel){const wrap=document.querySelector('.composer-wrap');voiceRecordPanel.remove();const c=document.createElement('div');c.className='composer';c.innerHTML='<textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button class="record-btn" id="recordVoice" onclick="toggleVoiceRecording()" title="Записать голосовое" disabled>🎙</button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button>';wrap.insertBefore(c,wrap.firstChild);$('messageInput').disabled=!activeChat;$('recordVoice').disabled=!activeChat;$('send').disabled=!activeChat;$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&getUgrPrefs().enterToSend!==false){e.preventDefault();sendMessage()}});$('messageInput').addEventListener('input',e=>{saveChatDraft();e.target.style.height='42px';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';broadcastTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>broadcastTyping(false),1500)});voiceRecordPanel=null;}}
 async function finishVoiceRecording(send){if(!mediaRecorder||mediaRecorder.state==='inactive')return;voiceDiscard=!send;clearInterval(voiceTimerInterval);voiceTimerInterval=null;isRecordingVoice=false;mediaRecorder.stop();}
 function cancelVoiceRecording(){finishVoiceRecording(false)}
 async function toggleVoiceRecording(){
@@ -873,6 +896,100 @@ async function openGiftHistory(){
 
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
+
+const UGR_PREF_DEFAULTS={enterToSend:true,compactChats:false,compactMessages:false,sounds:false,reducedMotion:false,showPreviews:true,showOnline:true,autoScroll:true,confirmDelete:true,showReadMarks:true,fontScale:100,bubbleRadius:18,accent:'#9b78f5',wallpaper:'dots',focusMode:false,signature:''};
+function ugrPrefsKey(){return 'ugr:prefs:'+(currentUser?.id||'guest')}
+function getUgrPrefs(){try{return {...UGR_PREF_DEFAULTS,...JSON.parse(localStorage.getItem(ugrPrefsKey())||'{}')}}catch(e){return {...UGR_PREF_DEFAULTS}}}
+function saveUgrPrefs(patch){const next={...getUgrPrefs(),...patch};try{localStorage.setItem(ugrPrefsKey(),JSON.stringify(next))}catch(e){console.warn('UGR preferences:',e)}applyUgrPrefs(next);return next}
+function applyUgrPrefs(p=getUgrPrefs()){
+ const b=document.body;
+ b.classList.toggle('ugr-compact-chats',!!p.compactChats);b.classList.toggle('ugr-compact-messages',!!p.compactMessages);
+ b.classList.toggle('ugr-reduced-motion',!!p.reducedMotion);b.classList.toggle('ugr-hide-previews',!p.showPreviews);
+ b.classList.toggle('ugr-hide-online',!p.showOnline);b.classList.toggle('ugr-hide-readmarks',!p.showReadMarks);
+ b.classList.toggle('ugr-focus-mode',!!p.focusMode);
+ document.documentElement.style.setProperty('--ugr-font-scale',(Number(p.fontScale)||100)/100);
+ document.documentElement.style.setProperty('--ugr-bubble-radius',(Number(p.bubbleRadius)||18)+'px');
+ document.documentElement.style.setProperty('--accent',p.accent||'#9b78f5');
+ document.querySelectorAll('.bubble').forEach(el=>el.style.borderRadius=(Number(p.bubbleRadius)||18)+'px');
+ const msg=document.getElementById('messages');if(msg){msg.style.backgroundImage=p.wallpaper==='plain'?'none':p.wallpaper==='stars'?'radial-gradient(#9b78f522 1px,transparent 1px)':'radial-gradient(#30344722 1px,transparent 1px)';msg.style.backgroundSize=p.wallpaper==='plain'?'auto':'22px 22px'}
+ document.documentElement.style.fontSize=((Number(p.fontScale)||100)/100*16)+'px';
+}
+function ugrMessageNodes(){return [...document.querySelectorAll('#messages .bubble')]}
+function ugrMessageText(el){return el.querySelector('.msg-content')?.innerText||''}
+function ugrRows(){return ugrMessageNodes().map(el=>({id:el.dataset.id||'',sender:el.classList.contains('mine')?'Вы':'Собеседник',text:ugrMessageText(el),time:el.querySelector('.msg-time')?.innerText||''}))}
+async function ugrCopy(text,success){try{await navigator.clipboard.writeText(text);toast(success||'Скопировано')}catch(e){toast('Буфер обмена недоступен в этом браузере')}}
+function ugrDownload(name,content,type){const blob=new Blob([content],{type:type||'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+function ugrExportChat(json){if(!activeChat){toast('Сначала открой чат');return}const rows=ugrRows();if(!rows.length){toast('В этом чате пока нет загруженных сообщений');return}const base='UGR-'+(activeChat.other?.username||'chat')+'-'+new Date().toISOString().slice(0,10);ugrDownload(base+(json?'.json':'.txt'),json?JSON.stringify({chat:activeChat.other?.username||'chat',exported_at:new Date().toISOString(),messages:rows},null,2):rows.map(x=>'['+x.time+'] '+x.sender+': '+x.text).join('\n'),json?'application/json;charset=utf-8':'text/plain;charset=utf-8');toast('Экспорт подготовлен')}
+function ugrChatStats(){const rows=ugrRows(),mine=rows.filter(x=>x.sender==='Вы').length,other=rows.length-mine,chars=rows.reduce((n,x)=>n+x.text.length,0);alert('Статистика загруженной части чата\n\nСообщений: '+rows.length+'\nОтправлено тобой: '+mine+'\nПолучено: '+other+'\nСимволов текста: '+chars+'\n\nПоказаны только сообщения, загруженные в текущий экран.')}
+function ugrInsertText(value){const input=$('messageInput');if(!input||input.disabled){toast('Сначала открой чат');return}const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+value+input.value.slice(end);input.focus();input.setSelectionRange(start+value.length,start+value.length);input.dispatchEvent(new Event('input',{bubbles:true}))}
+function ugrOpenControlCenter(){
+ const p=getUgrPrefs(),active=!!activeChat;
+ $('modalTitle').textContent='⚙ Центр управления UGR';
+ $('modalBody').innerHTML=
+ '<div class="muted">30 новых настроек и инструментов. Параметры хранятся локально в этом браузере и отдельно для аккаунта.</div>'+
+ '<div class="ugr-control-section">ИНТЕРФЕЙС И ПОВЕДЕНИЕ</div><div class="ugr-control-grid">'+
+ ugrPrefCard('enterToSend','Enter отправляет сообщение','Shift + Enter всегда делает перенос')+
+ ugrPrefCard('compactChats','Компактный список чатов','Больше диалогов на экране')+
+ ugrPrefCard('compactMessages','Компактные сообщения','Уменьшить отступы в переписке')+
+ ugrPrefCard('sounds','Звуковой сигнал','Короткий сигнал при новом сообщении')+
+ ugrPrefCard('reducedMotion','Меньше анимаций','Отключить декоративные движения')+
+ ugrPrefCard('showPreviews','Предпросмотр сообщений','Показывать текст последнего сообщения')+
+ ugrPrefCard('showOnline','Статусы присутствия','Показывать онлайн и время посещения')+
+ ugrPrefCard('autoScroll','Автопрокрутка вниз','Следить за новыми сообщениями')+
+ ugrPrefCard('confirmDelete','Подтверждать удаление','Защита от случайного удаления')+
+ ugrPrefCard('showReadMarks','Статусы доставки','Показывать отметки отправки и прочтения')+
+ ugrPrefCard('focusMode','Режим фокуса','Скрыть часть элементов боковой панели')+
+ '<div class="ugr-control-card"><strong>Размер текста</strong><small>Масштаб интерфейса</small><input type="range" min="85" max="125" step="5" data-range="fontScale" value="'+p.fontScale+'"><small data-range-value="fontScale">'+p.fontScale+'%</small></div>'+
+ '<div class="ugr-control-card"><strong>Скругление сообщений</strong><small>Радиус углов пузырей</small><input type="range" min="8" max="28" step="2" data-range="bubbleRadius" value="'+p.bubbleRadius+'"><small data-range-value="bubbleRadius">'+p.bubbleRadius+' px</small></div>'+
+ '<div class="ugr-control-card"><strong>Акцентный цвет</strong><small>Цвет интерфейса</small><select class="field" data-select="accent"><option value="#9b78f5">Фиолетовый</option><option value="#55b8ff">Синий</option><option value="#55d69a">Зелёный</option><option value="#ff7ba6">Розовый</option><option value="#e2b85b">Золотой</option></select></div>'+
+ '<div class="ugr-control-card"><strong>Фон переписки</strong><small>Локальный стиль чата</small><select class="field" data-select="wallpaper"><option value="dots">Точки</option><option value="stars">Звёзды</option><option value="plain">Чистый фон</option></select></div>'+
+ '</div><div class="ugr-control-section">ИНСТРУМЕНТЫ ПЕРЕПИСКИ</div><div class="ugr-control-grid">'+
+ ugrToolCard('exportTxt','Экспорт TXT','Скачать загруженные сообщения')+
+ ugrToolCard('exportJson','Экспорт JSON','Скачать данные в структурированном виде')+
+ ugrToolCard('copyAll','Копировать переписку','Скопировать текст на экране')+
+ ugrToolCard('copyLast','Копировать последнее','Быстро скопировать последнее сообщение')+
+ ugrToolCard('stats','Статистика чата','Количество и объём загруженных сообщений')+
+ ugrToolCard('clearDraft','Очистить черновик','Удалить сохранённый текст этого чата')+
+ ugrToolCard('markRead','Отметить прочитанным','Обновить отметки входящих сообщений')+
+ ugrToolCard('jumpStart','К началу переписки','Перейти к первому загруженному сообщению')+
+ ugrToolCard('jumpEnd','К последнему сообщению','Перейти вниз переписки')+
+ ugrToolCard('refresh','Обновить переписку','Повторно загрузить сообщения')+
+ ugrToolCard('insertDate','Вставить дату','Добавить текущую дату в поле ввода')+
+ ugrToolCard('insertEmoji','Вставить ✨','Быстрая вставка символа')+
+ ugrToolCard('openProfile','Открыть мой профиль','Перейти к редактированию профиля')+
+ ugrToolCard('shareProfile','Скопировать ссылку профиля','Ссылка на твой публичный профиль')+
+ '<div class="ugr-control-card"><strong>Подпись</strong><small>Добавляется вручную кнопкой «Вставить подпись»</small><input class="field" type="text" maxlength="80" id="ugrSignatureInput" placeholder="Например: отправлено из UGR" value="'+escapeHtml(p.signature||'')+'"><button class="smallbtn ugr-tool-button" data-action="saveSignature">Сохранить подпись</button><button class="smallbtn ugr-tool-button" data-action="insertSignature">Вставить подпись в сообщение</button></div>'+
+ '</div><div class="row" style="justify-content:space-between;margin-top:12px"><button class="smallbtn" data-action="resetPrefs">Сбросить настройки</button><button class="primary" onclick="closeModal()">Готово</button></div>';
+ const body=$('modalBody');body.querySelectorAll('[data-pref]').forEach(el=>{el.checked=!!p[el.dataset.pref];el.onchange=()=>saveUgrPrefs({[el.dataset.pref]:el.checked})});
+ body.querySelectorAll('[data-range]').forEach(el=>{el.oninput=()=>{const v=Number(el.value);saveUgrPrefs({[el.dataset.range]:v});const label=body.querySelector('[data-range-value="'+el.dataset.range+'"]');if(label)label.textContent=v+(el.dataset.range==='fontScale'?'%':' px')}})
+ body.querySelectorAll('[data-select]').forEach(el=>{el.value=p[el.dataset.select];el.onchange=()=>saveUgrPrefs({[el.dataset.select]:el.value})});
+ body.querySelectorAll('[data-action]').forEach(el=>{const action=el.dataset.action;el.disabled=!active&&['exportTxt','exportJson','copyAll','copyLast','stats','clearDraft','markRead','jumpStart','jumpEnd','refresh','insertDate','insertEmoji','insertSignature'].includes(action);el.onclick=()=>ugrRunTool(action)});
+ $('modal').classList.remove('hidden');
+}
+function ugrPrefCard(key,title,desc){return '<div class="ugr-control-card"><label><span><strong>'+title+'</strong><small>'+desc+'</small></span><input type="checkbox" data-pref="'+key+'"></label></div>'}
+function ugrToolCard(key,title,desc){return '<div class="ugr-control-card"><strong>'+title+'</strong><small>'+desc+'</small><button type="button" class="smallbtn ugr-tool-button" data-action="'+key+'">Запустить</button></div>'}
+async function ugrRunTool(action){
+ const rows=ugrRows(),last=rows[rows.length-1];
+ if(action==='exportTxt')return ugrExportChat(false);
+ if(action==='exportJson')return ugrExportChat(true);
+ if(action==='copyAll')return ugrCopy(rows.map(x=>'['+x.time+'] '+x.sender+': '+x.text).join('\n'),'Переписка скопирована');
+ if(action==='copyLast')return last?ugrCopy(last.text,'Последнее сообщение скопировано'):toast('Сообщений пока нет');
+ if(action==='stats')return ugrChatStats();
+ if(action==='clearDraft'){clearChatDraft(activeChat.id);$('messageInput').value='';$('messageInput').style.height='42px';toast('Черновик очищен');return}
+ if(action==='markRead'){await markIncomingRead(activeChat.id);toast('Входящие сообщения отмечены прочитанными');return}
+ if(action==='jumpStart'){ugrMessageNodes()[0]?.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(action==='jumpEnd')return scrollMessages(true);
+ if(action==='refresh'){await loadMessages(activeChat.id);await loadPinnedMessage(activeChat.id);toast('Переписка обновлена');return}
+ if(action==='insertDate')return ugrInsertText(new Date().toLocaleDateString('ru-RU'));
+ if(action==='insertEmoji')return ugrInsertText('✨');
+ if(action==='openProfile'){closeModal();return openProfile()}
+ if(action==='shareProfile'){const url=location.origin+location.pathname+'?user='+encodeURIComponent(profile?.username||'');return ugrCopy(url,'Ссылка на профиль скопирована')}
+ if(action==='saveSignature'){saveUgrPrefs({signature:$('ugrSignatureInput')?.value||''});toast('Подпись сохранена');return}
+ if(action==='insertSignature'){const s=getUgrPrefs().signature;if(!s)return toast('Сначала сохрани подпись');return ugrInsertText(s)}
+ if(action==='resetPrefs'){if(!confirm('Сбросить все локальные настройки UGR?'))return;localStorage.removeItem(ugrPrefsKey());applyUgrPrefs();toast('Настройки сброшены');return ugrOpenControlCenter()}
+}
+function ugrPlaySound(){if(!getUgrPrefs().sounds)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=740;gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.035,ctx.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.16);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.17);osc.onended=()=>ctx.close()}catch(e){}}
+
 async function signOut(){if(sb)await sb.auth.signOut();localStorage.removeItem('ugr_session_hint');location.reload()}
 $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
 $('messageInput').addEventListener('input',e=>{saveChatDraft();e.target.style.height='42px';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';broadcastTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>broadcastTyping(false),1500)});
@@ -886,6 +1003,7 @@ window.addEventListener('resize',syncAppViewport);window.addEventListener('orien
 if(window.visualViewport){window.visualViewport.addEventListener('resize',syncAppViewport);window.visualViewport.addEventListener('scroll',syncAppViewport)}
 $('messageInput').addEventListener('focus',()=>setTimeout(syncAppViewport,180));$('messageInput').addEventListener('blur',()=>broadcastTyping(false));
 syncAppViewport();
+applyUgrPrefs();
 initSupabase();
 </script>
 <script>
