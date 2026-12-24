@@ -873,6 +873,33 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 @media(prefers-reduced-motion:reduce){#messages>.ugr-wallpaper-fx .fx-particle,.wallpaper-fx-preview i{animation:none!important;opacity:.25}}
 body.ugr-reduced-motion #messages>.ugr-wallpaper-fx .fx-particle,body.ugr-reduced-motion .wallpaper-fx-preview i{animation:none!important;opacity:.25}
 
+
+/* Subtle scene objects layered into the animated wallpaper */
+#messages>.ugr-wallpaper-fx .fx-scene{position:absolute;z-index:0;pointer-events:none;user-select:none;line-height:1;filter:saturate(.78)}
+#messages>.ugr-wallpaper-fx .fx-moon{right:9%;top:7vh;font-size:clamp(54px,10vw,88px);opacity:.28;color:#e6edff;text-shadow:0 0 12px #cbd9ff99,0 0 34px #a9bdff77;animation:ugrMoonGlow 8s ease-in-out infinite}
+#messages>.ugr-wallpaper-fx .fx-forest-tree{bottom:-80vh;font-size:clamp(34px,7vw,62px);opacity:.28;filter:drop-shadow(0 0 12px #7bbd8c33);transform-origin:bottom center;animation:ugrTreeSway 9s ease-in-out infinite}
+#messages>.ugr-wallpaper-fx .fx-forest-tree.tree-a{left:2%;bottom:-78vh}
+#messages>.ugr-wallpaper-fx .fx-forest-tree.tree-b{left:13%;bottom:-80vh;font-size:clamp(25px,5vw,45px);opacity:.19;animation-delay:-3s}
+#messages>.ugr-wallpaper-fx .fx-forest-tree.tree-c{right:4%;bottom:-79vh;font-size:clamp(38px,8vw,68px);opacity:.24;animation-delay:-5s}
+#messages>.ugr-wallpaper-fx .fx-forest-tree.tree-d{right:17%;bottom:-81vh;font-size:clamp(24px,5vw,42px);opacity:.16;animation-delay:-2s}
+#messages>.ugr-wallpaper-fx .fx-sun{right:11%;top:10vh;width:clamp(62px,12vw,104px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff0c8,#ffbd91 48%,#ed8c8c 72%,transparent 74%);opacity:.22;filter:blur(1px);box-shadow:0 0 34px #ffae9277;animation:ugrSunPulse 12s ease-in-out infinite}
+#messages>.ugr-wallpaper-fx .fx-cloud{left:8%;top:22vh;font-size:clamp(28px,6vw,48px);opacity:.13;color:#ffd2c6;text-shadow:0 0 18px #f4a8aa;animation:ugrCloudDrift 24s ease-in-out infinite}
+#messages>.ugr-wallpaper-fx .fx-fish{left:8%;top:36vh;font-size:clamp(18px,4vw,30px);opacity:.17;filter:drop-shadow(0 0 8px #79e7f4);animation:ugrFishSwim 22s linear infinite}
+#messages>.ugr-wallpaper-fx .fx-crescent{right:12%;top:10vh;font-size:clamp(46px,8vw,70px);opacity:.18;color:#d9e3ff;text-shadow:0 0 20px #cbd9ff;animation:ugrMoonGlow 11s ease-in-out infinite}
+#messages>.ugr-wallpaper-fx .fx-ambient{left:50%;top:8vh;width:clamp(90px,18vw,150px);height:clamp(90px,18vw,150px);border-radius:50%;background:radial-gradient(circle,#c4a8ff18,transparent 70%);transform:translateX(-50%);animation:ugrAmbientPulse 10s ease-in-out infinite}
+@keyframes ugrMoonGlow{0%,100%{transform:translateY(0) scale(.98);opacity:.2}50%{transform:translateY(-7px) scale(1.04);opacity:.34}}
+@keyframes ugrTreeSway{0%,100%{rotate:-1deg}50%{rotate:1.5deg}}
+@keyframes ugrSunPulse{0%,100%{transform:scale(.96);opacity:.17}50%{transform:scale(1.06);opacity:.28}}
+@keyframes ugrCloudDrift{0%,100%{transform:translateX(-8px)}50%{transform:translateX(42px)}}
+@keyframes ugrFishSwim{0%{transform:translateX(-12px) scaleX(1)}49%{transform:translateX(68vw) scaleX(1)}50%{transform:translateX(68vw) scaleX(-1)}99%{transform:translateX(-12px) scaleX(-1)}100%{transform:translateX(-12px) scaleX(1)}}
+@keyframes ugrAmbientPulse{0%,100%{opacity:.5;scale:.85}50%{opacity:1;scale:1.15}}
+.wallpaper-option .wallpaper-scene-preview{position:absolute;inset:0;pointer-events:none;display:block;overflow:hidden;font-size:38px;opacity:.38;text-shadow:0 0 16px #dce5ff}
+.wallpaper-option[data-key="stars"] .wallpaper-scene-preview,.wallpaper-option[data-key="midnight"] .wallpaper-scene-preview{right:9%;top:8%;left:auto;bottom:auto}
+.wallpaper-option[data-key="forest"] .wallpaper-scene-preview{left:4%;right:4%;top:auto;bottom:2%;font-size:27px;letter-spacing:8px;opacity:.45}
+.wallpaper-option[data-key="sunset"] .wallpaper-scene-preview{right:8%;top:6%;left:auto;bottom:auto;color:#ffd3a0;opacity:.25}
+@media(prefers-reduced-motion:reduce){#messages>.ugr-wallpaper-fx .fx-scene{animation:none!important} }
+body.ugr-reduced-motion #messages>.ugr-wallpaper-fx .fx-scene{animation:none!important}
+
 /* Per-conversation wallpaper picker */
 .wallpaper-settings-intro{font-size:12px;color:var(--muted);line-height:1.5;margin:4px 0 14px}
 .wallpaper-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
@@ -1180,6 +1207,13 @@ function ugrBuildWallpaperFx(host,preset,count=22){
  const old=host.querySelector(':scope > .ugr-wallpaper-fx');if(old)old.remove();
  if(!preset||preset==='custom')return;
  const layer=document.createElement('div');layer.className='ugr-wallpaper-fx';layer.setAttribute('aria-hidden','true');
+ const addScene=(cls,content)=>{const node=document.createElement('span');node.className='fx-scene '+cls;node.textContent=content;layer.append(node)};
+ if(preset==='stars')addScene('fx-moon','🌙');
+ else if(preset==='midnight')addScene('fx-crescent','☾');
+ else if(preset==='forest'){addScene('fx-forest-tree tree-a','🌲');addScene('fx-forest-tree tree-b','🌲');addScene('fx-forest-tree tree-c','🌲');addScene('fx-forest-tree tree-d','🌲')}
+ else if(preset==='sunset'){addScene('fx-sun','');addScene('fx-cloud','☁')}
+ else if(preset==='ocean')addScene('fx-fish','🐟');
+ else addScene('fx-ambient','');
  const motion=preset==='ocean'?'ugrFxBubble':preset==='sunset'?'ugrFxCloud':preset==='graphite'?'ugrFxGlint':preset==='midnight'||preset==='stars'?'ugrFxTwinkle':'ugrFxFloat';
  const total=preset==='forest'?26:preset==='stars'?30:count;
  for(let i=0;i<total;i++){
@@ -1207,7 +1241,7 @@ function openChatWallpaperSettings(){
  $('modal').classList.add('settings-fullscreen');$('modal').classList.remove('hidden');
  const grid=$('chatWallpaperGrid'),current=ugrGetChatWallpaper(activeChat.id);
  Object.entries(UGR_CHAT_WALLPAPERS).forEach(([key,item])=>{
-  const card=document.createElement('button');card.type='button';card.dataset.key=key;card.className='wallpaper-option'+(!current&&key==='default'||current?.preset===key?' active':'');card.style.backgroundImage=item.image;card.innerHTML='<span>'+item.label+' · анимированные</span><i class="wallpaper-fx-preview" aria-hidden="true"></i>';
+  const card=document.createElement('button');card.type='button';card.dataset.key=key;card.className='wallpaper-option'+(!current&&key==='default'||current?.preset===key?' active':'');card.style.backgroundImage=item.image;card.innerHTML='<span>'+item.label+' · анимированные</span><i class="wallpaper-fx-preview" aria-hidden="true"></i><i class="wallpaper-scene-preview" aria-hidden="true">'+(key==='stars'?'🌙':key==='midnight'?'☾':key==='forest'?'🌲 🌲 🌲':key==='sunset'?'☀':key==='ocean'?'🐟':'✧')+'</i>';
   const preview=card.querySelector('.wallpaper-fx-preview');for(let j=0;j<12;j++){const dot=document.createElement('i');dot.style.setProperty('--x',((j*37+9)%95)+'%');dot.style.setProperty('--y',((j*23+12)%78)+'%');dot.style.setProperty('--size',(2+(j%3)*2)+'px');dot.style.setProperty('--delay',(-j*.7)+'s');dot.style.setProperty('--duration',(3+(j%5)*1.2)+'s');dot.style.setProperty('--motion',key==='ocean'?'ugrFxBubble':key==='sunset'?'ugrFxCloud':key==='graphite'?'ugrFxGlint':key==='stars'||key==='midnight'?'ugrFxTwinkle':'ugrFxFloat');preview.append(dot)};
   card.onclick=()=>{try{localStorage.setItem(ugrChatWallpaperKey(activeChat.id),JSON.stringify({preset:key}))}catch(e){toast('Не удалось сохранить обои');return}grid.querySelectorAll('.wallpaper-option').forEach(x=>x.classList.remove('active'));card.classList.add('active');ugrApplyChatWallpaper()};
   grid.append(card);
