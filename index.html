@@ -756,6 +756,34 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 #messages .bubble:focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#messages{scroll-behavior:auto}#messages .bubble{animation:none}.chat-jump-bottom{transition:none}}
 
+
+/* Clean Telegram-inspired settings */
+#modalBody:has(.settings-group){gap:0}
+.settings-profile-row{display:flex;align-items:center;gap:12px;padding:14px;margin:2px 0 20px;border:1px solid #ffffff12;border-radius:16px;background:linear-gradient(115deg,#ffffff0b,#ffffff04)}
+.settings-profile-mark{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#9b78f5,#51418e);color:white;font-size:21px;font-weight:800}
+.settings-profile-copy{display:grid;gap:4px;flex:1;min-width:0}.settings-profile-copy strong,.settings-control-row strong{font-size:14px}.settings-profile-copy small,.settings-control-row small{font-size:11px;color:var(--muted,#9295a8)}
+.settings-group-title{margin:17px 4px 8px;color:var(--accent,#9b78f5);font-size:10px;font-weight:800;letter-spacing:1.15px}
+.settings-group{overflow:hidden;border:1px solid #ffffff12;border-radius:15px;background:#ffffff05}
+.settings-group .ugr-control-card{padding:12px 13px;border:0;border-bottom:1px solid #ffffff0d;border-radius:0;background:transparent}
+.settings-group .ugr-control-card:last-child{border-bottom:0}
+.settings-group .ugr-control-card label{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.settings-group .ugr-control-card label span{display:grid;gap:4px}
+.settings-group .ugr-control-card strong{font-size:13px;font-weight:650}
+.settings-group .ugr-control-card small{font-size:11px;color:var(--muted,#9295a8);line-height:1.35}
+.settings-group input[type=checkbox]{width:39px;height:23px;flex:0 0 39px;appearance:none;border:0;border-radius:99px;background:#77798666;position:relative;cursor:pointer;transition:background .2s}
+.settings-group input[type=checkbox]:after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0005;transition:transform .2s}
+.settings-group input[type=checkbox]:checked{background:#8c70e8}
+.settings-group input[type=checkbox]:checked:after{transform:translateX(16px)}
+.settings-control-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 13px;border-bottom:1px solid #ffffff0d}
+.settings-control-row>div:first-child{display:grid;gap:4px}
+.settings-control-value{display:flex;align-items:center;gap:8px;min-width:125px}
+.settings-control-value input{width:100px;accent-color:var(--accent,#9b78f5)}
+.settings-control-value span{font-size:11px;color:var(--muted,#9295a8);min-width:30px}
+.settings-select{width:125px;min-width:0;margin:0;padding:8px;font-size:12px}
+.settings-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 12px}
+.settings-footer span{font-size:10px;color:var(--muted,#9295a8);text-align:right}
+.settings-done{width:100%;margin-bottom:4px}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -1334,49 +1362,40 @@ function ugrExportChat(json){if(!activeChat){toast('Сначала открой 
 function ugrChatStats(){const rows=ugrRows(),mine=rows.filter(x=>x.sender==='Вы').length,other=rows.length-mine,chars=rows.reduce((n,x)=>n+x.text.length,0);alert('Статистика загруженной части чата\n\nСообщений: '+rows.length+'\nОтправлено тобой: '+mine+'\nПолучено: '+other+'\nСимволов текста: '+chars+'\n\nПоказаны только сообщения, загруженные в текущий экран.')}
 function ugrInsertText(value){const input=$('messageInput');if(!input||input.disabled){toast('Сначала открой чат');return}const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+value+input.value.slice(end);input.focus();input.setSelectionRange(start+value.length,start+value.length);input.dispatchEvent(new Event('input',{bubbles:true}))}
 function ugrOpenControlCenter(){
- const p=getUgrPrefs(),active=!!activeChat;
- $('modalTitle').textContent='⚙ Центр управления UGR';
+ const p=getUgrPrefs();
+ $('modalTitle').textContent='Настройки';
  $('modalBody').innerHTML=
- '<div class="muted">30 новых настроек и инструментов. Параметры хранятся локально в этом браузере и отдельно для аккаунта.</div>'+
- '<div class="ugr-control-section">ИНТЕРФЕЙС И ПОВЕДЕНИЕ</div><div class="ugr-control-grid">'+
- ugrPrefCard('enterToSend','Enter отправляет сообщение','Shift + Enter всегда делает перенос')+
- ugrPrefCard('compactChats','Компактный список чатов','Больше диалогов на экране')+
- ugrPrefCard('compactMessages','Компактные сообщения','Уменьшить отступы в переписке')+
- ugrPrefCard('sounds','Звуковой сигнал','Короткий сигнал при новом сообщении')+
- ugrPrefCard('reducedMotion','Меньше анимаций','Отключить декоративные движения')+
- ugrPrefCard('showPreviews','Предпросмотр сообщений','Показывать текст последнего сообщения')+
- ugrPrefCard('showOnline','Статусы присутствия','Показывать онлайн и время посещения')+
- ugrPrefCard('autoScroll','Автопрокрутка вниз','Следить за новыми сообщениями')+
- ugrPrefCard('confirmDelete','Подтверждать удаление','Защита от случайного удаления')+
- ugrPrefCard('showReadMarks','Статусы доставки','Показывать отметки отправки и прочтения')+
- ugrPrefCard('focusMode','Режим фокуса','Скрыть часть элементов боковой панели')+
- '<div class="ugr-control-card"><strong>Размер текста</strong><small>Масштаб интерфейса</small><input type="range" min="85" max="125" step="5" data-range="fontScale" value="'+p.fontScale+'"><small data-range-value="fontScale">'+p.fontScale+'%</small></div>'+
- '<div class="ugr-control-card"><strong>Скругление сообщений</strong><small>Радиус углов пузырей</small><input type="range" min="8" max="28" step="2" data-range="bubbleRadius" value="'+p.bubbleRadius+'"><small data-range-value="bubbleRadius">'+p.bubbleRadius+' px</small></div>'+
- '<div class="ugr-control-card"><strong>Акцентный цвет</strong><small>Цвет интерфейса</small><select class="field" data-select="accent"><option value="#9b78f5">Фиолетовый</option><option value="#55b8ff">Синий</option><option value="#55d69a">Зелёный</option><option value="#ff7ba6">Розовый</option><option value="#e2b85b">Золотой</option></select></div>'+
- '<div class="ugr-control-card"><strong>Фон переписки</strong><small>Локальный стиль чата</small><select class="field" data-select="wallpaper"><option value="dots">Точки</option><option value="stars">Звёзды</option><option value="plain">Чистый фон</option></select></div>'+
- '</div><div class="ugr-control-section">ИНСТРУМЕНТЫ ПЕРЕПИСКИ</div><div class="ugr-control-grid">'+
- ugrToolCard('exportTxt','Экспорт TXT','Скачать загруженные сообщения')+
- ugrToolCard('exportJson','Экспорт JSON','Скачать данные в структурированном виде')+
- ugrToolCard('copyAll','Копировать переписку','Скопировать текст на экране')+
- ugrToolCard('copyLast','Копировать последнее','Быстро скопировать последнее сообщение')+
- ugrToolCard('stats','Статистика чата','Количество и объём загруженных сообщений')+
- ugrToolCard('clearDraft','Очистить черновик','Удалить сохранённый текст этого чата')+
- ugrToolCard('markRead','Отметить прочитанным','Обновить отметки входящих сообщений')+
- ugrToolCard('jumpStart','К началу переписки','Перейти к первому загруженному сообщению')+
- ugrToolCard('jumpEnd','К последнему сообщению','Перейти вниз переписки')+
- ugrToolCard('refresh','Обновить переписку','Повторно загрузить сообщения')+
- ugrToolCard('insertDate','Вставить дату','Добавить текущую дату в поле ввода')+
- ugrToolCard('insertEmoji','Вставить ✨','Быстрая вставка символа')+
- ugrToolCard('openProfile','Открыть мой профиль','Перейти к редактированию профиля')+
- ugrToolCard('shareProfile','Скопировать ссылку профиля','Ссылка на твой публичный профиль')+
- '<div class="ugr-control-card"><strong>Подпись</strong><small>Добавляется вручную кнопкой «Вставить подпись»</small><input class="field" type="text" maxlength="80" id="ugrSignatureInput" placeholder="Например: отправлено из UGR" value="'+escapeHtml(p.signature||'')+'"><button class="smallbtn ugr-tool-button" data-action="saveSignature">Сохранить подпись</button><button class="smallbtn ugr-tool-button" data-action="insertSignature">Вставить подпись в сообщение</button></div>'+
- '</div><div class="row" style="justify-content:space-between;margin-top:12px"><button class="smallbtn" data-action="resetPrefs">Сбросить настройки</button><button class="primary" onclick="closeModal()">Готово</button></div>';
- const body=$('modalBody');body.querySelectorAll('[data-pref]').forEach(el=>{el.checked=!!p[el.dataset.pref];el.onchange=()=>saveUgrPrefs({[el.dataset.pref]:el.checked})});
- body.querySelectorAll('[data-range]').forEach(el=>{el.oninput=()=>{const v=Number(el.value);saveUgrPrefs({[el.dataset.range]:v});const label=body.querySelector('[data-range-value="'+el.dataset.range+'"]');if(label)label.textContent=v+(el.dataset.range==='fontScale'?'%':' px')}})
+ '<div class="settings-profile-row"><div class="settings-profile-mark">U</div><div class="settings-profile-copy"><strong>Мой профиль</strong><small>Аватар, имя и информация</small></div><button class="smallbtn" data-settings-profile>Открыть</button></div>'+
+ '<div class="settings-group-title">УВЕДОМЛЕНИЯ</div><div class="settings-group">'+
+ ugrPrefCard('sounds','Звук сообщений','Короткий сигнал при новом сообщении')+
+ ugrPrefCard('showPreviews','Предпросмотр сообщений','Показывать текст последнего сообщения в списке чатов')+
+ '</div>'+
+ '<div class="settings-group-title">КОНФИДЕНЦИАЛЬНОСТЬ</div><div class="settings-group">'+
+ ugrPrefCard('showOnline','Статус «В сети»','Показывать онлайн и время последнего посещения')+
+ ugrPrefCard('showReadMarks','Отметки о прочтении','Показывать статусы доставки и прочтения')+
+ '</div>'+
+ '<div class="settings-group-title">ЧАТЫ</div><div class="settings-group">'+
+ ugrPrefCard('enterToSend','Отправка по Enter','Shift + Enter для новой строки')+
+ ugrPrefCard('autoScroll','Автопрокрутка','Переходить к новым сообщениям автоматически')+
+ ugrPrefCard('confirmDelete','Подтверждать удаление','Спрашивать перед удалением сообщения')+
+ ugrPrefCard('compactChats','Компактный список чатов','Больше диалогов помещается на экране')+
+ '</div>'+
+ '<div class="settings-group-title">ВНЕШНИЙ ВИД</div><div class="settings-group">'+
+ ugrPrefCard('reducedMotion','Уменьшить анимацию','Отключить часть декоративных движений')+
+ '<div class="settings-control-row"><div><strong>Размер текста</strong><small>Масштаб интерфейса</small></div><div class="settings-control-value"><input type="range" min="90" max="120" step="5" data-range="fontScale" value="'+p.fontScale+'"><span data-range-value="fontScale">'+p.fontScale+'%</span></div></div>'+
+ '<div class="settings-control-row"><div><strong>Фон переписки</strong><small>Оформление области сообщений</small></div><select class="field settings-select" data-select="wallpaper"><option value="dots">Точки</option><option value="stars">Звёзды</option><option value="plain">Без узора</option></select></div>'+
+ '</div>'+
+ '<div class="settings-footer"><button class="smallbtn" data-action="resetPrefs">Сбросить настройки</button><span>Настройки сохраняются на этом устройстве</span></div>'+
+ '<button class="primary settings-done" onclick="closeModal()">Готово</button>';
+ const body=$('modalBody');
+ body.querySelector('[data-settings-profile]').onclick=()=>{closeModal();openProfile()};
+ body.querySelectorAll('[data-pref]').forEach(el=>{el.checked=!!p[el.dataset.pref];el.onchange=()=>saveUgrPrefs({[el.dataset.pref]:el.checked})});
+ body.querySelectorAll('[data-range]').forEach(el=>{el.oninput=()=>{const v=Number(el.value);saveUgrPrefs({[el.dataset.range]:v});const label=body.querySelector('[data-range-value="'+el.dataset.range+'"]');if(label)label.textContent=v+'%'}});
  body.querySelectorAll('[data-select]').forEach(el=>{el.value=p[el.dataset.select];el.onchange=()=>saveUgrPrefs({[el.dataset.select]:el.value})});
- body.querySelectorAll('[data-action]').forEach(el=>{const action=el.dataset.action;el.disabled=!active&&['exportTxt','exportJson','copyAll','copyLast','stats','clearDraft','markRead','jumpStart','jumpEnd','refresh','insertDate','insertEmoji','insertSignature'].includes(action);el.onclick=()=>ugrRunTool(action)});
+ body.querySelector('[data-action="resetPrefs"]').onclick=()=>ugrRunTool('resetPrefs');
  $('modal').classList.remove('hidden');
 }
+
 function ugrPrefCard(key,title,desc){return '<div class="ugr-control-card"><label><span><strong>'+title+'</strong><small>'+desc+'</small></span><input type="checkbox" data-pref="'+key+'"></label></div>'}
 function ugrToolCard(key,title,desc){return '<div class="ugr-control-card"><strong>'+title+'</strong><small>'+desc+'</small><button type="button" class="smallbtn ugr-tool-button" data-action="'+key+'">Запустить</button></div>'}
 async function ugrRunTool(action){
