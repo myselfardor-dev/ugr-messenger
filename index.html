@@ -1806,16 +1806,69 @@ async function sendMessage(){
  if(error){input.value=body;toast(error.message);return}
  input.value='';clearChatDraft(activeChat.id);replyingTo=null;renderReplyCompose();appendMessage(data);sb.functions.invoke('send-push',{body:{conversation_id:data.conversation_id,message_id:data.id}}).then(({error})=>{if(error)console.warn('Push send:',error.message)});const c=chats.find(x=>x.id===activeChat.id);if(c){c.last=data;renderChats()}
 }
-let voiceTimerInterval=null,voiceRecordStartedAt=0,voiceRecordPanel=null,voiceStream=null,voiceDiscard=false;
+let voiceTimerInterval=null,voiceRecordStartedAt=0,voiceRecordPanel=null,voiceStream=null,voiceDiscard=false,voiceStarting=false;
 function voiceElapsed(){const sec=Math.floor((Date.now()-voiceRecordStartedAt)/1000);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
-function showVoiceRecordPanel(){const wrap=document.querySelector('.composer-wrap'),composer=$('.composer');if(!wrap||!composer)return;voiceRecordPanel=document.createElement('div');voiceRecordPanel.className='voice-record-panel';voiceRecordPanel.innerHTML='<span class="record-dot"></span><span class="voice-record-timer">00:00</span><button class="voice-cancel">ОТМЕНА</button><button class="voice-send">➤</button>';composer.replaceWith(voiceRecordPanel);voiceRecordPanel.querySelector('.voice-cancel').onclick=()=>cancelVoiceRecording();voiceRecordPanel.querySelector('.voice-send').onclick=()=>finishVoiceRecording(true);}
-function restoreVoiceComposer(){if(voiceRecordPanel){const wrap=document.querySelector('.composer-wrap');voiceRecordPanel.remove();const c=document.createElement('div');c.className='composer';c.innerHTML='<textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button class="record-btn" id="recordVoice" onclick="toggleVoiceRecording()" title="Записать голосовое" disabled>🎙</button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button>';wrap.insertBefore(c,wrap.firstChild);$('messageInput').disabled=!activeChat;$('recordVoice').disabled=!activeChat;$('send').disabled=!activeChat;$('messageInput').addEventListener('input',e=>{saveChatDraft();e.target.style.height='42px';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';broadcastTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>broadcastTyping(false),1500)});voiceRecordPanel=null;}}
-async function finishVoiceRecording(send){if(!mediaRecorder||mediaRecorder.state==='inactive')return;voiceDiscard=!send;clearInterval(voiceTimerInterval);voiceTimerInterval=null;isRecordingVoice=false;mediaRecorder.stop();}
+function setVoiceButtonState(state){
+ const btn=$('recordVoice');if(!btn)return;
+ btn.classList.toggle('recording',state==='recording'||state==='starting');
+ btn.classList.toggle('voice-starting',state==='starting');
+ btn.disabled=state==='starting'||!activeChat;
+ btn.textContent=state==='starting'?'…':state==='recording'?'■':'🎙';
+ btn.title=state==='starting'?'Подключаем микрофон':state==='recording'?'Остановить и отправить запись':'Записать голосовое';
+ btn.setAttribute('aria-label',btn.title);
+}
+function showVoiceRecordPanel(){
+ const composer=$('.composer');if(!composer)return;
+ voiceRecordPanel=document.createElement('div');voiceRecordPanel.className='voice-record-panel';
+ voiceRecordPanel.innerHTML='<span class="record-dot"></span><span class="voice-record-label">ИДЁТ ЗАПИСЬ</span><span class="voice-record-timer">00:00</span><button type="button" class="voice-cancel">Отмена</button><button type="button" class="voice-send">Отправить&nbsp;➤</button>';
+ composer.replaceWith(voiceRecordPanel);
+ voiceRecordPanel.querySelector('.voice-cancel').onclick=()=>cancelVoiceRecording();
+ voiceRecordPanel.querySelector('.voice-send').onclick=()=>finishVoiceRecording(true);
+}
+function restoreVoiceComposer(){
+ if(!voiceRecordPanel)return;
+ voiceRecordPanel.remove();
+ const wrap=document.querySelector('.composer-wrap');if(!wrap)return;
+ const c=document.createElement('div');c.className='composer';
+ c.innerHTML='<textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button class="record-btn" id="recordVoice" onclick="toggleVoiceRecording()" title="Записать голосовое" aria-label="Записать голосовое" disabled>🎙</button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button>';
+ wrap.insertBefore(c,wrap.firstChild);
+ $('messageInput').disabled=!activeChat;$('recordVoice').disabled=!activeChat;$('send').disabled=!activeChat;
+ $('messageInput').addEventListener('input',e=>{saveChatDraft();e.target.style.height='42px';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';broadcastTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>broadcastTyping(false),1500)});
+ voiceRecordPanel=null;
+}
+async function finishVoiceRecording(send){
+ if(!mediaRecorder||mediaRecorder.state==='inactive')return;
+ voiceDiscard=!send;clearInterval(voiceTimerInterval);voiceTimerInterval=null;isRecordingVoice=false;
+ const sendButton=voiceRecordPanel?.querySelector('.voice-send');
+ if(sendButton&&send){sendButton.disabled=true;sendButton.textContent='Отправляем…'}
+ mediaRecorder.stop();
+}
 function cancelVoiceRecording(){finishVoiceRecording(false)}
 async function toggleVoiceRecording(){
  if(isRecordingVoice){finishVoiceRecording(true);return}
+ if(voiceStarting)return;
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Запись голосовых не поддерживается этим браузером');return}
- try{voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];mediaRecorder=new MediaRecorder(voiceStream);mediaRecorder.ondataavailable=e=>{if(e.data.size)voiceChunks.push(e.data)};mediaRecorder.onstop=async()=>{voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;const blob=new Blob(voiceChunks,{type:mediaRecorder.mimeType||'audio/webm'});restoreVoiceComposer();if(voiceDiscard){voiceChunks=[];return}if(blob.size>15*1024*1024){toast('Голосовое слишком большое (лимит 15 МБ)');return}await uploadVoice(blob)};mediaRecorder.start();voiceRecordStartedAt=Date.now();isRecordingVoice=true;voiceDiscard=false;showVoiceRecordPanel();voiceTimerInterval=setInterval(()=>{const t=voiceRecordPanel?.querySelector('.voice-record-timer');if(t)t.textContent=voiceElapsed()},250);}catch(e){toast('Нет доступа к микрофону: '+(e.message||e))}}
+ voiceStarting=true;setVoiceButtonState('starting');
+ try{
+  voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  voiceChunks=[];mediaRecorder=new MediaRecorder(voiceStream);
+  mediaRecorder.ondataavailable=e=>{if(e.data.size)voiceChunks.push(e.data)};
+  mediaRecorder.onstop=async()=>{
+   voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;
+   const blob=new Blob(voiceChunks,{type:mediaRecorder.mimeType||'audio/webm'});
+   restoreVoiceComposer();
+   if(voiceDiscard){voiceChunks=[];return}
+   if(blob.size>15*1024*1024){toast('Голосовое слишком большое (лимит 15 МБ)');return}
+   await uploadVoice(blob)
+  };
+  mediaRecorder.start();voiceRecordStartedAt=Date.now();isRecordingVoice=true;voiceDiscard=false;voiceStarting=false;
+  showVoiceRecordPanel();
+  voiceTimerInterval=setInterval(()=>{const t=voiceRecordPanel?.querySelector('.voice-record-timer');if(t)t.textContent=voiceElapsed()},250);
+ }catch(e){
+  voiceStarting=false;voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;setVoiceButtonState('idle');
+  toast('Нет доступа к микрофону: '+(e.message||e))
+ }
+}
 async function uploadVoice(blob){if(!activeChat)return;const ext=blob.type.includes('ogg')?'ogg':blob.type.includes('mp4')?'m4a':'webm';const path=currentUser.id+'/'+activeChat.id+'/'+Date.now()+'.'+ext;const {error:up}=await sb.storage.from('ugr-voice').upload(path,blob,{upsert:false,contentType:blob.type||'audio/webm'});if(up){toast('Ошибка загрузки голосового: '+up.message);return}const {data:url}=sb.storage.from('ugr-voice').getPublicUrl(path);const {data,error}=await sb.from('messages').insert({conversation_id:activeChat.id,sender_id:currentUser.id,body:'Голосовое сообщение',message_type:'voice',media_url:url.publicUrl}).select().single();if(error){toast('Не удалось отправить голосовое: '+error.message);return}replyingTo=null;renderReplyCompose();appendMessage(data);const c=chats.find(x=>x.id===activeChat.id);if(c){c.last=data;renderChats()}}
 function backToChats(){ugrUnreadInOpenChat=0;ugrLastTimelineDay='';if(receiptPoll){clearInterval(receiptPoll);receiptPoll=null}$('app').classList.remove('show-chat')}
 function closeModal(){$('modal').classList.add('hidden');$('modal').classList.remove('profile-fullscreen','settings-fullscreen','catalog-fullscreen')}
@@ -2142,3 +2195,16 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
  position:absolute!important;z-index:20!important;display:block!important;
  pointer-events:none!important;line-height:1!important;white-space:nowrap!important;
 }
+
+
+/* Voice recording controls: unmistakable recording and send states */
+.record-btn{transition:background .18s,border-color .18s,transform .18s,color .18s;font-weight:900}
+.record-btn.recording{background:linear-gradient(145deg,#8b263d,#541b31)!important;border-color:#ff526f!important;color:#fff!important;box-shadow:0 0 0 4px #ff526f22,0 0 18px #ff526f55}
+.record-btn.voice-starting{background:#393047!important;border-color:#a78bfa!important;color:#d9c8ff!important}
+.voice-record-panel{min-height:66px;flex-wrap:wrap;background:linear-gradient(110deg,#241923,#191b27)!important;border-color:#a83b58!important;box-shadow:0 0 0 3px #e34c7020,0 8px 26px #0005}
+.voice-record-label{font-size:10px;font-weight:900;letter-spacing:1px;color:#ff8297;white-space:nowrap}
+.voice-record-timer{min-width:48px}
+.voice-record-panel .voice-cancel{padding:10px 12px;border:1px solid #68404d;border-radius:11px;background:#30212a;color:#ffc0ca}
+.voice-record-panel .voice-send{width:auto;height:44px;padding:0 16px;border-radius:12px;background:linear-gradient(135deg,#9b5de5,#7046c8);font-size:13px;font-weight:800;white-space:nowrap}
+.voice-record-panel .voice-send:disabled{opacity:.65;cursor:wait}
+@media(max-width:420px){.voice-record-panel{gap:8px;padding:9px}.voice-record-label{font-size:9px}.voice-record-panel .voice-cancel{padding:9px}.voice-record-panel .voice-send{height:42px;padding:0 11px;font-size:12px}}
