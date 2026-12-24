@@ -1362,7 +1362,7 @@ function renderChats(){
   const el=document.createElement('div');el.className='chat'+(activeChat?.id===c.id?' active':'')+(isDev?' pinned-developer':'');
   const av=c.other.avatar_url?document.createElement('img'):document.createElement('div');av.className=c.other.avatar_url?'profilepic':'avatar';renderAvatar(av,c.other);if(c.other.avatar_url)av.src=c.other.avatar_url;
   const info=document.createElement('div');info.className='chat-info';
-  const top=document.createElement('div');top.className='chat-top';const n=document.createElement('span');n.className='chat-name';n.textContent=isDev?'Разработчик UGR':(c.other.profile_private?'Закрытый профиль':'@'+(c.other.username||'пользователь'));
+  const top=document.createElement('div');top.className='chat-top';const n=document.createElement('span');n.className='chat-name';n.textContent=isDev?'Разработчик UGR':'@'+(c.other.username||'пользователь');
   if(isDev){const chip=document.createElement('span');chip.className='developer-chip';chip.textContent='СОЗДАТЕЛЬ';n.append(chip)}
   const t=document.createElement('span');t.className='time';t.textContent=c.last?new Date(c.last.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
   const p=document.createElement('div');p.className='preview';p.textContent=c.last?.body|| (isDev?'Написать разработчику':'Начните переписку');
