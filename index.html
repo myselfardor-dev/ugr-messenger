@@ -499,6 +499,23 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 @media(max-width:600px){#modal.profile-fullscreen .profile-cover-editor{margin:0 -14px!important;height:190px!important}#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage{height:345px!important}#modal.profile-fullscreen .profile-editor-head{gap:11px!important;margin-top:-40px!important;flex-wrap:wrap!important}#modal.profile-fullscreen .profile-editor-head .profile-hero-avatar{flex-basis:92px!important;width:92px!important;height:92px!important}#modal.profile-fullscreen .profile-privacy-row{align-items:flex-start!important;flex-direction:column!important}#modal.profile-fullscreen .curtain-tools{width:100%!important;justify-content:flex-start!important}}
 @media(prefers-reduced-motion:reduce){#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain,#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain:before{animation:none!important;transition:none!important}}
 
+
+/* v28: correct curtain/avatar stacking and restrained closing inertia */
+#modal.profile-fullscreen .profile-cover-editor{z-index:auto!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage{z-index:5!important;overflow:visible!important}
+#modal.profile-fullscreen .profile-editor-head{position:relative!important;z-index:20!important}
+#modal.profile-fullscreen .profile-editor-head .profile-hero-avatar,
+#modal.profile-fullscreen .profile-editor-head .profile-editor-identity,
+#modal.profile-fullscreen .profile-editor-head>.smallbtn{z-index:21!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain{animation:none!important;transition:transform .9s cubic-bezier(.16,.82,.22,1),opacity .38s ease!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain:before{animation:none!important;opacity:.62!important;background:repeating-linear-gradient(90deg,transparent 0 10px,#ffffff2b 13px 17px,transparent 22px 34px,#765e4418 39px 44px,transparent 49px 64px),linear-gradient(90deg,#0002,transparent 28%,#ffffff24 50%,#0002 78%,#ffffff12)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain:after{top:auto!important;bottom:0!important;left:0!important;right:0!important;height:19%!important;inset:auto 0 0!important;transform-origin:50% 100%!important;background:linear-gradient(180deg,transparent,#ffffff24 35%,#0003)!important;box-shadow:none!important;opacity:.9!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closing .curtain:after{animation:ugrCurtainTipKick .92s cubic-bezier(.18,.72,.24,1) both!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage:not(.closing) .curtain:after{animation:none!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.held{transition:none!important;filter:brightness(1.035)!important}
+@keyframes ugrCurtainTipKick{0%{transform:translateY(0) rotateX(0) scaleY(1)}22%{transform:translateY(-15px) rotateX(24deg) scaleY(.82)}48%{transform:translateY(5px) rotateX(-9deg) scaleY(1.06)}72%{transform:translateY(-3px) rotateX(5deg) scaleY(.97)}100%{transform:translateY(0) rotateX(0) scaleY(1)}}
+@media(prefers-reduced-motion:reduce){#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closing .curtain:after{animation:none!important}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -953,9 +970,9 @@ function bindCurtainResistance(){
 function scatterCurtainEmojis(){const st=$('ownCurtainPreview');if(!st)return;st.querySelectorAll('.curtain-sticker').forEach(x=>x.remove());const pool=['✨','🦋','🌸','⭐','💫','🤍','🌙','🪷','🍃','🪽','💗','🫧','☁️','🌼','🐚','🪻','🍀','💎','🕊️','🎀','🌷','🧸','🪄','🌟','🩵','🍓'];for(let i=0,n=28+Math.floor(Math.random()*25);i<n;i++){const x=document.createElement('span');x.className='curtain-sticker';x.textContent=pool[Math.floor(Math.random()*pool.length)];x.style.left=(Math.random()*96)+'%';x.style.top=(Math.random()*94)+'%';x.style.fontSize=(13+Math.random()*17)+'px';x.style.setProperty('--tilt',(Math.random()*70-35)+'deg');x.style.animationDelay=(-Math.random()*4)+'s';st.appendChild(x)}}
 function setCurtainTone(color){const st=$('ownCurtainPreview');if(st)st.style.setProperty('--fabric-color',color)}
 async function toggleCurtains(){
- const next=!profile.profile_private;const stage=$('ownCurtainPreview');if(stage)stage.classList.toggle('closed',next);
+ const next=!profile.profile_private;const stage=$('ownCurtainPreview');if(stage){stage.classList.remove('closing');if(next){stage.classList.add('closing');clearTimeout(window.__ugrCurtainCloseTimer);window.__ugrCurtainCloseTimer=setTimeout(()=>stage.classList.remove('closing'),1050)}stage.classList.toggle('closed',next)}
  const {data,error}=await sb.from('profiles').update({profile_private:next}).eq('id',currentUser.id).select().single();
- if(error){if(stage)stage.classList.toggle('closed',!next);toast('Не удалось изменить приватность: '+error.message);return;}profile=data;updateCurtainButton();toast(next?'Профиль закрыт шторками':'Профиль открыт');
+ if(error){if(stage){stage.classList.toggle('closed',!next);stage.classList.remove('closing')}toast('Не удалось изменить приватность: '+error.message);return;}profile=data;updateCurtainButton();toast(next?'Профиль закрыт шторками':'Профиль открыт');
 }
 async function saveProfile(){
  const username=$('profileUsername').value.trim().toLowerCase(),display_name=$('displayName').value.trim(),bio=$('bio').value.trim();
