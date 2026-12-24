@@ -784,6 +784,46 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 .settings-footer span{font-size:10px;color:var(--muted,#9295a8);text-align:right}
 .settings-done{width:100%;margin-bottom:4px}
 
+
+/* Settings are a full-screen mobile app view, never a phone-shaped dialog. */
+#modal.settings-fullscreen{
+ position:fixed;inset:0;width:100%;height:var(--app-height,100dvh);
+ padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+ align-items:stretch;justify-content:stretch;overflow:hidden;
+}
+#modal.settings-fullscreen>.panel{
+ width:100%;max-width:none;height:100%;max-height:none;min-height:0;
+ margin:0;padding:16px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-right));
+ border:0;border-radius:0;box-shadow:none;background:#10121a;
+ display:flex;flex-direction:column;overflow:hidden;
+}
+#modal.settings-fullscreen>.panel>.row{
+ flex:0 0 auto;padding:4px 0 14px;border-bottom:1px solid var(--line);
+}
+#modal.settings-fullscreen #modalBody{
+ flex:1;min-height:0;width:100%;max-width:100%;overflow-x:hidden;overflow-y:auto;
+ display:block;padding:8px 0 max(18px,env(safe-area-inset-bottom));
+}
+#modal.settings-fullscreen #modalBody *{min-width:0;max-width:100%}
+#modal.settings-fullscreen .settings-profile-row{width:100%;margin:8px 0 18px}
+#modal.settings-fullscreen .settings-group{width:100%}
+#modal.settings-fullscreen .settings-group .ugr-control-card label{width:100%}
+#modal.settings-fullscreen .settings-group .ugr-control-card label>span{flex:1;min-width:0;overflow-wrap:anywhere}
+#modal.settings-fullscreen .settings-control-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#modal.settings-fullscreen .settings-control-value{flex:0 1 145px;min-width:0}
+#modal.settings-fullscreen .settings-control-value input{min-width:0;flex:1}
+#modal.settings-fullscreen .settings-select{width:min(145px,45%);max-width:45%}
+#modal.settings-fullscreen .settings-footer{width:100%;flex-wrap:wrap;align-items:flex-start}
+#modal.settings-fullscreen .settings-footer .smallbtn{max-width:100%;white-space:normal}
+#modal.settings-fullscreen .settings-footer span{flex:1 1 130px}
+#modal.settings-fullscreen .settings-done{display:block;width:100%;flex:0 0 auto;margin:10px 0 0}
+@media(max-width:480px){
+ #modal.settings-fullscreen>.panel{padding-left:14px;padding-right:14px}
+ #modal.settings-fullscreen .settings-profile-row{gap:9px;padding:12px}
+ #modal.settings-fullscreen .settings-profile-row .smallbtn{padding:8px 10px;flex:0 0 auto}
+ #modal.settings-fullscreen .settings-control-value{flex-basis:125px}
+}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -825,7 +865,7 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
  <main class="main">
   <header class="topbar"><button class="icon-btn mobile-back" onclick="backToChats()" aria-label="Назад">‹</button><div class="avatar" id="headAvatar">U</div><div class="top-info"><strong id="headName">UGR MESSENGER</strong><small id="headStatus">Выбери чат</small></div><button class="icon-btn" onclick="searchInChat()" title="Поиск по переписке" aria-label="Поиск по переписке">⌕</button></header>
   <section class="messages" id="messages"><div class="empty"><div style="font-size:42px">✦</div>Найди друга и начни общение</div></section>
-  <div class="composer-wrap" id="composer-wrap"><div class="composer"><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button class="record-btn" id="recordVoice" onclick="toggleVoiceRecording()" title="Записать голосовое" disabled>🎙</button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button></div><div class="hint">Enter — отправить · Shift + Enter — новая строка</div></div>
+  <div class="composer-wrap" id="composer-wrap"><div class="composer"><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button class="record-btn" id="recordVoice" onclick="toggleVoiceRecording()" title="Записать голосовое" disabled>🎙</button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button></div><div class="hint">Сообщения отправляются кнопкой ➤</div></div>
  </main>
 </div>
 <div id="modal" class="screen hidden"><div class="panel"><div class="row"><h2 id="modalTitle" style="flex:1;margin:0">Поиск</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><div id="modalBody" class="form"></div></div></div>
@@ -1086,6 +1126,7 @@ function searchInChat(){
  if(!activeChat)return;
  $('modalTitle').textContent='Поиск по переписке';
  $('modalBody').innerHTML='<input id="chatSearchQuery" class="field" placeholder="Введите слово или фразу…" autocomplete="off"><div class="muted" id="chatSearchMeta">Поиск по загруженным сообщениям этого чата.</div><div id="chatSearchResults" class="form"></div>';
+ $('modal').classList.add('settings-fullscreen');
  $('modal').classList.remove('hidden');
  const input=$('chatSearchQuery'),out=$('chatSearchResults'),meta=$('chatSearchMeta');
  const run=()=>{const q=input.value.trim().toLocaleLowerCase('ru');out.replaceChildren();if(!q){meta.textContent='Поиск по загруженным сообщениям этого чата.';return}
@@ -1198,7 +1239,7 @@ async function sendMessage(){
 let voiceTimerInterval=null,voiceRecordStartedAt=0,voiceRecordPanel=null,voiceStream=null,voiceDiscard=false;
 function voiceElapsed(){const sec=Math.floor((Date.now()-voiceRecordStartedAt)/1000);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
 function showVoiceRecordPanel(){const wrap=document.querySelector('.composer-wrap'),composer=$('.composer');if(!wrap||!composer)return;voiceRecordPanel=document.createElement('div');voiceRecordPanel.className='voice-record-panel';voiceRecordPanel.innerHTML='<span class="record-dot"></span><span class="voice-record-timer">00:00</span><button class="voice-cancel">ОТМЕНА</button><button class="voice-send">➤</button>';composer.replaceWith(voiceRecordPanel);voiceRecordPanel.querySelector('.voice-cancel').onclick=()=>cancelVoiceRecording();voiceRecordPanel.querySelector('.voice-send').onclick=()=>finishVoiceRecording(true);}
-function restoreVoiceComposer(){if(voiceRecordPanel){const wrap=document.querySelector('.composer-wrap');voiceRecordPanel.remove();const c=document.createElement('div');c.className='composer';c.innerHTML='<textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button class="record-btn" id="recordVoice" onclick="toggleVoiceRecording()" title="Записать голосовое" disabled>🎙</button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button>';wrap.insertBefore(c,wrap.firstChild);$('messageInput').disabled=!activeChat;$('recordVoice').disabled=!activeChat;$('send').disabled=!activeChat;$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&getUgrPrefs().enterToSend!==false){e.preventDefault();sendMessage()}});$('messageInput').addEventListener('input',e=>{saveChatDraft();e.target.style.height='42px';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';broadcastTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>broadcastTyping(false),1500)});voiceRecordPanel=null;}}
+function restoreVoiceComposer(){if(voiceRecordPanel){const wrap=document.querySelector('.composer-wrap');voiceRecordPanel.remove();const c=document.createElement('div');c.className='composer';c.innerHTML='<textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button class="record-btn" id="recordVoice" onclick="toggleVoiceRecording()" title="Записать голосовое" disabled>🎙</button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button>';wrap.insertBefore(c,wrap.firstChild);$('messageInput').disabled=!activeChat;$('recordVoice').disabled=!activeChat;$('send').disabled=!activeChat;$('messageInput').addEventListener('input',e=>{saveChatDraft();e.target.style.height='42px';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';broadcastTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>broadcastTyping(false),1500)});voiceRecordPanel=null;}}
 async function finishVoiceRecording(send){if(!mediaRecorder||mediaRecorder.state==='inactive')return;voiceDiscard=!send;clearInterval(voiceTimerInterval);voiceTimerInterval=null;isRecordingVoice=false;mediaRecorder.stop();}
 function cancelVoiceRecording(){finishVoiceRecording(false)}
 async function toggleVoiceRecording(){
@@ -1207,7 +1248,7 @@ async function toggleVoiceRecording(){
  try{voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];mediaRecorder=new MediaRecorder(voiceStream);mediaRecorder.ondataavailable=e=>{if(e.data.size)voiceChunks.push(e.data)};mediaRecorder.onstop=async()=>{voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;const blob=new Blob(voiceChunks,{type:mediaRecorder.mimeType||'audio/webm'});restoreVoiceComposer();if(voiceDiscard){voiceChunks=[];return}if(blob.size>15*1024*1024){toast('Голосовое слишком большое (лимит 15 МБ)');return}await uploadVoice(blob)};mediaRecorder.start();voiceRecordStartedAt=Date.now();isRecordingVoice=true;voiceDiscard=false;showVoiceRecordPanel();voiceTimerInterval=setInterval(()=>{const t=voiceRecordPanel?.querySelector('.voice-record-timer');if(t)t.textContent=voiceElapsed()},250);}catch(e){toast('Нет доступа к микрофону: '+(e.message||e))}}
 async function uploadVoice(blob){if(!activeChat)return;const ext=blob.type.includes('ogg')?'ogg':blob.type.includes('mp4')?'m4a':'webm';const path=currentUser.id+'/'+activeChat.id+'/'+Date.now()+'.'+ext;const {error:up}=await sb.storage.from('ugr-voice').upload(path,blob,{upsert:false,contentType:blob.type||'audio/webm'});if(up){toast('Ошибка загрузки голосового: '+up.message);return}const {data:url}=sb.storage.from('ugr-voice').getPublicUrl(path);const {data,error}=await sb.from('messages').insert({conversation_id:activeChat.id,sender_id:currentUser.id,body:'Голосовое сообщение',message_type:'voice',media_url:url.publicUrl}).select().single();if(error){toast('Не удалось отправить голосовое: '+error.message);return}replyingTo=null;renderReplyCompose();appendMessage(data);const c=chats.find(x=>x.id===activeChat.id);if(c){c.last=data;renderChats()}}
 function backToChats(){ugrUnreadInOpenChat=0;ugrLastTimelineDay='';if(receiptPoll){clearInterval(receiptPoll);receiptPoll=null}$('app').classList.remove('show-chat')}
-function closeModal(){$('modal').classList.add('hidden');$('modal').classList.remove('profile-fullscreen')}
+function closeModal(){$('modal').classList.add('hidden');$('modal').classList.remove('profile-fullscreen','settings-fullscreen')}
 const UGR_VAPID_PUBLIC_KEY='BLMJ5_e0up5jMmftCVCmRTDyI9wpK-Z2_ar22-omtb0uMea-FSesBBNNoOJZXkCssvMD5v5xa40eDebNoixy43w';
 function urlBase64ToUint8Array(base64String){const padding='='.repeat((4-base64String.length%4)%4);const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
 async function updatePushSettingsUI(){const status=$('pushStatus'),enable=$('pushEnableButton'),disable=$('pushDisableButton');if(!status||!enable||!disable)return;if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){status.textContent='Этот браузер не поддерживает push-уведомления.';enable.disabled=true;return;}const permission=Notification.permission;let sub=null;try{const reg=await navigator.serviceWorker.ready;sub=await reg.pushManager.getSubscription();}catch(e){console.warn('Push status:',e)}if(sub){status.textContent='Уведомления включены на этом устройстве.';enable.textContent='Уведомления включены';enable.disabled=true;disable.style.display='';}else if(permission==='denied'){status.textContent='Уведомления заблокированы в настройках браузера. Разреши их для сайта UGR.';enable.textContent='Разрешить в настройках браузера';enable.disabled=true;disable.style.display='none';}else{status.textContent='Уведомления пока выключены на этом устройстве.';enable.textContent='Включить уведомления';enable.disabled=false;disable.style.display='none';}}
@@ -1375,7 +1416,6 @@ function ugrOpenControlCenter(){
  ugrPrefCard('showReadMarks','Отметки о прочтении','Показывать статусы доставки и прочтения')+
  '</div>'+
  '<div class="settings-group-title">ЧАТЫ</div><div class="settings-group">'+
- ugrPrefCard('enterToSend','Отправка по Enter','Shift + Enter для новой строки')+
  ugrPrefCard('autoScroll','Автопрокрутка','Переходить к новым сообщениям автоматически')+
  ugrPrefCard('confirmDelete','Подтверждать удаление','Спрашивать перед удалением сообщения')+
  ugrPrefCard('compactChats','Компактный список чатов','Больше диалогов помещается на экране')+
@@ -1421,7 +1461,7 @@ async function ugrRunTool(action){
 function ugrPlaySound(){if(!getUgrPrefs().sounds)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=740;gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.035,ctx.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.16);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.17);osc.onended=()=>ctx.close()}catch(e){}}
 
 async function signOut(){if(sb)await sb.auth.signOut();localStorage.removeItem('ugr_session_hint');location.reload()}
-$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&getUgrPrefs().enterToSend!==false){e.preventDefault();sendMessage()}});
+
 $('messageInput').addEventListener('input',e=>{saveChatDraft();e.target.style.height='42px';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';broadcastTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>broadcastTyping(false),1500)});
 function syncAppViewport(){
  // visualViewport height can shrink when the mobile keyboard opens. Anchor app to its visible viewport.
