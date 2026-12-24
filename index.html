@@ -1285,6 +1285,21 @@ body.ugr-reduced-motion #messages>.ugr-wallpaper-fx .fx-scene{animation:none!imp
 #modal.profile-fullscreen #foreignProfile .profile-hero{position:relative;z-index:2;margin-top:-55px}
 #modal.profile-fullscreen #foreignProfile .profile-hero-avatar{border:5px solid #0d1018;box-shadow:0 8px 28px #0009}
 @media(max-width:600px){#modal.profile-fullscreen #foreignProfile .profile-hero{margin-top:-48px}}
+
+/* Telegram-style press-and-hold voice recording */
+.record-btn{touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center}
+.record-btn .mic-icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.record-btn.recording{background:linear-gradient(145deg,#8b263d,#541b31)!important;color:#fff!important}
+.voice-record-panel{min-height:62px;display:flex;align-items:center;gap:11px;padding:10px 13px;overflow:hidden;transition:background .15s,border-color .15s}
+.voice-record-label{font-size:10px;font-weight:900;letter-spacing:1px;color:#ff8297;white-space:nowrap}
+.voice-live-wave{height:34px;flex:1;min-width:40px;display:flex;align-items:center;justify-content:center;gap:2px;overflow:hidden}
+.voice-live-wave i{display:block;width:3px;min-height:4px;height:5px;border-radius:4px;background:linear-gradient(180deg,#f3d9ff,#a879f5);transition:height .07s linear;box-shadow:0 0 5px #ad7aff55}
+.voice-record-timer{font-variant-numeric:tabular-nums;font-size:14px;font-weight:800;min-width:42px}
+.voice-slide-hint{white-space:nowrap;color:#c6b5d8;font-size:11px;transition:color .15s}
+.voice-record-panel.voice-cancel-zone{background:linear-gradient(110deg,#3b1725,#211923)!important;border-color:#ff526f!important}
+.voice-record-panel.voice-cancel-zone .voice-slide-hint{color:#ff7189;font-weight:900}
+@media(max-width:420px){.voice-record-panel{gap:7px;padding:9px}.voice-record-label{font-size:9px}.voice-slide-hint{font-size:10px}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -1807,54 +1822,60 @@ async function sendMessage(){
  input.value='';clearChatDraft(activeChat.id);replyingTo=null;renderReplyCompose();appendMessage(data);sb.functions.invoke('send-push',{body:{conversation_id:data.conversation_id,message_id:data.id}}).then(({error})=>{if(error)console.warn('Push send:',error.message)});const c=chats.find(x=>x.id===activeChat.id);if(c){c.last=data;renderChats()}
 }
 let voiceTimerInterval=null,voiceRecordStartedAt=0,voiceRecordPanel=null,voiceStream=null,voiceDiscard=false,voiceStarting=false;
+let voiceHoldActive=false,voiceHoldPointerId=null,voiceHoldCancelled=false,voiceAnalyser=null,voiceAnalyserFrame=0,voiceAudioContext=null;
 function voiceElapsed(){const sec=Math.floor((Date.now()-voiceRecordStartedAt)/1000);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
 function setVoiceButtonState(state){
  const btn=$('recordVoice');if(!btn)return;
  btn.classList.toggle('recording',state==='recording'||state==='starting');
  btn.classList.toggle('voice-starting',state==='starting');
  btn.disabled=state==='starting'||!activeChat;
- btn.textContent=state==='starting'?'…':state==='recording'?'■':'🎙';
- btn.title=state==='starting'?'Подключаем микрофон':state==='recording'?'Остановить и отправить запись':'Записать голосовое';
+ btn.innerHTML=state==='starting'?'<span class="mic-icon">…</span>':'<svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path></svg>';
+ btn.title=state==='recording'?'Отпустите, чтобы отправить':'Удерживайте для записи голосового';
  btn.setAttribute('aria-label',btn.title);
 }
 function showVoiceRecordPanel(){
- const composer=$('.composer');if(!composer)return;
+ const composer=document.querySelector('.composer');if(!composer)return;
  voiceRecordPanel=document.createElement('div');voiceRecordPanel.className='voice-record-panel';
- voiceRecordPanel.innerHTML='<span class="record-dot"></span><span class="voice-record-label">ИДЁТ ЗАПИСЬ</span><span class="voice-record-timer">00:00</span><button type="button" class="voice-cancel">Отмена</button><button type="button" class="voice-send">Отправить&nbsp;➤</button>';
+ voiceRecordPanel.innerHTML='<span class="record-dot"></span><span class="voice-record-label">ЗАПИСЬ</span><div class="voice-live-wave" aria-label="Уровень звука">'+Array.from({length: thirty=30},()=>'<i></i>').join('')+'</div><span class="voice-record-timer">00:00</span><span class="voice-slide-hint">← Отмена</span>';
  composer.replaceWith(voiceRecordPanel);
- voiceRecordPanel.querySelector('.voice-cancel').onclick=()=>cancelVoiceRecording();
- voiceRecordPanel.querySelector('.voice-send').onclick=()=>finishVoiceRecording(true);
 }
+function updateVoiceWave(){
+ if(!voiceAnalyser||!voiceRecordPanel)return;
+ const bars=voiceRecordPanel.querySelectorAll('.voice-live-wave i');
+ const data=new Uint8Array(voiceAnalyser.fftSize);voiceAnalyser.getByteTimeDomainData(data);
+ const step=Math.max(1,Math.floor(data.length/bars.length));
+ bars.forEach((bar,i)=>{let sum=0;for(let j=i*step;j<Math.min(data.length,(i+1)*step);j++)sum+=Math.abs(data[j]-128);const level=Math.min(1,(sum/step)/42);bar.style.height=(5+level*25)+'px';bar.style.opacity=String(.45+level*.55)});
+ voiceAnalyserFrame=requestAnimationFrame(updateVoiceWave);
+}
+function stopVoiceWave(){if(voiceAnalyserFrame)cancelAnimationFrame(voiceAnalyserFrame);voiceAnalyserFrame=0;voiceAnalyser=null;if(voiceAudioContext){voiceAudioContext.close().catch(()=>{});voiceAudioContext=null}}
 function restoreVoiceComposer(){
  if(!voiceRecordPanel)return;
  voiceRecordPanel.remove();
  const wrap=document.querySelector('.composer-wrap');if(!wrap)return;
  const c=document.createElement('div');c.className='composer';
- c.innerHTML='<textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button class="record-btn" id="recordVoice" onclick="toggleVoiceRecording()" title="Записать голосовое" aria-label="Записать голосовое" disabled>🎙</button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button>';
+ c.innerHTML='<textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button type="button" class="record-btn" id="recordVoice" title="Удерживайте для записи голосового" aria-label="Удерживайте для записи голосового" disabled><svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path></svg></button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button>';
  wrap.insertBefore(c,wrap.firstChild);
  $('messageInput').disabled=!activeChat;$('recordVoice').disabled=!activeChat;$('send').disabled=!activeChat;
  $('messageInput').addEventListener('input',e=>{saveChatDraft();e.target.style.height='42px';e.target.style.height=Math.min(e.target.scrollHeight,110)+'px';broadcastTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>broadcastTyping(false),1500)});
- voiceRecordPanel=null;
+ voiceRecordPanel=null;bindVoiceHoldButton();
 }
-async function finishVoiceRecording(send){
+function finishVoiceRecording(send){
  if(!mediaRecorder||mediaRecorder.state==='inactive')return;
- voiceDiscard=!send;clearInterval(voiceTimerInterval);voiceTimerInterval=null;isRecordingVoice=false;
- const sendButton=voiceRecordPanel?.querySelector('.voice-send');
- if(sendButton&&send){sendButton.disabled=true;sendButton.textContent='Отправляем…'}
+ voiceDiscard=!send;clearInterval(voiceTimerInterval);voiceTimerInterval=null;isRecordingVoice=false;stopVoiceWave();
  mediaRecorder.stop();
 }
 function cancelVoiceRecording(){finishVoiceRecording(false)}
-async function toggleVoiceRecording(){
- if(isRecordingVoice){finishVoiceRecording(true);return}
- if(voiceStarting)return;
- if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Запись голосовых не поддерживается этим браузером');return}
+async function beginVoiceRecording(){
+ if(isRecordingVoice||voiceStarting)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Запись голосовых не поддерживается этим браузером');voiceHoldActive=false;return}
  voiceStarting=true;setVoiceButtonState('starting');
  try{
   voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(!voiceHoldActive){voiceStream.getTracks().forEach(t=>t.stop());voiceStream=null;voiceStarting=false;setVoiceButtonState('idle');return}
   voiceChunks=[];mediaRecorder=new MediaRecorder(voiceStream);
   mediaRecorder.ondataavailable=e=>{if(e.data.size)voiceChunks.push(e.data)};
   mediaRecorder.onstop=async()=>{
-   voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;
+   voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;stopVoiceWave();
    const blob=new Blob(voiceChunks,{type:mediaRecorder.mimeType||'audio/webm'});
    restoreVoiceComposer();
    if(voiceDiscard){voiceChunks=[];return}
@@ -1863,12 +1884,42 @@ async function toggleVoiceRecording(){
   };
   mediaRecorder.start();voiceRecordStartedAt=Date.now();isRecordingVoice=true;voiceDiscard=false;voiceStarting=false;
   showVoiceRecordPanel();
-  voiceTimerInterval=setInterval(()=>{const t=voiceRecordPanel?.querySelector('.voice-record-timer');if(t)t.textContent=voiceElapsed()},250);
+  try{voiceAudioContext=new (window.AudioContext||window.webkitAudioContext)();const source=voiceAudioContext.createMediaStreamSource(voiceStream);voiceAnalyser=voiceAudioContext.createAnalyser();voiceAnalyser.fftSize=256;source.connect(voiceAnalyser);updateVoiceWave()}catch(e){}
+  voiceTimerInterval=setInterval(()=>{const t=voiceRecordPanel?.querySelector('.voice-record-timer');if(t)t.textContent=voiceElapsed()},200);
+  if(!voiceHoldActive){finishVoiceRecording(!voiceHoldCancelled)}
  }catch(e){
-  voiceStarting=false;voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;setVoiceButtonState('idle');
+  voiceStarting=false;voiceHoldActive=false;voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;setVoiceButtonState('idle');
   toast('Нет доступа к микрофону: '+(e.message||e))
  }
 }
+function voiceHoldStart(e){
+ const btn=e.currentTarget;if(btn.disabled||voiceHoldActive||isRecordingVoice||voiceStarting)return;
+ if(e.button!==undefined&&e.button!==0)return;
+ e.preventDefault();voiceHoldActive=true;voiceHoldCancelled=false;voiceHoldPointerId=e.pointerId??null;
+ btn.classList.add('recording');try{btn.setPointerCapture?.(e.pointerId)}catch(err){}
+ beginVoiceRecording();
+}
+function voiceHoldMove(e){
+ if(!voiceHoldActive||voiceHoldPointerId!==null&&e.pointerId!==voiceHoldPointerId)return;
+ const x=e.clientX??0;const rect=voiceRecordPanel?.getBoundingClientRect();
+ if(rect&&x<rect.left-65){voiceHoldCancelled=true;if(voiceRecordPanel)voiceRecordPanel.classList.add('voice-cancel-zone')}
+ else{voiceHoldCancelled=false;voiceRecordPanel?.classList.remove('voice-cancel-zone')}
+}
+function voiceHoldEnd(e){
+ if(!voiceHoldActive||voiceHoldPointerId!==null&&e.pointerId!==voiceHoldPointerId)return;
+ e.preventDefault?.();voiceHoldActive=false;voiceHoldPointerId=null;
+ if(voiceStarting)return;
+ if(isRecordingVoice)finishVoiceRecording(!voiceHoldCancelled);
+}
+function bindVoiceHoldButton(){
+ const btn=$('recordVoice');if(!btn||btn.dataset.holdBound)return;btn.dataset.holdBound='1';
+ btn.addEventListener('pointerdown',voiceHoldStart);
+ btn.addEventListener('pointermove',voiceHoldMove);
+ btn.addEventListener('pointerup',voiceHoldEnd);
+ btn.addEventListener('pointercancel',()=>{voiceHoldActive=false;voiceHoldPointerId=null;if(isRecordingVoice)finishVoiceRecording(false)});
+ btn.addEventListener('lostpointercapture',()=>{if(voiceHoldActive){voiceHoldActive=false;voiceHoldPointerId=null;if(isRecordingVoice)finishVoiceRecording(!voiceHoldCancelled)}});
+}
+bindVoiceHoldButton();
 async function uploadVoice(blob){if(!activeChat)return;const ext=blob.type.includes('ogg')?'ogg':blob.type.includes('mp4')?'m4a':'webm';const path=currentUser.id+'/'+activeChat.id+'/'+Date.now()+'.'+ext;const {error:up}=await sb.storage.from('ugr-voice').upload(path,blob,{upsert:false,contentType:blob.type||'audio/webm'});if(up){toast('Ошибка загрузки голосового: '+up.message);return}const {data:url}=sb.storage.from('ugr-voice').getPublicUrl(path);const {data,error}=await sb.from('messages').insert({conversation_id:activeChat.id,sender_id:currentUser.id,body:'Голосовое сообщение',message_type:'voice',media_url:url.publicUrl}).select().single();if(error){toast('Не удалось отправить голосовое: '+error.message);return}replyingTo=null;renderReplyCompose();appendMessage(data);const c=chats.find(x=>x.id===activeChat.id);if(c){c.last=data;renderChats()}}
 function backToChats(){ugrUnreadInOpenChat=0;ugrLastTimelineDay='';if(receiptPoll){clearInterval(receiptPoll);receiptPoll=null}$('app').classList.remove('show-chat')}
 function closeModal(){$('modal').classList.add('hidden');$('modal').classList.remove('profile-fullscreen','settings-fullscreen','catalog-fullscreen')}
