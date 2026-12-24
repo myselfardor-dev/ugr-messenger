@@ -832,6 +832,18 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 #modal.settings-fullscreen .ugr-control-card small{display:block;color:var(--muted);font-size:11px;line-height:1.4;margin-top:3px}
 #modal.settings-fullscreen .ugr-control-card>strong{display:block}
 
+
+/* Per-conversation wallpaper picker */
+.wallpaper-settings-intro{font-size:12px;color:var(--muted);line-height:1.5;margin:4px 0 14px}
+.wallpaper-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.wallpaper-option{position:relative;min-width:0;min-height:112px;border:2px solid #ffffff22;border-radius:15px;overflow:hidden;background-size:cover;background-position:center;color:#fff;display:flex;align-items:flex-end;padding:10px;text-align:left;box-shadow:inset 0 -45px 35px -28px #000b}
+.wallpaper-option span{font-size:13px;font-weight:750;text-shadow:0 1px 4px #000}
+.wallpaper-option.active{border-color:var(--accent,#9b78f5);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#9b78f5) 25%,transparent),inset 0 -45px 35px -28px #000b}
+.wallpaper-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:14px;padding:18px 12px;border:1px dashed #81729d;border-radius:15px;text-align:center;cursor:pointer}
+.wallpaper-upload>span{font-size:26px}.wallpaper-upload strong{font-size:13px}.wallpaper-upload small{font-size:11px;color:var(--muted)}
+.wallpaper-reset{width:100%;margin-top:12px;white-space:normal}
+@media(max-width:380px){.wallpaper-option{min-height:94px}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -871,7 +883,7 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
   <div class="sidebar-bottom"><div class="me-avatar" id="myAvatar">U</div><div class="me"><strong id="myName">Профиль</strong><small id="myEmail"></small></div><button class="icon-btn" onclick="signOut()" title="Выйти">↪</button></div>
  </aside>
  <main class="main">
-  <header class="topbar"><button class="icon-btn mobile-back" onclick="backToChats()" aria-label="Назад">‹</button><div class="avatar" id="headAvatar">U</div><div class="top-info"><strong id="headName">UGR MESSENGER</strong><small id="headStatus">Выбери чат</small></div><button class="icon-btn" onclick="searchInChat()" title="Поиск по переписке" aria-label="Поиск по переписке">⌕</button></header>
+  <header class="topbar"><button class="icon-btn mobile-back" onclick="backToChats()" aria-label="Назад">‹</button><div class="avatar" id="headAvatar">U</div><div class="top-info"><strong id="headName">UGR MESSENGER</strong><small id="headStatus">Выбери чат</small></div><button class="icon-btn" onclick="searchInChat()" title="Поиск по переписке" aria-label="Поиск по переписке">⌕</button><button class="icon-btn" onclick="openChatWallpaperSettings()" title="Обои чата" aria-label="Обои чата">▧</button></header>
   <section class="messages" id="messages"><div class="empty"><div style="font-size:42px">✦</div>Найди друга и начни общение</div></section>
   <div class="composer-wrap" id="composer-wrap"><div class="composer"><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button class="record-btn" id="recordVoice" onclick="toggleVoiceRecording()" title="Записать голосовое" disabled>🎙</button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button></div><div class="hint">Сообщения отправляются кнопкой ➤</div></div>
  </main>
@@ -1113,6 +1125,51 @@ async function startChat(person){
  }catch(e){toast(e.message||'Не удалось создать чат')}
 }
 let replyingTo=null;
+const UGR_CHAT_WALLPAPERS={
+ default:{label:'Стандартные',color:'#08080d',image:"linear-gradient(135deg,#151323 0%,#090a12 52%,#171022 100%)"},
+ midnight:{label:'Полночь',color:'#080d18',image:"radial-gradient(ellipse at 20% 20%,#263c68 0%,transparent 55%),linear-gradient(145deg,#080d18,#101426 60%,#090b13)"},
+ ocean:{label:'Океан',color:'#06151b',image:"radial-gradient(ellipse at 80% 20%,#17616a 0%,transparent 55%),linear-gradient(145deg,#06151b,#0c2836 60%,#07131d)"},
+ forest:{label:'Лес',color:'#0b1711',image:"radial-gradient(ellipse at 18% 15%,#315b3b 0%,transparent 55%),linear-gradient(145deg,#0b1711,#182b20 60%,#0b1510)"},
+ sunset:{label:'Закат',color:'#1b1018',image:"radial-gradient(ellipse at 75% 15%,#8c4054 0%,transparent 48%),linear-gradient(145deg,#1b1018,#38202d 60%,#17101c)"},
+ graphite:{label:'Графит',color:'#111318',image:"radial-gradient(#ffffff12 1px,transparent 1px),linear-gradient(145deg,#111318,#1b1e26)"},
+ stars:{label:'Звёзды',color:'#080a18',image:"radial-gradient(2px 2px at 20% 30%,#ffffff66 50%,transparent 60%),radial-gradient(1px 1px at 70% 20%,#b8c8ff88 50%,transparent 60%),radial-gradient(1px 1px at 42% 76%,#ffffff88 50%,transparent 60%),linear-gradient(145deg,#080a18,#15142a)"}
+};
+function ugrChatWallpaperKey(id){return currentUser&&id?'ugr:wallpaper:'+currentUser.id+':'+id:null}
+function ugrGetChatWallpaper(id){try{return JSON.parse(localStorage.getItem(ugrChatWallpaperKey(id))||'null')}catch(e){return null}}
+function ugrApplyChatWallpaper(){
+ const el=$('messages');if(!el)return;
+ const saved=activeChat?ugrGetChatWallpaper(activeChat.id):null;
+ const preset=saved?.preset||'default';
+ if(saved?.image){el.style.backgroundImage='linear-gradient(#08080d55,#08080d55),url("'+saved.image+'")';el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.style.backgroundAttachment='scroll';}
+ else{const item=UGR_CHAT_WALLPAPERS[preset]||UGR_CHAT_WALLPAPERS.default;el.style.backgroundImage=item.image;el.style.backgroundColor=item.color;el.style.backgroundSize=preset==='graphite'?'22px 22px,cover':'cover';el.style.backgroundPosition='center';el.style.backgroundAttachment='scroll';}
+}
+function openChatWallpaperSettings(){
+ if(!activeChat){toast('Сначала открой переписку');return}
+ $('modalTitle').textContent='Обои чата';
+ $('modalBody').innerHTML='<div class="wallpaper-settings-intro">Оформление сохранится только для этой переписки и только на этом устройстве.</div><div class="wallpaper-grid" id="chatWallpaperGrid"></div><label class="wallpaper-upload"><span>＋</span><strong>Выбрать своё фото</strong><small>Изображение будет уменьшено и сохранено на устройстве</small><input id="chatWallpaperFile" type="file" accept="image/*" hidden></label><button class="smallbtn wallpaper-reset" type="button" id="chatWallpaperReset">Вернуть стандартные обои</button><button class="primary settings-done" type="button" onclick="closeModal()">Готово</button>';
+ $('modal').classList.add('settings-fullscreen');$('modal').classList.remove('hidden');
+ const grid=$('chatWallpaperGrid'),current=ugrGetChatWallpaper(activeChat.id);
+ Object.entries(UGR_CHAT_WALLPAPERS).forEach(([key,item])=>{
+  const card=document.createElement('button');card.type='button';card.className='wallpaper-option'+(!current&&key==='default'||current?.preset===key?' active':'');card.style.backgroundImage=item.image;card.innerHTML='<span>'+item.label+'</span>';
+  card.onclick=()=>{try{localStorage.setItem(ugrChatWallpaperKey(activeChat.id),JSON.stringify({preset:key}))}catch(e){toast('Не удалось сохранить обои');return}grid.querySelectorAll('.wallpaper-option').forEach(x=>x.classList.remove('active'));card.classList.add('active');ugrApplyChatWallpaper()};
+  grid.append(card);
+ });
+ $('chatWallpaperFile').onchange=async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  if(!file.type.startsWith('image/')){toast('Выбери изображение');return}
+  try{
+   const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});
+   const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=data});
+   const scale=Math.min(1,1440/img.width,2200/img.height),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+   const compact=canvas.toDataURL('image/jpeg',.78);
+   localStorage.setItem(ugrChatWallpaperKey(activeChat.id),JSON.stringify({image:compact}));
+   ugrApplyChatWallpaper();grid.querySelectorAll('.wallpaper-option').forEach(x=>x.classList.remove('active'));toast('Обои установлены для этой переписки');
+  }catch(err){toast('Не удалось обработать изображение')}
+  e.target.value='';
+ };
+ $('chatWallpaperReset').onclick=()=>{localStorage.removeItem(ugrChatWallpaperKey(activeChat.id));ugrApplyChatWallpaper();grid.querySelectorAll('.wallpaper-option').forEach(x=>x.classList.toggle('active',x.dataset.key==='default'));toast('Стандартные обои восстановлены')};
+ grid.querySelectorAll('.wallpaper-option').forEach((el,i)=>el.dataset.key=Object.keys(UGR_CHAT_WALLPAPERS)[i]);
+}
 async function openChat(c){
  ugrUnreadInOpenChat=0;ugrLastTimelineDay='';
  if(receiptPoll){clearInterval(receiptPoll);receiptPoll=null}
@@ -1124,7 +1181,7 @@ async function openChat(c){
   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:'conversation_id=eq.'+c.id},payload=>{refreshMessage(payload.new);if('pinned_at' in payload.new)loadPinnedMessage(c.id)})
   .on('broadcast',{event:'typing'},payload=>{if(payload.payload?.user_id!==currentUser.id){$('headStatus').textContent=payload.payload?.typing?'Печатает…':getUserStatus(c.other.id||c.other.user_id)}})
   .subscribe();
- await loadMessages(c.id);restoreChatDraft(c.id);await loadPinnedMessage(c.id);await markIncomingRead(c.id);refreshChatStatus();await refreshOwnMessageReceipts(c.id);receiptPoll=setInterval(()=>refreshOwnMessageReceipts(c.id),2200);
+ await loadMessages(c.id);ugrApplyChatWallpaper();restoreChatDraft(c.id);await loadPinnedMessage(c.id);await markIncomingRead(c.id);refreshChatStatus();await refreshOwnMessageReceipts(c.id);receiptPoll=setInterval(()=>refreshOwnMessageReceipts(c.id),2200);
 }
 function chatDraftKey(id){return currentUser&&id?'ugr:draft:'+currentUser.id+':'+id:null}
 function saveChatDraft(){if(!activeChat||!currentUser)return;try{const key=chatDraftKey(activeChat.id),value=$('messageInput')?.value||'';if(value)localStorage.setItem(key,value);else localStorage.removeItem(key)}catch(e){console.warn('Draft storage unavailable:',e)}}
