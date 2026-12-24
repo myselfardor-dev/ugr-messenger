@@ -537,7 +537,7 @@ async function submitAuth(){
 }
 async function enterApp(user){
  currentUser=user;applyUgrPrefs();$('authScreen').classList.add('hidden');$('app').classList.remove('hidden');
- await loadProfile();startLastSeenTracking();await ensureDeveloperChat();await loadChats();await claimDailyXp();await loadUnreadNotifications();subscribeGlobalMessages();subscribeNotifications();
+ await loadProfile();startLastSeenTracking();await ensureDeveloperChat();await loadChats();await claimDailyXp();await loadUnreadNotifications();subscribeGlobalMessages();subscribeNotifications();const sharedProfile=new URLSearchParams(location.search).get('user');if(sharedProfile&&/^[a-z0-9_]{3,20}$/.test(sharedProfile))setTimeout(()=>viewUserProfileByUsername(sharedProfile),250);
  sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){if(lastSeenHeartbeatTimer)clearInterval(lastSeenHeartbeatTimer);location.reload()}});
 }
 async function loadProfile(){
