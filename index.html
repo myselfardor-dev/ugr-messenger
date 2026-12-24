@@ -1300,6 +1300,30 @@ body.ugr-reduced-motion #messages>.ugr-wallpaper-fx .fx-scene{animation:none!imp
 .voice-record-panel.voice-cancel-zone .voice-slide-hint{color:#ff7189;font-weight:900}
 @media(max-width:420px){.voice-record-panel{gap:7px;padding:9px}.voice-record-label{font-size:9px}.voice-slide-hint{font-size:10px}}
 
+
+/* UGR micro-interactions pack v1 */
+@keyframes ugrMessageIn{from{opacity:0;transform:translateY(10px) scale(.985);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes ugrToastIn{from{opacity:0;transform:translate(-50%,12px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes ugrDotPulse{0%,100%{box-shadow:0 0 0 0 #58e0ad00}50%{box-shadow:0 0 0 4px #58e0ad20}}
+@keyframes ugrReactionPop{0%{opacity:0;transform:scale(.55) translateY(5px)}65%{opacity:1;transform:scale(1.13) translateY(-2px)}100%{transform:scale(1)}}
+@keyframes ugrButtonShine{0%,72%,100%{background-position:180% 0}84%{background-position:-80% 0}}
+@keyframes ugrXpBounce{0%{transform:scale(.8)}55%{transform:scale(1.13)}100%{transform:scale(1)}}
+.bubble.ugr-entering{animation:ugrMessageIn .24s cubic-bezier(.2,.75,.25,1) both}
+.toast{animation:ugrToastIn .2s cubic-bezier(.2,.8,.2,1) both}
+.online-dot{display:inline-block;border-radius:50%;animation:ugrDotPulse 2.4s ease-in-out infinite}
+button,.smallbtn,.icon-btn,.record-btn,.send,.primary{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,.primary:active{transform:scale(.96)}
+.reaction-chip.ugr-reaction-new{animation:ugrReactionPop .28s cubic-bezier(.2,.8,.2,1) both}
+.xp-pill.ugr-xp-pop{animation:ugrXpBounce .32s ease both}
+.send{background-image:linear-gradient(110deg,transparent 35%,#ffffff22 48%,transparent 62%),linear-gradient(135deg,#8b73ed,#6a53d4);background-size:220% 100%,100% 100%;background-position:180% 0,0 0}
+.send:not(:disabled){animation:ugrButtonShine 7s ease-in-out infinite}
+.chat,.chat.active{transition:background .2s,border-color .2s,transform .18s,box-shadow .18s}
+.chat:active{transform:scale(.99)}
+@media(prefers-reduced-motion:reduce){
+ .bubble.ugr-entering,.toast,.online-dot,.reaction-chip.ugr-reaction-new,.xp-pill.ugr-xp-pop,.send:not(:disabled){animation:none!important}
+ button,.smallbtn,.icon-btn,.record-btn,.send,.primary,.chat,.chat.active{transition:none!important}
+}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -2215,6 +2239,29 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker:', err)));
 }
 </script>
+
+<script>
+/* Small, low-cost UGR interaction details. Curtains and voice recording logic are untouched. */
+(()=>{
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduced)return;
+ const animateAdded=(root)=>{
+  if(!(root instanceof Element))return;
+  if(root.matches('.bubble')){root.classList.remove('ugr-entering');void root.offsetWidth;root.classList.add('ugr-entering');}
+  root.querySelectorAll?.('.bubble').forEach(el=>{el.classList.remove('ugr-entering');void el.offsetWidth;el.classList.add('ugr-entering')});
+  root.querySelectorAll?.('.reaction-chip').forEach(el=>{el.classList.add('ugr-reaction-new');setTimeout(()=>el.classList.remove('ugr-reaction-new'),360)});
+ };
+ const messages=document.getElementById('messages');
+ if(messages){
+  new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(animateAdded))).observe(messages,{childList:true,subtree:true});
+ }
+ document.addEventListener('click',event=>{
+  const xp=event.target.closest?.('.xp-pill');
+  if(xp){xp.classList.remove('ugr-xp-pop');void xp.offsetWidth;xp.classList.add('ugr-xp-pop');setTimeout(()=>xp.classList.remove('ugr-xp-pop'),380);}
+ });
+})();
+</script>
+
 </body>
 </html>
 /* UGR Messenger collectible gift mark */
