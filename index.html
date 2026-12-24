@@ -1876,7 +1876,7 @@ function bindCurtainResistance(){
  const stop=e=>{if(!drag||drag.id!==e.pointerId)return;const p=drag.p;drag=null;p.classList.remove('held');p.classList.add('settling');setTimeout(()=>{['--grab-x','--grab-y','--grab-r'].forEach(k=>p.style.removeProperty(k));p.classList.remove('settling')},1100)};
  document.addEventListener('pointerup',stop,{passive:true});document.addEventListener('pointercancel',stop,{passive:true});
 }
-function renderCurtainDecorations(stage,items){if(!stage)return;stage.querySelectorAll('.curtain-sticker').forEach(x=>x.remove());(Array.isArray(items)?items:[]).forEach((emoji,i)=>{const x=document.createElement('span');x.className='curtain-sticker';x.textContent=emoji;x.style.left=((i*37+11)%94)+'%';x.style.top=((i*53+7)%88)+'%';x.style.fontSize=(14+(i*7)%13)+'px';x.style.setProperty('--tilt',(((i*19)%54)-27)+'deg');x.style.animationDelay=(-(i%9)*.35)+'s';stage.appendChild(x)})}
+function renderCurtainDecorations(stage,items){if(!stage)return;stage.querySelectorAll('.curtain-sticker').forEach(x=>x.remove());const used=[];(Array.isArray(items)?items:[]).forEach((emoji,i)=>{const x=document.createElement('span');x.className='curtain-sticker';x.textContent=emoji;let left=0,top=0,tries=0;do{left=5+Math.random()*90;top=5+Math.random()*84;tries++}while(tries<24&&used.some(p=>Math.hypot((p.x-left)*.72,p.y-top)<11));used.push({x:left,y:top});x.style.left=left.toFixed(2)+'%';x.style.top=top.toFixed(2)+'%';x.style.fontSize=(15+Math.random()*15).toFixed(1)+'px';x.style.setProperty('--tilt',(Math.random()*54-27).toFixed(1)+'deg');x.style.animationDelay=(-Math.random()*4)+'s';x.style.transform='rotate(var(--tilt))';stage.appendChild(x)})}
 async function scatterCurtainEmojis(){const st=$('ownCurtainPreview');if(!st||!currentUser)return;const pool=['✨','🦋','🌸','⭐','💫','🤍','🌙','🪷','🍃','🪽','💗','🫧','☁️','🌼','🐚','🪻','🍀','💎','🕊️','🎀','🌷','🧸','🪄','🌟','🩵','🍓'];const items=Array.from({length:36},()=>pool[Math.floor(Math.random()*pool.length)]);renderCurtainDecorations(st,items);const {data,error}=await sb.from('profiles').update({curtain_decorations:items}).eq('id',currentUser.id).select().single();if(error){toast('Украшения не сохранились: '+error.message);return}profile=data;toast('Украшения штор видны всем посетителям профиля')}
 function setCurtainTone(color){selectedCurtainColor=safeColor(color);const st=$('ownCurtainPreview');if(st)st.style.setProperty('--curtain-base',selectedCurtainColor);$('curtainPreview')?.style.setProperty('--curtain-base',selectedCurtainColor);$('ownProfileCover')?.style.setProperty('--ugr-cover',selectedCurtainColor);$('curtainColorButton')?.style.setProperty('--curtain-swatch',selectedCurtainColor)}
 async function saveCurtainTone(color){const value=safeColor(color);setCurtainTone(value);const {data,error}=await sb.from('profiles').update({curtain_color:value}).eq('id',currentUser.id).select().single();if(error){toast('Не удалось сохранить цвет штор: '+error.message);return}profile=data;toast('Цвет штор сохранён')}
@@ -2118,3 +2118,27 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 </html>
 /* UGR Messenger collectible gift mark */
 .gift-ugr_messenger{--ga:#c45cff;--gb:#f4c52f}.gift-object-messenger{width:128px;height:128px;display:grid;place-items:center;filter:drop-shadow(0 10px 20px #000b)}.gift-messenger-mark{width:100%;height:100%;display:block;filter:drop-shadow(0 0 12px #a84cff66)}.gift-collection-item .gift-object-messenger{width:68px;height:68px}.gift-reveal .gift-object-messenger{width:190px;height:190px}
+
+
+/* Curtain color must come from the owner's saved profile on BOTH profile views. */
+#modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain,
+#modal #foreignProfile>#publicCurtainPreview .curtain{
+ background-color:var(--curtain-base,#594080)!important;
+ background-image:linear-gradient(90deg,
+  color-mix(in srgb,var(--curtain-base,#594080),black 48%) 0%,
+  color-mix(in srgb,var(--curtain-base,#594080),white 28%) 7%,
+  color-mix(in srgb,var(--curtain-base,#594080),black 24%) 15%,
+  color-mix(in srgb,var(--curtain-base,#594080),white 20%) 25%,
+  color-mix(in srgb,var(--curtain-base,#594080),black 34%) 37%,
+  color-mix(in srgb,var(--curtain-base,#594080),white 34%) 49%,
+  color-mix(in srgb,var(--curtain-base,#594080),black 22%) 61%,
+  color-mix(in srgb,var(--curtain-base,#594080),white 18%) 73%,
+  color-mix(in srgb,var(--curtain-base,#594080),black 40%) 86%,
+  color-mix(in srgb,var(--curtain-base,#594080),white 18%) 96%,
+  color-mix(in srgb,var(--curtain-base,#594080),black 48%) 100%)!important;
+}
+#modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain-sticker,
+#modal #foreignProfile>#publicCurtainPreview .curtain-sticker{
+ position:absolute!important;z-index:20!important;display:block!important;
+ pointer-events:none!important;line-height:1!important;white-space:nowrap!important;
+}
