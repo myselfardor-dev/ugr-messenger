@@ -516,6 +516,107 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 @keyframes ugrCurtainTipKick{0%{transform:translateY(0) rotateX(0) scaleY(1)}22%{transform:translateY(-15px) rotateX(24deg) scaleY(.82)}48%{transform:translateY(5px) rotateX(-9deg) scaleY(1.06)}72%{transform:translateY(-3px) rotateX(5deg) scaleY(.97)}100%{transform:translateY(0) rotateX(0) scaleY(1)}}
 @media(prefers-reduced-motion:reduce){#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closing .curtain:after{animation:none!important}}
 
+
+/* UGR velvet theatre curtains — final profile curtain treatment */
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage{
+  z-index:30!important;
+  overflow:visible!important;
+  pointer-events:none!important;
+}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain{
+  width:54%!important;
+  top:0!important;bottom:0!important;height:100%!important;
+  overflow:hidden!important;
+  opacity:1!important;
+  border:0!important;
+  border-radius:0 0 18px 18px!important;
+  clip-path:polygon(0 0,100% 0,100% 91%,97% 95%,91% 98%,82% 99%,70% 98%,58% 100%,45% 99%,32% 98%,19% 100%,8% 98%,2% 94%)!important;
+  background-color:#28113f!important;
+  background-image:
+    radial-gradient(ellipse at 50% 2%,#d6b7ff55,transparent 36%),
+    linear-gradient(90deg,#090411aa 0%,#4a2674 8%,#180b2c 17%,#7449a0 27%,#26103f 39%,#8d62b5 49%,#210d39 61%,#68418f 74%,#160923 87%,#55327d 96%,#100819 100%),
+    repeating-linear-gradient(90deg,#10091d88 0 4px,#d7b4ff33 7px 10px,#1b0c2d99 15px 20px,#b68ce733 25px 29px,#170a29aa 35px 41px);
+  background-size:100% 100%,100% 100%,100% 100%!important;
+  box-shadow:0 18px 34px #05020c99,inset 0 0 24px #08030eaa,inset 7px 0 13px #d8b8ff22,inset -12px 0 18px #05020c88!important;
+  will-change:transform,filter;
+  transition:transform 1.02s cubic-bezier(.16,.88,.22,1.16),filter .65s ease!important;
+  animation:ugrVelvetBreath 5.8s ease-in-out infinite alternate!important;
+  pointer-events:none!important;
+}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain:before{
+  content:""!important;position:absolute!important;inset:0!important;
+  opacity:1!important;mix-blend-mode:screen!important;
+  background:
+    radial-gradient(circle at 18% 22%,#f3dfff88 0 1px,transparent 2px),
+    radial-gradient(circle at 73% 37%,#e9d2ff88 0 1px,transparent 2px),
+    radial-gradient(circle at 44% 61%,#fff5ff66 0 1px,transparent 2px),
+    linear-gradient(90deg,transparent 3%,#ffffff22 9%,transparent 15%,#0005 23%,#ffffff30 31%,transparent 38%,#0006 47%,#ffffff28 54%,transparent 62%,#0005 70%,#ffffff25 79%,transparent 87%,#0006 96%);
+  background-size:100% 100%,100% 100%,100% 100%,100% 100%!important;
+  filter:blur(.3px)!important;
+}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain:after{
+  content:""!important;position:absolute!important;
+  inset:auto 0 0!important;height:22%!important;
+  opacity:1!important;transform-origin:50% 100%!important;
+  background:
+    linear-gradient(180deg,transparent 0%,#d9b8ff22 34%,#09041188 100%),
+    repeating-linear-gradient(90deg,transparent 0 18px,#d9b8ff22 20px 22px,transparent 26px 43px)!important;
+  box-shadow:inset 0 -7px 12px #08030c77!important;
+  border-bottom:2px solid #d5b2ff66!important;
+}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.left{
+  left:0!important;right:auto!important;
+  transform-origin:top left!important;
+  transform:translateX(-108%) translateY(var(--grab-y,0px)) translateX(var(--grab-x,0px)) rotate(var(--grab-r,0deg))!important;
+}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.right{
+  right:0!important;left:auto!important;
+  transform-origin:top right!important;
+  transform:translateX(108%) translateY(var(--grab-y,0px)) translateX(calc(-1 * var(--grab-x,0px))) rotate(calc(-1 * var(--grab-r,0deg)))!important;
+}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.left{
+  transform:translateX(0) translateY(var(--grab-y,0px)) translateX(var(--grab-x,0px)) rotate(var(--grab-r,0deg))!important;
+}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.right{
+  transform:translateX(0) translateY(var(--grab-y,0px)) translateX(calc(-1 * var(--grab-x,0px))) rotate(calc(-1 * var(--grab-r,0deg)))!important;
+}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage:not(.closed) .curtain{
+  opacity:0!important;pointer-events:none!important;
+}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain{
+  opacity:1!important;
+}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closing .curtain:after{
+  animation:ugrVelvetHemKick 1.02s cubic-bezier(.16,.88,.22,1) both!important;
+}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.held{
+  animation-play-state:paused!important;transition:none!important;filter:brightness(1.12)!important;
+}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.settling{
+  transition:transform 1.08s cubic-bezier(.12,.9,.22,1.18),filter .5s ease!important;
+}
+@keyframes ugrVelvetBreath{
+  from{filter:brightness(.91) saturate(.94)}
+  to{filter:brightness(1.09) saturate(1.13)}
+}
+@keyframes ugrVelvetHemKick{
+  0%{transform:translateY(0) rotateX(0) scaleY(1)}
+  20%{transform:translateY(-21px) rotateX(28deg) scaleY(.78)}
+  43%{transform:translateY(8px) rotateX(-13deg) scaleY(1.12)}
+  67%{transform:translateY(-5px) rotateX(7deg) scaleY(.94)}
+  84%{transform:translateY(2px) rotateX(-3deg) scaleY(1.03)}
+  100%{transform:translateY(0) rotateX(0) scaleY(1)}
+}
+@media(max-width:600px){
+  #modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage{height:345px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain,
+  #modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closing .curtain:after{
+    animation:none!important;transition:none!important
+  }
+}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
