@@ -617,6 +617,63 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
   }
 }
 
+
+
+/* UGR CURTAIN + PROFILE EXPERIENCE v3 — 20 focused refinements */
+/* 01: establish one predictable stacking context for the editor */
+#modal.profile-fullscreen .profile-view.profile-editor{position:relative!important;isolation:isolate!important;overflow:visible!important}
+/* 02: let the curtain stage extend from the cover over the avatar row */
+#modal.profile-fullscreen .profile-cover-editor{position:relative!important;z-index:32!important;overflow:visible!important}
+/* 03: extend the stage exactly through the avatar/name overlap */
+#modal.profile-fullscreen #ownCurtainPreview{position:absolute!important;left:0!important;right:0!important;top:0!important;width:100%!important;height:calc(clamp(170px,28vh,280px) + 165px)!important;z-index:33!important;overflow:visible!important;pointer-events:none!important}
+/* 04: the avatar row stays below the fabric instead of floating above it */
+#modal.profile-fullscreen .profile-editor-head{position:relative!important;z-index:12!important}
+/* 05: retain a clickable cover button above the curtain */
+#modal.profile-fullscreen .profile-cover-editor .cover-change{position:absolute!important;z-index:36!important}
+/* 06: symmetric panels with a proper centre overlap */
+#modal .profile-curtain-stage .curtain{position:absolute!important;top:0!important;bottom:0!important;width:53%!important;height:100%!important;opacity:1!important;pointer-events:auto!important;backface-visibility:hidden!important}
+/* 07: left panel starts fully outside the frame */
+#modal .profile-curtain-stage .curtain.left{left:0!important;right:auto!important;transform:translate3d(-108%,0,0)!important;transform-origin:0 0!important}
+/* 08: right panel mirrors the left panel */
+#modal .profile-curtain-stage .curtain.right{right:0!important;left:auto!important;transform:translate3d(108%,0,0)!important;transform-origin:100% 0!important}
+/* 09: closed state fully covers the profile identity */
+#modal .profile-curtain-stage.closed .curtain.left{transform:translate3d(0,0,0)!important}
+#modal .profile-curtain-stage.closed .curtain.right{transform:translate3d(0,0,0)!important}
+/* 10: open state removes panels completely, not just fades them */
+#modal .profile-curtain-stage:not(.closed) .curtain{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+/* 11: closed fabric is visible and interactive for the pull gesture */
+#modal .profile-curtain-stage.closed .curtain{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+/* 12: velvet depth, fold highlights and side shadows */
+#modal .profile-curtain-stage .curtain{background-image:radial-gradient(ellipse at 50% 3%,#e8cfff55,transparent 38%),linear-gradient(90deg,#090411 0%,#43205f 8%,#1b0c2d 17%,#7950a0 28%,#29113f 40%,#9368b9 51%,#210d39 63%,#704795 76%,#170923 88%,#5a367f 97%,#100819 100%),repeating-linear-gradient(90deg,#10091d88 0 5px,#d7b4ff33 8px 11px,#1b0c2d99 16px 21px,#b68ce733 26px 30px,#170a29aa 36px 42px)!important;background-size:100% 100%!important}
+/* 13: weighted lower hem */
+#modal .profile-curtain-stage .curtain:after{content:""!important;position:absolute!important;inset:auto 0 0!important;height:22%!important;background:linear-gradient(180deg,transparent,#d9b8ff22 34%,#090411bb),repeating-linear-gradient(90deg,transparent 0 18px,#d9b8ff22 20px 22px,transparent 26px 43px)!important;border-bottom:2px solid #d5b2ff66!important;transform-origin:50% 100%!important}
+/* 14: fine seam along the inner edges */
+#modal .profile-curtain-stage .curtain.left{border-right:2px solid #d7b6ff88!important}
+#modal .profile-curtain-stage .curtain.right{border-left:2px solid #d7b6ff88!important}
+/* 15: close with a soft weighted overshoot */
+#modal .profile-curtain-stage .curtain{transition:transform 1.05s cubic-bezier(.16,.88,.22,1.12),opacity .24s ease,filter .35s ease!important;will-change:transform,opacity}
+/* 16: hem flick on the closing beat */
+#modal .profile-curtain-stage.closing .curtain:after{animation:ugrCurtainHemKick .92s cubic-bezier(.18,.72,.24,1) both!important}
+@keyframes ugrCurtainHemKick{0%{transform:skewY(0) scaleY(1)}38%{transform:skewY(-5deg) scaleY(.94)}68%{transform:skewY(2.5deg) scaleY(1.025)}100%{transform:skewY(0) scaleY(1)}}
+/* 17: fabric reacts to the pointer without fighting the drag */
+#modal .profile-curtain-stage .curtain.held{transition:none!important;filter:brightness(1.16) saturate(1.08)!important;cursor:grabbing!important}
+/* 18: settle with a small fabric recoil */
+#modal .profile-curtain-stage .curtain.settling{transition:transform 1.08s cubic-bezier(.12,.9,.22,1.18),filter .5s ease!important}
+/* 19: public profile curtain has the same premium treatment */
+#modal #publicCurtainPreview{position:absolute!important;left:0!important;right:0!important;top:0!important;height:330px!important;z-index:9!important;overflow:visible!important;pointer-events:none!important}
+#modal #foreignProfile{position:relative!important;isolation:isolate!important}
+#modal #publicCurtainPreview{z-index:18!important}
+#modal #foreignProfile .profile-hero{position:relative!important;z-index:7!important}
+/* 20: polished profile controls, touch targets and reduced-motion support */
+#modal.profile-fullscreen .curtain-tools .smallbtn,#modal.profile-fullscreen .profile-fields .primary{min-height:42px;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+#modal.profile-fullscreen .curtain-tools .smallbtn:active,#modal.profile-fullscreen .profile-fields .primary:active{transform:scale(.97);filter:brightness(1.12)}
+#modal.profile-fullscreen .profile-section{border-color:#343047}
+#modal.profile-fullscreen .profile-fields .field:focus{box-shadow:0 0 0 3px #a77aff24;border-color:#a77aff}
+#modal.profile-fullscreen .profile-hero-avatar{box-shadow:0 10px 28px #05020c99,0 0 0 3px #d8b8ff22}
+#modal.profile-fullscreen .profile-editor-identity{min-width:0;text-shadow:0 2px 12px #0009}
+@media(max-width:700px){#modal.profile-fullscreen #ownCurtainPreview{height:calc(clamp(170px,28vh,280px) + 165px)!important}#modal #publicCurtainPreview{height:310px!important}}
+@media(prefers-reduced-motion:reduce){#modal .profile-curtain-stage .curtain,#modal .profile-curtain-stage .curtain:after{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
