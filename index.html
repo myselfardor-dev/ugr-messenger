@@ -674,6 +674,76 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 @media(max-width:700px){#modal.profile-fullscreen #ownCurtainPreview{height:calc(clamp(170px,28vh,280px) + 165px)!important}#modal #publicCurtainPreview{height:310px!important}}
 @media(prefers-reduced-motion:reduce){#modal .profile-curtain-stage .curtain,#modal .profile-curtain-stage .curtain:after{animation:none!important;transition:none!important}}
 
+
+
+/* UGR profile layering + softer, shorter velvet curtains */
+#modal.profile-fullscreen .profile-cover-editor{
+  position:relative!important;z-index:1!important;overflow:visible!important;
+}
+#modal.profile-fullscreen #ownCurtainPreview{
+  position:absolute!important;left:0!important;right:0!important;top:0!important;
+  width:100%!important;height:295px!important;z-index:4!important;
+  overflow:visible!important;pointer-events:none!important;
+}
+#modal.profile-fullscreen .profile-editor-head{
+  position:relative!important;z-index:2!important;margin-top:-40px!important;
+  overflow:visible!important;
+}
+#modal.profile-fullscreen .profile-editor-head .profile-hero-avatar{
+  position:relative!important;z-index:2!important;flex:0 0 92px!important;
+  overflow:hidden!important;isolation:isolate!important;
+}
+#modal.profile-fullscreen .profile-editor-head .profile-editor-identity,
+#modal.profile-fullscreen .profile-editor-head>.smallbtn{position:relative!important;z-index:2!important}
+#modal .profile-curtain-stage .curtain{
+  height:100%!important;bottom:auto!important;
+  transition:transform 1.28s cubic-bezier(.22,.72,.18,1),opacity .3s ease,filter .55s ease!important;
+  transform-style:preserve-3d!important;
+}
+#modal .profile-curtain-stage .curtain.left{
+  transform:translate3d(-108%,0,0) translateY(var(--grab-y,0px)) translateX(var(--grab-x,0px)) rotate(var(--grab-r,0deg)) scaleX(.985)!important;
+}
+#modal .profile-curtain-stage .curtain.right{
+  transform:translate3d(108%,0,0) translateY(var(--grab-y,0px)) translateX(calc(-1 * var(--grab-x,0px))) rotate(calc(-1 * var(--grab-r,0deg))) scaleX(.985)!important;
+}
+#modal .profile-curtain-stage.closed .curtain.left{
+  transform:translate3d(0,0,0) translateY(var(--grab-y,0px)) translateX(var(--grab-x,0px)) rotate(var(--grab-r,0deg)) scaleX(1)!important;
+}
+#modal .profile-curtain-stage.closed .curtain.right{
+  transform:translate3d(0,0,0) translateY(var(--grab-y,0px)) translateX(calc(-1 * var(--grab-x,0px))) rotate(calc(-1 * var(--grab-r,0deg))) scaleX(1)!important;
+}
+#modal .profile-curtain-stage.closed .curtain.left{animation:ugrVelvetSwayL 1.28s cubic-bezier(.22,.72,.18,1) both!important}
+#modal .profile-curtain-stage.closed .curtain.right{animation:ugrVelvetSwayR 1.28s cubic-bezier(.22,.72,.18,1) both!important}
+@keyframes ugrVelvetSwayL{
+  0%{filter:brightness(.92);clip-path:polygon(0 0,100% 0,100% 92%,96% 100%,0 96%)}
+  54%{filter:brightness(1.12);clip-path:polygon(0 0,100% 0,100% 96%,88% 100%,0 91%)}
+  78%{filter:brightness(1.04);clip-path:polygon(0 0,100% 0,100% 91%,94% 98%,0 96%)}
+  100%{filter:brightness(1);clip-path:polygon(0 0,100% 0,100% 92%,97% 95%,91% 98%,82% 99%,70% 98%,58% 100%,45% 99%,32% 98%,19% 100%,8% 98%,2% 94%)}
+}
+@keyframes ugrVelvetSwayR{
+  0%{filter:brightness(.92);clip-path:polygon(0 0,100% 0,100% 96%,0 100%)}
+  54%{filter:brightness(1.12);clip-path:polygon(0 0,100% 0,100% 91%,12% 100%,0 96%)}
+  78%{filter:brightness(1.04);clip-path:polygon(0 0,100% 0,100% 96%,6% 98%,0 91%)}
+  100%{filter:brightness(1);clip-path:polygon(0 0,100% 0,100% 94%,98% 98%,92% 100%,80% 98%,68% 99%,55% 100%,42% 98%,29% 99%,18% 98%,8% 95%,0 92%)}
+}
+#modal .profile-curtain-stage .curtain:before{
+  transform-origin:50% 0;animation:ugrFabricRipple 4.8s ease-in-out infinite!important;
+}
+@keyframes ugrFabricRipple{
+  0%,100%{filter:brightness(.96);background-position:0 0,0 0,0 0,0 0}
+  50%{filter:brightness(1.12);background-position:0 0,3px 0,-2px 0,0 0}
+}
+#modal .profile-curtain-stage .curtain.held{animation-play-state:paused!important}
+#modal .profile-curtain-stage:not(.closed) .curtain{animation:none!important}
+#modal #publicCurtainPreview{height:295px!important}
+@media(max-width:700px){
+ #modal.profile-fullscreen #ownCurtainPreview{height:285px!important}
+ #modal #publicCurtainPreview{height:280px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #modal .profile-curtain-stage .curtain,#modal .profile-curtain-stage .curtain:before{animation:none!important;transition:none!important}
+}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
