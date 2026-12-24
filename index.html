@@ -506,6 +506,23 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 @keyframes ugrSoftSilk{from{filter:brightness(.97);background-position:0 0}to{filter:brightness(1.05);background-position:8px 0}}
 @media(max-width:600px){#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage{height:calc(190px + 155px)!important}}
 
+
+/* v22: airy silk curtains suspended from a visible cord */
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage{height:calc(clamp(170px,28vh,280px) + 165px)!important;overflow:visible!important;pointer-events:none!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage:before{content:"";position:absolute;z-index:5;left:2%;right:2%;top:5px;height:3px;border-radius:50%;background:linear-gradient(180deg,#ead8bb,#806c59 55%,#332a2b);box-shadow:0 2px 4px #0008;pointer-events:none}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain{top:8px!important;height:calc(100% - 8px)!important;width:51%!important;pointer-events:auto!important;touch-action:none!important;background-color:#9c80bd!important;background-image:repeating-linear-gradient(90deg,#5f477d55 0 3px,#ffffff40 7px 12px,#8d70ad22 17px 22px,#ffffff35 28px 34px,#60487944 39px 45px),linear-gradient(90deg,#6e568c,#b9a2d0 45%,#80649f)!important;border:0!important;border-radius:0 0 14px 14px!important;box-shadow:0 10px 22px #0003,inset 0 0 16px #ffffff18!important;transition:transform .55s cubic-bezier(.2,.7,.25,1)!important;animation:ugrCurtainWind 4.8s ease-in-out infinite alternate!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 8px,#ffffff20 10px 13px,transparent 16px 27px,#33234418 31px 35px,transparent 39px 51px);opacity:.85}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain:after{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:repeating-linear-gradient(90deg,#4c3b5d 0 8px,#d6c4e7 9px 13px,#6e5884 14px 22px);box-shadow:0 2px 4px #0004}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.left{left:0!important;right:auto!important;transform:translateX(calc(-100% + var(--drag-left,0px)))!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.right{right:0!important;left:auto!important;transform:translateX(calc(100% - var(--drag-right,0px)))!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.left{transform:translateX(var(--drag-left,0px))!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.right{transform:translateX(calc(-1 * var(--drag-right,0px)))!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed.hand-open .curtain.left{transform:translateX(-102%)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed.hand-open .curtain.right{transform:translateX(102%)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.touching .curtain{transition:none!important;animation-play-state:paused!important}
+@keyframes ugrCurtainWind{0%{background-position:0 0,0 0;filter:brightness(.97)}50%{background-position:4px 0,0 0}100%{background-position:9px 0,0 0;filter:brightness(1.05)}}
+@media(prefers-reduced-motion:reduce){#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain{animation:none!important}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -951,33 +968,38 @@ async function copyOwnProfileLink(){const url=ownProfileUrl();try{await navigato
 async function shareOwnProfile(){const url=ownProfileUrl();if(navigator.share){try{await navigator.share({title:'Профиль UGR · @'+(profile?.username||''),text:profile?.display_name||'Мой профиль в UGR',url})}catch(e){if(e.name!=='AbortError')copyOwnProfileLink()}}else copyOwnProfileLink()}
 async function loadOwnProfileStats(){const box=$('ownProfileStats');if(!box||!currentUser)return;const [m,x,a,g]=await Promise.all([sb.from('messages').select('id',{count:'exact',head:true}).eq('sender_id',currentUser.id),sb.from('user_xp').select('xp').eq('user_id',currentUser.id).maybeSingle(),sb.from('ugr_user_achievements').select('achievement_key',{count:'exact',head:true}).eq('user_id',currentUser.id).not('unlocked_at','is',null),sb.from('ugr_user_gifts').select('id',{count:'exact',head:true}).eq('recipient_id',currentUser.id)]);const vals=[m.error?'—':Number(m.count||0).toLocaleString('ru-RU'),x.error?'—':Number(x.data?.xp||0).toLocaleString('ru-RU'),a.error?'—':Number(a.count||0).toLocaleString('ru-RU'),g.error?'—':Number(g.count||0).toLocaleString('ru-RU')];const labels=['Сообщения','Опыт XP','Достижения','Подарки'];box.innerHTML=vals.map((v,i)=>'<div class="ugr-profile-stat"><strong>'+v+'</strong><span>'+labels[i]+'</span></div>').join('');const errors=[m,x,a,g].filter(z=>z.error);if(errors.length)console.warn('Profile stats:',errors.map(z=>z.error.message))}
 function bindCurtainResistance(){
- if(window.__ugrSilkCurtainsBound)return;window.__ugrSilkCurtainsBound=true;
+ if(window.__ugrCurtainsTouchBound)return;window.__ugrCurtainsTouchBound=true;
  let drag=null;
- const setPull=(stage,left,right)=>{stage.style.setProperty('--silk-left',left+'px');stage.style.setProperty('--silk-right',right+'px')};
+ const apply=(stage,l,r)=>{stage.style.setProperty('--drag-left',l+'px');stage.style.setProperty('--drag-right',r+'px')};
  document.addEventListener('pointerdown',e=>{
-  const panel=e.target.closest?.('.profile-curtain-stage .curtain');if(!panel)return;
-  const stage=panel.closest('.profile-curtain-stage');if(!stage?.classList.contains('closed'))return;
-  drag={stage,panel,id:e.pointerId,x:e.clientX,side:panel.classList.contains('left')?'left':'right'};
-  panel.setPointerCapture?.(e.pointerId);stage.classList.add('dragging');
+  const stage=e.target.closest?.('.profile-curtain-stage');if(!stage)return;
+  const panel=e.target.closest('.curtain');if(!panel)return;
+  drag={stage,id:e.pointerId,x:e.clientX,y:e.clientY,side:panel.classList.contains('left')?'left':'right'};
+  stage.classList.add('touching');
+  try{panel.setPointerCapture(e.pointerId)}catch(_){}
  },{passive:true});
  document.addEventListener('pointermove',e=>{
   if(!drag||drag.id!==e.pointerId)return;
-  const delta=e.clientX-drag.x,limit=Math.max(80,drag.stage.clientWidth*.48);
-  const reveal=drag.side==='left'?Math.max(0,Math.min(limit,delta)):Math.max(0,Math.min(limit,-delta));
-  setPull(drag.stage,drag.side==='left'?reveal:0,drag.side==='right'?reveal:0);
+  const d=e.clientX-drag.x,lim=drag.stage.clientWidth*.52;
+  let l=0,r=0;
+  if(drag.side==='left')l=Math.max(0,Math.min(lim,d));
+  else r=Math.max(0,Math.min(lim,-d));
+  apply(drag.stage,l,r);
  },{passive:true});
- const finish=e=>{
+ const stop=e=>{
   if(!drag||drag.id!==e.pointerId)return;
-  const {stage}=drag;drag=null;stage.classList.remove('dragging');
-  const left=parseFloat(getComputedStyle(stage).getPropertyValue('--silk-left'))||0;
-  const right=parseFloat(getComputedStyle(stage).getPropertyValue('--silk-right'))||0;
-  if(Math.max(left,right)>stage.clientWidth*.22){
-   stage.classList.add('silk-open');
-   setTimeout(()=>stage.classList.remove('silk-open'),1600);
+  const {stage}=drag;drag=null;stage.classList.remove('touching');
+  const l=parseFloat(stage.style.getPropertyValue('--drag-left'))||0;
+  const rr=parseFloat(stage.style.getPropertyValue('--drag-right'))||0;
+  if(Math.max(l,rr)>stage.clientWidth*.24){
+   stage.classList.add('hand-open');
+   clearTimeout(stage._handTimer);
+   stage._handTimer=setTimeout(()=>stage.classList.remove('hand-open'),2200);
   }
-  setTimeout(()=>setPull(stage,0,0),30);
+  setTimeout(()=>apply(stage,0,0),40);
  };
- document.addEventListener('pointerup',finish,{passive:true});document.addEventListener('pointercancel',finish,{passive:true});
+ document.addEventListener('pointerup',stop,{passive:true});
+ document.addEventListener('pointercancel',stop,{passive:true});
 }
 bindCurtainResistance();
 
