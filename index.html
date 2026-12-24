@@ -462,6 +462,32 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 #foreignProfile .profile-hero{position:relative;z-index:3}
 @media(prefers-reduced-motion:reduce){.profile-curtain-stage .curtain{transition:none!important}}
 
+
+/* UGR silk curtains: full-height drape over cover, avatar and identity */
+.profile-view,.profile-editor{position:relative!important;isolation:isolate}
+.profile-cover-editor{position:relative!important;overflow:visible!important}
+.profile-cover-editor .profile-curtain-stage{position:absolute!important;top:0!important;bottom:auto!important;left:0!important;right:0!important;width:100%!important;height:365px!important;z-index:10!important;pointer-events:none!important;overflow:hidden!important;touch-action:pan-y}
+.profile-cover-editor .profile-curtain-stage .curtain{pointer-events:auto!important}
+#modal.profile-fullscreen .profile-editor-head{position:relative!important;z-index:2!important}
+#publicCurtainPreview{position:absolute!important;top:0!important;left:0!important;right:0!important;height:365px!important;z-index:10!important;pointer-events:none!important;overflow:hidden!important;touch-action:pan-y}
+#publicCurtainPreview .curtain{pointer-events:auto!important}
+#foreignProfile .profile-hero{position:relative!important;z-index:2!important}
+.profile-curtain-stage .curtain{position:absolute!important;top:0!important;bottom:0!important;width:51%!important;height:100%!important;border:0!important;border-radius:0 0 18px 18px!important;box-shadow:0 12px 30px #0007,inset 0 0 26px #0004!important;overflow:hidden!important;will-change:transform;transition:transform .72s cubic-bezier(.22,.75,.18,1)!important;filter:none!important;animation:ugrSilkBreath 5s ease-in-out infinite alternate!important}
+.profile-curtain-stage .curtain:before{content:""!important;position:absolute!important;inset:0!important;opacity:.9!important;background:repeating-linear-gradient(90deg,#0002 0 5px,#ffffff20 8px 13px,#0001 18px 23px,#ffffff12 28px 34px,#0003 39px 45px),linear-gradient(90deg,#0005,transparent 18%,#ffffff18 42%,#0002 70%,#ffffff12)!important}
+.profile-curtain-stage .curtain:after{content:""!important;position:absolute!important;inset:0!important;filter:none!important;background:linear-gradient(180deg,#ffffff22,transparent 18%,#0003 100%),repeating-linear-gradient(90deg,transparent 0 31px,#ffffff12 32px 34px,transparent 35px 62px)!important}
+.profile-curtain-stage .curtain.left{left:0!important;right:auto!important;transform:translateX(calc(-100% + var(--silk-pull-left,0)*100%))!important;border-radius:0 0 16px 3px!important}
+.profile-curtain-stage .curtain.right{right:0!important;left:auto!important;transform:translateX(calc(100% - var(--silk-pull-right,0)*100%))!important;border-radius:0 0 3px 16px!important}
+.profile-curtain-stage.closed .curtain.left{transform:translateX(var(--silk-left-open,0%))!important}
+.profile-curtain-stage.closed .curtain.right{transform:translateX(var(--silk-right-open,0%))!important}
+.profile-curtain-stage.closed.dragging .curtain.left{transform:translateX(calc(-100% + var(--silk-pull-left,0)*100%))!important;transition:none!important}
+.profile-curtain-stage.closed.dragging .curtain.right{transform:translateX(calc(100% - var(--silk-pull-right,0)*100%))!important;transition:none!important}
+.profile-curtain-stage.closed.silk-revealed .curtain.left{transform:translateX(-100%)!important}
+.profile-curtain-stage.closed.silk-revealed .curtain.right{transform:translateX(100%)!important}
+.profile-curtain-stage.closed:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#08061115,#08061122);opacity:.2}
+@keyframes ugrSilkBreath{from{filter:brightness(.94);background-position:0 0}to{filter:brightness(1.07);background-position:8px 0}}
+@media(max-width:480px){.profile-cover-editor .profile-curtain-stage,#publicCurtainPreview{height:365px!important}}
+@media(prefers-reduced-motion:reduce){.profile-curtain-stage .curtain{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -907,11 +933,35 @@ async function copyOwnProfileLink(){const url=ownProfileUrl();try{await navigato
 async function shareOwnProfile(){const url=ownProfileUrl();if(navigator.share){try{await navigator.share({title:'Профиль UGR · @'+(profile?.username||''),text:profile?.display_name||'Мой профиль в UGR',url})}catch(e){if(e.name!=='AbortError')copyOwnProfileLink()}}else copyOwnProfileLink()}
 async function loadOwnProfileStats(){const box=$('ownProfileStats');if(!box||!currentUser)return;const [m,x,a,g]=await Promise.all([sb.from('messages').select('id',{count:'exact',head:true}).eq('sender_id',currentUser.id),sb.from('user_xp').select('xp').eq('user_id',currentUser.id).maybeSingle(),sb.from('ugr_user_achievements').select('achievement_key',{count:'exact',head:true}).eq('user_id',currentUser.id).not('unlocked_at','is',null),sb.from('ugr_user_gifts').select('id',{count:'exact',head:true}).eq('recipient_id',currentUser.id)]);const vals=[m.error?'—':Number(m.count||0).toLocaleString('ru-RU'),x.error?'—':Number(x.data?.xp||0).toLocaleString('ru-RU'),a.error?'—':Number(a.count||0).toLocaleString('ru-RU'),g.error?'—':Number(g.count||0).toLocaleString('ru-RU')];const labels=['Сообщения','Опыт XP','Достижения','Подарки'];box.innerHTML=vals.map((v,i)=>'<div class="ugr-profile-stat"><strong>'+v+'</strong><span>'+labels[i]+'</span></div>').join('');const errors=[m,x,a,g].filter(z=>z.error);if(errors.length)console.warn('Profile stats:',errors.map(z=>z.error.message))}
 function bindCurtainResistance(){
- if(window.__ugrCurtainResistanceBound)return;window.__ugrCurtainResistanceBound=true;
- let start=null;
- document.addEventListener('pointerdown',e=>{const stage=e.target.closest?.('.profile-curtain-stage');if(!stage?.classList.contains('closed'))return;start={stage,x:e.clientX,y:e.clientY};},{passive:true});
- document.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y,stage=start.stage;start=null;if(Math.abs(dx)<18||Math.abs(dx)<Math.abs(dy)*1.15)return;stage.classList.remove('tugging');void stage.offsetWidth;stage.classList.add('tugging');clearTimeout(stage._tugTimer);stage._tugTimer=setTimeout(()=>stage.classList.remove('tugging'),620);},{passive:true});
- document.addEventListener('pointercancel',()=>{if(start){start.stage.classList.remove('tugging');start=null;}},{passive:true});
+ if(window.__ugrSilkCurtainsBound)return;window.__ugrSilkCurtainsBound=true;
+ let active=null,closeTimers=new WeakMap();
+ const clearTimer=el=>{const t=closeTimers.get(el);if(t)clearTimeout(t);closeTimers.delete(el)};
+ document.addEventListener('pointerdown',e=>{
+  const stage=e.target.closest?.('.profile-curtain-stage');if(!stage?.classList.contains('closed'))return;
+  clearTimer(stage);active={stage,id:e.pointerId,x:e.clientX,lastX:e.clientX,moved:false};
+  stage.classList.add('dragging');stage.setPointerCapture?.(e.pointerId);
+ },{passive:true});
+ document.addEventListener('pointermove',e=>{
+  if(!active||active.id!==e.pointerId)return;
+  const dx=e.clientX-active.x,w=Math.max(1,active.stage.clientWidth/2);
+  if(Math.abs(dx)>5)active.moved=true;
+  const amount=Math.max(0,Math.min(1,Math.abs(dx)/w));
+  active.stage.style.setProperty('--silk-pull-left',dx>0?amount:0);
+  active.stage.style.setProperty('--silk-pull-right',dx<0?amount:0);
+  active.lastX=e.clientX;
+ },{passive:true});
+ const finish=e=>{
+  if(!active||e.pointerId!==active.id)return;
+  const {stage}=active,dx=e.clientX-active.x,moved=active.moved;active=null;
+  stage.classList.remove('dragging');
+  stage.style.removeProperty('--silk-pull-left');stage.style.removeProperty('--silk-pull-right');
+  if(moved&&Math.abs(dx)>Math.max(34,stage.clientWidth*.13)){
+   stage.classList.add('silk-revealed');clearTimer(stage);
+   closeTimers.set(stage,setTimeout(()=>stage.classList.remove('silk-revealed'),1900));
+  }
+ };
+ document.addEventListener('pointerup',finish,{passive:true});
+ document.addEventListener('pointercancel',finish,{passive:true});
 }
 bindCurtainResistance();
 
