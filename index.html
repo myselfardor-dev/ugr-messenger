@@ -488,6 +488,24 @@ body.ugr-focus-mode .sidebar .search{margin-top:14px}
 @media(max-width:480px){.profile-cover-editor .profile-curtain-stage,#publicCurtainPreview{height:365px!important}}
 @media(prefers-reduced-motion:reduce){.profile-curtain-stage .curtain{animation:none!important;transition:none!important}}
 
+
+/* Silk drapes v21: top-mounted, full profile-header coverage */
+#modal.profile-fullscreen .profile-cover-editor{height:clamp(170px,28vh,280px)!important;position:relative!important;overflow:visible!important;z-index:5!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage{position:absolute!important;inset:0 auto auto 0!important;width:100%!important;height:calc(clamp(170px,28vh,280px) + 165px)!important;z-index:30!important;display:block!important;overflow:hidden!important;pointer-events:none!important;touch-action:pan-y}
+#modal.profile-fullscreen .profile-editor-head{position:relative!important;z-index:2!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain{position:absolute!important;top:0!important;bottom:0!important;height:100%!important;width:50.5%!important;pointer-events:auto!important;border:0!important;border-radius:0 0 16px 16px!important;box-shadow:0 14px 28px #08061155,inset 0 0 22px #0002!important;transition:transform .65s cubic-bezier(.22,.72,.18,1)!important;will-change:transform;animation:ugrSoftSilk 7s ease-in-out infinite alternate!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain:before{content:""!important;position:absolute!important;inset:0!important;background:repeating-linear-gradient(90deg,#24152f35 0 4px,#ffffff28 8px 13px,#4c376050 17px 22px,#ffffff18 27px 33px,#26182f30 38px 44px),linear-gradient(90deg,#0003,transparent 25%,#ffffff22 48%,#0002 74%,#ffffff18)!important;opacity:1!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain:after{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(180deg,#ffffff22,transparent 20%,#0002 100%)!important;filter:none!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.left{left:0!important;right:auto!important;transform:translateX(0)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage .curtain.right{right:0!important;left:auto!important;transform:translateX(0)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.left{transform:translateX(var(--silk-left,0px))!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.closed .curtain.right{transform:translateX(calc(-1 * var(--silk-right,0px)))!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.dragging .curtain{transition:none!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.silk-open .curtain.left{transform:translateX(-102%)!important}
+#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage.silk-open .curtain.right{transform:translateX(102%)!important}
+@keyframes ugrSoftSilk{from{filter:brightness(.97);background-position:0 0}to{filter:brightness(1.05);background-position:8px 0}}
+@media(max-width:600px){#modal.profile-fullscreen .profile-cover-editor .profile-curtain-stage{height:calc(190px + 155px)!important}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -934,34 +952,32 @@ async function shareOwnProfile(){const url=ownProfileUrl();if(navigator.share){t
 async function loadOwnProfileStats(){const box=$('ownProfileStats');if(!box||!currentUser)return;const [m,x,a,g]=await Promise.all([sb.from('messages').select('id',{count:'exact',head:true}).eq('sender_id',currentUser.id),sb.from('user_xp').select('xp').eq('user_id',currentUser.id).maybeSingle(),sb.from('ugr_user_achievements').select('achievement_key',{count:'exact',head:true}).eq('user_id',currentUser.id).not('unlocked_at','is',null),sb.from('ugr_user_gifts').select('id',{count:'exact',head:true}).eq('recipient_id',currentUser.id)]);const vals=[m.error?'—':Number(m.count||0).toLocaleString('ru-RU'),x.error?'—':Number(x.data?.xp||0).toLocaleString('ru-RU'),a.error?'—':Number(a.count||0).toLocaleString('ru-RU'),g.error?'—':Number(g.count||0).toLocaleString('ru-RU')];const labels=['Сообщения','Опыт XP','Достижения','Подарки'];box.innerHTML=vals.map((v,i)=>'<div class="ugr-profile-stat"><strong>'+v+'</strong><span>'+labels[i]+'</span></div>').join('');const errors=[m,x,a,g].filter(z=>z.error);if(errors.length)console.warn('Profile stats:',errors.map(z=>z.error.message))}
 function bindCurtainResistance(){
  if(window.__ugrSilkCurtainsBound)return;window.__ugrSilkCurtainsBound=true;
- let active=null,closeTimers=new WeakMap();
- const clearTimer=el=>{const t=closeTimers.get(el);if(t)clearTimeout(t);closeTimers.delete(el)};
+ let drag=null;
+ const setPull=(stage,left,right)=>{stage.style.setProperty('--silk-left',left+'px');stage.style.setProperty('--silk-right',right+'px')};
  document.addEventListener('pointerdown',e=>{
-  const stage=e.target.closest?.('.profile-curtain-stage');if(!stage?.classList.contains('closed'))return;
-  clearTimer(stage);active={stage,id:e.pointerId,x:e.clientX,lastX:e.clientX,moved:false};
-  stage.classList.add('dragging');stage.setPointerCapture?.(e.pointerId);
+  const panel=e.target.closest?.('.profile-curtain-stage .curtain');if(!panel)return;
+  const stage=panel.closest('.profile-curtain-stage');if(!stage?.classList.contains('closed'))return;
+  drag={stage,panel,id:e.pointerId,x:e.clientX,side:panel.classList.contains('left')?'left':'right'};
+  panel.setPointerCapture?.(e.pointerId);stage.classList.add('dragging');
  },{passive:true});
  document.addEventListener('pointermove',e=>{
-  if(!active||active.id!==e.pointerId)return;
-  const dx=e.clientX-active.x,w=Math.max(1,active.stage.clientWidth/2);
-  if(Math.abs(dx)>5)active.moved=true;
-  const amount=Math.max(0,Math.min(1,Math.abs(dx)/w));
-  active.stage.style.setProperty('--silk-pull-left',dx>0?amount:0);
-  active.stage.style.setProperty('--silk-pull-right',dx<0?amount:0);
-  active.lastX=e.clientX;
+  if(!drag||drag.id!==e.pointerId)return;
+  const delta=e.clientX-drag.x,limit=Math.max(80,drag.stage.clientWidth*.48);
+  const reveal=drag.side==='left'?Math.max(0,Math.min(limit,delta)):Math.max(0,Math.min(limit,-delta));
+  setPull(drag.stage,drag.side==='left'?reveal:0,drag.side==='right'?reveal:0);
  },{passive:true});
  const finish=e=>{
-  if(!active||e.pointerId!==active.id)return;
-  const {stage}=active,dx=e.clientX-active.x,moved=active.moved;active=null;
-  stage.classList.remove('dragging');
-  stage.style.removeProperty('--silk-pull-left');stage.style.removeProperty('--silk-pull-right');
-  if(moved&&Math.abs(dx)>Math.max(34,stage.clientWidth*.13)){
-   stage.classList.add('silk-revealed');clearTimer(stage);
-   closeTimers.set(stage,setTimeout(()=>stage.classList.remove('silk-revealed'),1900));
+  if(!drag||drag.id!==e.pointerId)return;
+  const {stage}=drag;drag=null;stage.classList.remove('dragging');
+  const left=parseFloat(getComputedStyle(stage).getPropertyValue('--silk-left'))||0;
+  const right=parseFloat(getComputedStyle(stage).getPropertyValue('--silk-right'))||0;
+  if(Math.max(left,right)>stage.clientWidth*.22){
+   stage.classList.add('silk-open');
+   setTimeout(()=>stage.classList.remove('silk-open'),1600);
   }
+  setTimeout(()=>setPull(stage,0,0),30);
  };
- document.addEventListener('pointerup',finish,{passive:true});
- document.addEventListener('pointercancel',finish,{passive:true});
+ document.addEventListener('pointerup',finish,{passive:true});document.addEventListener('pointercancel',finish,{passive:true});
 }
 bindCurtainResistance();
 
