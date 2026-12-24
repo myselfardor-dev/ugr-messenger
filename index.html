@@ -1002,6 +1002,61 @@ body.ugr-reduced-motion #messages>.ugr-wallpaper-fx .fx-scene{animation:none!imp
 #modal .profile-curtain-stage .curtain.settling{transition:transform 1.05s cubic-bezier(.12,.9,.22,1.18),filter .5s ease!important}
 @media(prefers-reduced-motion:reduce){#modal .profile-curtain-stage .curtain{transition:none!important}}
 
+
+/* Curtain layer rebuild: the stage is a sibling overlay above cover, avatar and profile actions. */
+#modal.profile-fullscreen .profile-view.profile-editor,
+#modal #foreignProfile{position:relative!important;isolation:isolate!important}
+#modal.profile-fullscreen .profile-view.profile-editor>.profile-curtain-stage,
+#modal #foreignProfile>#publicCurtainPreview{
+  position:absolute!important;top:0!important;left:-24px!important;right:-24px!important;
+  width:auto!important;height:calc(clamp(170px,28vh,280px) + 165px)!important;
+  z-index:40!important;display:block!important;overflow:visible!important;
+  background:transparent!important;pointer-events:none!important;
+}
+#modal.profile-fullscreen .profile-view.profile-editor>.profile-curtain-stage .curtain,
+#modal #foreignProfile>#publicCurtainPreview .curtain{
+  position:absolute!important;top:0!important;bottom:0!important;height:100%!important;
+  width:54%!important;box-sizing:border-box!important;margin:0!important;
+  opacity:1!important;visibility:visible!important;pointer-events:none!important;
+  transform:none!important;transition:clip-path 1.12s cubic-bezier(.18,.82,.22,1)!important;
+  will-change:clip-path!important;overflow:hidden!important;
+  border:0!important;border-radius:0 0 16px 16px!important;
+  background-color:#28113f!important;
+  background-image:
+    linear-gradient(90deg,#090411 0%,#4a2674 9%,#180b2c 19%,#7449a0 31%,#26103f 43%,#8d62b5 53%,#210d39 65%,#68418f 78%,#160923 90%,#55327d 100%),
+    repeating-linear-gradient(90deg,#10091d 0 5px,#3c2254 8px 11px,#1b0c2d 16px 21px,#583b70 26px 30px,#170a29 36px 42px)!important;
+  box-shadow:0 18px 34px #05020c99,inset 0 0 28px #0008!important;
+}
+#modal.profile-fullscreen .profile-view.profile-editor>.profile-curtain-stage .curtain.left,
+#modal #foreignProfile>#publicCurtainPreview .curtain.left{
+  left:0!important;right:auto!important;clip-path:inset(0 100% 0 0)!important;
+}
+#modal.profile-fullscreen .profile-view.profile-editor>.profile-curtain-stage .curtain.right,
+#modal #foreignProfile>#publicCurtainPreview .curtain.right{
+  right:0!important;left:auto!important;clip-path:inset(0 0 0 100%)!important;
+}
+#modal.profile-fullscreen .profile-view.profile-editor>.profile-curtain-stage.closed .curtain.left,
+#modal #foreignProfile>#publicCurtainPreview.closed .curtain.left,
+#modal.profile-fullscreen .profile-view.profile-editor>.profile-curtain-stage.closed .curtain.right,
+#modal #foreignProfile>#publicCurtainPreview.closed .curtain.right{clip-path:inset(0)!important}
+#modal.profile-fullscreen .profile-view.profile-editor>.profile-curtain-stage.closed:after,
+#modal #foreignProfile>#publicCurtainPreview.closed:after{
+  z-index:60!important;top:50%!important;left:50%!important;
+  transform:translate(-50%,-50%)!important;white-space:nowrap!important;
+  text-shadow:0 2px 10px #000!important;pointer-events:none!important;
+}
+#modal.profile-fullscreen .profile-editor-head{position:relative!important;z-index:12!important}
+#modal.profile-fullscreen .profile-editor-head .profile-hero-avatar,
+#modal.profile-fullscreen .profile-editor-identity,
+#modal.profile-fullscreen .profile-editor-head>.smallbtn{z-index:12!important}
+@media(max-width:600px){
+ #modal.profile-fullscreen .profile-view.profile-editor>.profile-curtain-stage,
+ #modal #foreignProfile>#publicCurtainPreview{left:-14px!important;right:-14px!important;height:355px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #modal .profile-curtain-stage .curtain{transition:none!important}
+}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -1549,7 +1604,7 @@ async function openProfile(){
  <div class="profile-section profile-privacy-row"><div><strong>Приватность профиля</strong><div class="muted">Скрыть информацию от других пользователей</div></div><div class="curtain-tools" id="curtainTools"><button class="smallbtn" id="curtainDecorButton" type="button" onclick="scatterCurtainEmojis()">✨ Украшения</button><label class="curtain-color-control">🎨 Цвет<input type="color" value="#d9c6a9" oninput="setCurtainTone(this.value)" aria-label="Цвет штор"></label><button class="smallbtn" id="curtainButton" type="button" onclick="toggleCurtains()">Закрыть шторы</button></div></div>
  <div class="profile-section" id="pushSettings"><div class="profile-section-title">Уведомления</div><div id="pushStatus" class="muted">Проверяем поддержку уведомлений…</div><div class="row"><button class="primary" id="pushEnableButton" type="button" onclick="enablePushNotifications()">Включить</button><button class="smallbtn" id="pushDisableButton" type="button" onclick="disablePushNotifications()" style="display:none">Выключить</button></div></div>
  <div class="profile-section"><div class="profile-section-title">Подарки</div><div id="myGiftCollection" class="gift-collection"></div></div><button class="link profile-signout" type="button" onclick="signOut()">Выйти из аккаунта</button></div>`;
- $('modal').classList.remove('hidden');updatePushSettingsUI();loadGiftCollection($('myGiftCollection'),currentUser.id);
+ $('ownProfileCover').after($('ownCurtainPreview'));$('modal').classList.remove('hidden');updatePushSettingsUI();loadGiftCollection($('myGiftCollection'),currentUser.id);
  $('profileUsername').value=profile.username||'';$('displayName').value=profile.display_name||'';$('bio').value=profile.bio||'';
  $('previewNick').textContent='@'+(profile.username||'username');$('previewDisplayName').textContent=profile.display_name||'';renderAvatar($('previewAvatar'),profile);updateCurtainButton();
  if(profile.cover_url)$('ownProfileCover').style.backgroundImage="linear-gradient(180deg,#0002,#0008),url('"+profile.cover_url+"')";
