@@ -1500,6 +1500,27 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 @keyframes socialPopupFade{from{opacity:0}to{opacity:1}}
 @keyframes socialPopupIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.social-popup-backdrop,.social-popup-panel{animation:none}}
+/* Compact More control beside the avatar, below the cover */
+#modal.profile-fullscreen .profile-editor-head{gap:14px}
+#modal.profile-fullscreen .profile-editor-head .profile-more-compact{margin-left:auto;align-self:center;flex:none}
+.profile-more-compact{width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff22;border-radius:13px;background:linear-gradient(145deg,#29263a,#171a26);color:#eee8ff;font-size:25px;line-height:1;box-shadow:0 5px 16px #0004}
+.profile-more-compact:active{transform:scale(.94)}
+#modal.profile-fullscreen .profile-hero{padding:10px 12px 14px;text-align:left}
+#modal.profile-fullscreen .profile-hero-identity{display:flex;align-items:center;gap:14px;min-width:0}
+#modal.profile-fullscreen .profile-hero-identity .profile-hero-avatar{width:88px;height:88px;flex:none;margin:0}
+#modal.profile-fullscreen .profile-hero-text{min-width:0;flex:1}
+#modal.profile-fullscreen .profile-hero-text .profile-display-name{font-size:19px}
+#modal.profile-fullscreen .profile-hero-identity .profile-more-compact{flex:none;margin-left:auto}
+#modal.profile-fullscreen .profile-contact-actions{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:5px}
+#modal.profile-fullscreen .profile-social-editor{display:none!important}
+@media(max-width:480px){
+ #modal.profile-fullscreen .profile-editor-head .profile-hero-avatar{width:88px;height:88px}
+ #modal.profile-fullscreen .profile-editor-head{gap:11px}
+ #modal.profile-fullscreen .profile-hero-identity{gap:10px}
+ #modal.profile-fullscreen .profile-hero-identity .profile-hero-avatar{width:76px;height:76px}
+ #modal.profile-fullscreen .profile-hero-text .profile-display-name{font-size:17px}
+ .profile-more-compact{width:38px;height:38px;border-radius:12px}
+}
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -2130,7 +2151,7 @@ async function openProfile(){
  if(!profile){toast('Профиль ещё загружается');return}
  $('modalTitle').textContent='Мой профиль';$('modal').classList.add('profile-fullscreen');
  $('modalBody').innerHTML=`<div class="profile-view profile-editor"><div class="profile-cover-editor" id="ownProfileCover"><button class="cover-change" type="button" onclick="document.getElementById('coverFile').click()">🖼 Обложка</button><div class="profile-curtain-stage" id="ownCurtainPreview"><div class="curtain left"></div><div class="curtain right"></div></div></div><input id="coverFile" type="file" accept="image/*" hidden>
- <div class="profile-editor-head"><div class="profile-hero-avatar" id="previewAvatar" role="button" tabindex="0" aria-label="Изменить фото профиля" title="Нажмите, чтобы изменить фото">U</div><div class="profile-editor-identity"><div class="profile-display-name" id="previewDisplayName"></div><div class="profile-username" id="previewNick"></div></div></div><div class="profile-action-row own-profile-actions"><button class="profile-action" type="button" onclick="openProfileSocials(profile?.social_links)"><span class="action-icon">⋯</span><span>Ещё</span></button></div><input id="avatarFile" type="file" accept="image/*" hidden>
+ <div class="profile-editor-head"><div class="profile-hero-avatar" id="previewAvatar" role="button" tabindex="0" aria-label="Изменить фото профиля" title="Нажмите, чтобы изменить фото">U</div><div class="profile-editor-identity"><div class="profile-display-name" id="previewDisplayName"></div><div class="profile-username" id="previewNick"></div></div><button class="profile-more-compact" type="button" onclick="openOwnProfileSocials()" aria-label="Ещё" title="Ещё">⋯</button></div><input id="avatarFile" type="file" accept="image/*" hidden>
  <div class="profile-section profile-fields"><label>Имя<input id="displayName" class="field profile-input" maxlength="40"></label><label>Ник<input id="profileUsername" class="field profile-input" maxlength="20"></label><label>О себе<textarea id="bio" class="field profile-input profile-bio-input" maxlength="240" rows="2"></textarea></label><button class="primary" type="button" onclick="saveProfile()">Сохранить профиль</button></div>
  <div class="profile-section profile-social-editor"><div class="profile-section-title">Мои соцсети</div><div class="muted">Добавь ссылки на свои страницы. Пустые поля не будут видны в профиле.</div><div class="social-edit-list">
  <label><span class="social-brand vk">VK</span><input id="socialVk" class="field profile-input" type="url" placeholder="https://vk.com/username" inputmode="url"></label>
@@ -2163,14 +2184,13 @@ async function viewUserProfile(userId){
  const {data,error}=await sb.rpc('get_public_profile_details',{target_user_id:userId});if(error)throw error;const p=Array.isArray(data)?data[0]:data;if(!p){toast('Профиль недоступен');return}await attachAvatarAppearance([p]);
  const closed=!!p.profile_private;const online=typeof isUserOnline==='function'&&isUserOnline(userId);const {data:seenData}=await sb.rpc('get_profile_last_seen',{target_user_ids:[userId]});const seenRow=(seenData||[])[0];if(seenRow?.last_seen_at)lastSeenByUser.set(userId,seenRow.last_seen_at);const statusText=online?'В сети':formatLastSeen(seenRow?.last_seen_at);
  $('modalTitle').textContent='Профиль';
- $('modalBody').innerHTML=`<div class="profile-view" id="foreignProfile"><div class="ugr-public-hero-cover" id="publicProfileCover"></div><div class="profile-curtain-stage ${closed?'closed':''}" id="publicCurtainPreview"><div class="curtain left"></div><div class="curtain right"></div></div><div class="profile-hero"><div class="profile-hero-avatar" id="publicPreviewAvatar"></div><div class="profile-display-name" id="publicDisplayName"></div><div class="profile-username" id="publicPreviewNick"></div><div class="profile-status ${online?'':'offline'}" id="publicStatus">● ${statusText}</div></div><div class="profile-action-row"><button class="profile-action" id="publicCallButton"><span class="action-icon">📞</span><span>Звонок</span></button><button class="profile-action" id="publicWriteButton"><span class="action-icon">💬</span><span>Чат</span></button><button class="profile-action" id="publicMoreButton"><span class="action-icon">⋯</span><span>Ещё</span></button></div><div class="profile-section"><div class="profile-section-title">Информация о себе</div><div class="profile-section-value" id="publicBio">${closed?'': 'Нет информации о себе'}</div></div><div class="profile-section" id="publicMeta"><div class="profile-section-title">Информация</div><div class="profile-meta-row"><span>Имя пользователя</span><strong id="metaUsername"></strong></div><div class="profile-meta-row" id="joinedRow"><span>В UGR с</span><strong id="metaJoined">—</strong></div></div><div class="profile-section"><div class="profile-gift-heading"><div class="profile-section-title">🎁 Подарки</div><button class="gift-visibility-btn" type="button" onclick="toggleGiftCollection('publicGiftCollection',this)">Скрыть</button></div><div id="publicGiftCollection" class="gift-collection"><span class="muted">Загружаем коллекцию…</span></div></div><div class="profile-section"><div class="profile-section-title">Медиа</div><div class="profile-section-value muted" id="publicMedia">Медиафайлы появятся здесь, когда будет подключён общий медиакаталог.</div></div></div>`;
+ $('modalBody').innerHTML=`<div class="profile-view" id="foreignProfile"><div class="ugr-public-hero-cover" id="publicProfileCover"></div><div class="profile-curtain-stage ${closed?'closed':''}" id="publicCurtainPreview"><div class="curtain left"></div><div class="curtain right"></div></div><div class="profile-hero"><div class="profile-hero-identity"><div class="profile-hero-avatar" id="publicPreviewAvatar"></div><div class="profile-hero-text"><div class="profile-display-name" id="publicDisplayName"></div><div class="profile-username" id="publicPreviewNick"></div><div class="profile-status ${online?'':'offline'}" id="publicStatus">● ${statusText}</div></div><button class="profile-more-compact" id="publicMoreButton" type="button" aria-label="Ещё" title="Ещё">⋯</button></div></div><div class="profile-action-row profile-contact-actions"><button class="profile-action" id="publicCallButton"><span class="action-icon">📞</span><span>Звонок</span></button><button class="profile-action" id="publicWriteButton"><span class="action-icon">💬</span><span>Чат</span></button></div><div class="profile-section"><div class="profile-section-title">Информация о себе</div><div class="profile-section-value" id="publicBio">${closed?'': 'Нет информации о себе'}</div></div><div class="profile-section" id="publicMeta"><div class="profile-section-title">Информация</div><div class="profile-meta-row"><span>Имя пользователя</span><strong id="metaUsername"></strong></div><div class="profile-meta-row" id="joinedRow"><span>В UGR с</span><strong id="metaJoined">—</strong></div></div><div class="profile-section"><div class="profile-gift-heading"><div class="profile-section-title">🎁 Подарки</div><button class="gift-visibility-btn" type="button" onclick="toggleGiftCollection('publicGiftCollection',this)">Скрыть</button></div><div id="publicGiftCollection" class="gift-collection"><span class="muted">Загружаем коллекцию…</span></div></div><div class="profile-section"><div class="profile-section-title">Медиа</div><div class="profile-section-value muted" id="publicMedia">Медиафайлы появятся здесь, когда будет подключён общий медиакаталог.</div></div></div>`;
  $('modal').classList.remove('hidden');$('publicCurtainPreview').style.setProperty('--curtain-base',safeColor(p.curtain_color));renderCurtainDecorations($('publicCurtainPreview'),p.curtain_decorations||[]);$('publicProfileCover')?.style.setProperty('--ugr-cover',safeColor(p.curtain_color));if(p.cover_url)$('publicProfileCover').style.backgroundImage="linear-gradient(180deg,#0002,#0008),url('"+p.cover_url.replace(/'/g,'%27')+"')";if(p.cover_url)$('publicProfileCover').style.backgroundImage="linear-gradient(180deg,#0002,#0008),url('"+p.cover_url.replace(/'/g,'%27')+"')";$('publicDisplayName').textContent=p.display_name||p.username||'Пользователь';$('publicPreviewNick').textContent='@'+(p.username||'пользователь');$('metaUsername').textContent='@'+(p.username||'—');$('publicBio').textContent=p.bio||'Нет информации о себе';
  $('publicPreviewNick').after(Object.assign(document.createElement('div'),{className:'ugr-public-badges',textContent:p.created_at?Math.max(0,Math.floor((Date.now()-new Date(p.created_at).getTime())/86400000))+' дней в UGR':''}));ugrRenderProfileBadges(userId,$('publicPreviewNick'));if(p.created_at){$('metaJoined').textContent=new Date(p.created_at).toLocaleDateString('ru-RU',{year:'numeric',month:'long',day:'numeric'})}else{$('joinedRow').classList.add('hidden')}
  renderAvatar($('publicPreviewAvatar'),p);$('publicPreviewAvatar').classList.toggle('emoji-avatar',!p.avatar_url);
- $('publicMoreButton').onclick=()=>openProfileSocials(p.social_links);
  $('publicWriteButton').querySelector('span:last-child').textContent=closed?'Личка закрыта':'Чат';$('publicWriteButton').disabled=closed;$('publicWriteButton').title=closed?'Пользователь закрыл личные сообщения':'';$('publicWriteButton').onclick=()=>{if(closed){toast('Этот пользователь закрыл личные сообщения');return}startChat({id:userId,...p})};
  $('publicCallButton').onclick=()=>toast('Звонки пока не подключены к UGR MESSENGER');
- $('publicMoreButton').onclick=()=>{const action=confirm('Скопировать ссылку на профиль @'+(p.username||'пользователь')+'?');if(action){const url=location.origin+location.pathname+'?user='+encodeURIComponent(p.username||'');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(()=>toast('Ссылка скопирована')).catch(()=>toast(url));else toast(url)}};
+ $('publicMoreButton').onclick=()=>openProfileSocials(p.social_links);
  loadGiftCollection($('publicGiftCollection'),userId);
  }catch(e){toast('Не удалось открыть профиль: '+(e.message||e))}
 }
@@ -2213,6 +2233,28 @@ function readSocialLinks(){
  }
  return result;
 }
+
+function openOwnProfileSocials(){
+ const labels={vk:'VK',whatsapp:'WhatsApp',instagram:'Instagram',youtube:'YouTube',tiktok:'TikTok'};
+ const marks={vk:'VK',whatsapp:'WA',instagram:'◎',youtube:'▶',tiktok:'♪'};
+ const data=profile?.social_links&&typeof profile.social_links==='object'?profile.social_links:{};
+ const wrap=document.createElement('div');wrap.className='social-popup-backdrop';wrap.onclick=e=>{if(e.target===wrap)wrap.remove()};
+ const panel=document.createElement('div');panel.className='social-popup-panel';
+ const head=document.createElement('div');head.className='social-popup-head';head.innerHTML='<strong>Мои соцсети</strong>';
+ const close=document.createElement('button');close.type='button';close.className='social-popup-close';close.textContent='✕';close.onclick=()=>wrap.remove();head.append(close);panel.append(head);
+ const list=document.createElement('div');list.className='social-edit-list';
+ UGR_SOCIALS.forEach(item=>{const label=document.createElement('label');const icon=document.createElement('span');icon.className='social-brand '+({vk:'vk',whatsapp:'wa',instagram:'ig',youtube:'yt',tiktok:'tt'}[item.key]);icon.textContent=marks[item.key];const input=document.createElement('input');input.className='field profile-input';input.type='url';input.inputMode='url';input.placeholder=item.label+' · https://…';input.value=data[item.key]||'';input.dataset.socialKey=item.key;label.append(icon,input);list.append(label)});
+ panel.append(list);
+ const save=document.createElement('button');save.type='button';save.className='primary social-save-button';save.textContent='Сохранить ссылки';save.onclick=async()=>{
+  const next={};
+  for(const item of UGR_SOCIALS){const raw=list.querySelector('[data-social-key="'+item.key+'"]').value.trim();if(!raw)continue;let url;try{url=new URL(/^https?:\/\//i.test(raw)?raw:'https://'+raw)}catch(_){toast('Проверь ссылку '+item.label);return}if(url.protocol!=='https:'||!item.hosts.includes(url.hostname.toLowerCase())||url.username||url.password){toast('Для '+item.label+' нужна ссылка на официальный сайт соцсети');return}next[item.key]=url.href}
+  const {data:updated,error}=await sb.from('profiles').update({social_links:next}).eq('id',currentUser.id).select().single();
+  if(error){toast('Не удалось сохранить ссылки: '+error.message);return}
+  profile=updated;wrap.remove();toast('Соцсети сохранены');
+ };
+ panel.append(save);wrap.append(panel);document.body.append(wrap);
+}
+
 function openProfileSocials(links){
  const data=links&&typeof links==='object'?links:{};
  const labels={vk:'VK',whatsapp:'WhatsApp',instagram:'Instagram',youtube:'YouTube',tiktok:'TikTok'};
