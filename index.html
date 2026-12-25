@@ -1364,6 +1364,63 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 @media(max-width:420px){.ugr-arcade-grid{grid-template-columns:1fr 1fr;gap:8px}.ugr-game-tile{padding:11px;min-height:112px}.ugr-game-stage{padding:12px}}
 /* UGR founder and premium profile effects */
 .ugr-profile-status-badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}.ugr-founder-badge,.ugr-premium-badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:900;letter-spacing:.5px}.ugr-founder-badge{color:#f6dc8a;background:linear-gradient(120deg,#4b3713,#272014);border:1px solid #c69b42;box-shadow:0 0 14px #c69b4228}.ugr-premium-badge{color:#fff0b7;background:linear-gradient(120deg,#6e4a13,#332511);border:1px solid #e6bd55;box-shadow:0 0 16px #f4c95a38}.ugr-premium-profile .profile-hero-avatar{border:2px solid #e6bd55;box-shadow:0 0 0 4px #e6bd5522,0 0 25px #e6bd5566}.ugr-premium-profile .profile-display-name{color:#ffe7a0;text-shadow:0 0 15px #e6bd5544}.gift-premium .gift-aura{background:radial-gradient(circle,#f6d77b66,transparent 68%)}.gift-premium-mark{width:128px;height:128px;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:radial-gradient(circle at 50% 20%,#fff0bd,#d7a93e 38%,#68430f 100%);border:2px solid #ffe7a0;box-shadow:inset 0 0 18px #fff8,0 0 28px #e6bd5577;color:#382407}.gift-premium-mark span{font-size:52px;filter:drop-shadow(0 3px 4px #5b3b0a88)}.gift-premium-mark strong{font-size:13px;letter-spacing:2px;text-shadow:0 1px #fff7}.gift-object-premium{width:128px;height:128px;display:grid;place-items:center;filter:drop-shadow(0 10px 20px #000b)}.gift-collection-item .gift-object-premium{width:68px;height:68px}.gift-collection-item .gift-premium-mark{width:68px;height:68px;border-radius:17px}.gift-collection-item .gift-premium-mark span{font-size:28px}.gift-collection-item .gift-premium-mark strong{font-size:7px;letter-spacing:1px}.gift-reveal .gift-object-premium{width:190px;height:190px}.gift-reveal .gift-premium-mark{width:190px;height:190px;border-radius:42px}.gift-reveal .gift-premium-mark span{font-size:78px}.gift-reveal .gift-premium-mark strong{font-size:18px}
+
+/* UGR profile editor refresh: clean glass panel, compact fields */
+#modal.profile-fullscreen .profile-fields{
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px 13px;
+  padding:48px 18px 18px;
+  border:1px solid #ffffff12;
+  border-radius:22px;
+  background:linear-gradient(145deg,#1b1d2b 0%,#131722 72%);
+  box-shadow:0 16px 38px #0003,inset 0 1px 0 #ffffff08;
+}
+#modal.profile-fullscreen .profile-fields:before{
+  content:"НАСТРОЙКА ПРОФИЛЯ";
+  position:absolute;left:18px;top:17px;
+  color:#aaa4bd;font-size:10px;font-weight:850;letter-spacing:1.6px;
+}
+#modal.profile-fullscreen .profile-fields label{
+  gap:8px;color:#c3bfd0;font-size:12px;font-weight:700;letter-spacing:.25px;
+}
+#modal.profile-fullscreen .profile-fields label:before{
+  display:inline-grid;place-items:center;width:22px;height:22px;
+  margin-bottom:-3px;border:1px solid #a78bfa30;border-radius:7px;
+  background:#8b6ce91a;color:#c3adff;font-size:11px;
+}
+#modal.profile-fullscreen .profile-fields label:nth-child(1):before{content:"✦"}
+#modal.profile-fullscreen .profile-fields label:nth-child(2):before{content:"@"}
+#modal.profile-fullscreen .profile-fields label:nth-child(3):before{content:"✎"}
+#modal.profile-fullscreen .profile-fields .profile-input{
+  min-height:48px;padding:12px 14px;border:1px solid #34394b;
+  border-radius:13px;background:linear-gradient(180deg,#10131d,#171a27);
+  color:#f3f0fa;font-size:15px;box-shadow:inset 0 1px 3px #0003;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+#modal.profile-fullscreen .profile-fields .profile-input:focus{
+  outline:none;border-color:#9b7bf0;
+  background:#191a2a;box-shadow:0 0 0 3px #9875ef20,0 5px 18px #0002;
+}
+#modal.profile-fullscreen .profile-fields .profile-input::placeholder{color:#77758a}
+#modal.profile-fullscreen .profile-fields .profile-bio-input{
+  min-height:104px;resize:vertical;line-height:1.55;padding-top:13px;
+}
+#modal.profile-fullscreen .profile-fields .primary{
+  min-height:49px;margin-top:2px;border:1px solid #c5b0ff40;
+  border-radius:14px;background:linear-gradient(110deg,#7257ce,#9270eb 55%,#6e58c7);
+  box-shadow:0 8px 22px #7656d733,inset 0 1px 0 #ffffff30;
+  font-weight:800;letter-spacing:.15px;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+#modal.profile-fullscreen .profile-fields .primary:active{transform:scale(.985);filter:brightness(.94)}
+#modal.profile-fullscreen .profile-fields .primary:hover{filter:brightness(1.08);box-shadow:0 10px 26px #7656d744,inset 0 1px 0 #ffffff40}
+@media(max-width:600px){
+  #modal.profile-fullscreen .profile-fields{grid-template-columns:1fr;gap:14px;padding:47px 14px 14px;border-radius:19px}
+  #modal.profile-fullscreen .profile-fields label:nth-child(3),#modal.profile-fullscreen .profile-fields .primary{grid-column:auto}
+  #modal.profile-fullscreen .profile-fields .profile-input{min-height:49px;font-size:15px}
+  #modal.profile-fullscreen .profile-fields .profile-bio-input{min-height:112px}
+}
 </style>
 </head>
 <body><div id="authScreen" class="screen">
