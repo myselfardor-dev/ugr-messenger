@@ -1880,7 +1880,7 @@ function renderChats(){
   const top=document.createElement('div');top.className='chat-top';const n=document.createElement('span');n.className='chat-name';n.textContent=isDev?'Разработчик UGR':'@'+(c.other.username||'пользователь');
   if(isDev){const chip=document.createElement('span');chip.className='developer-chip';chip.textContent='СОЗДАТЕЛЬ';n.append(chip)}
   const t=document.createElement('span');t.className='time';t.textContent=c.last?new Date(c.last.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
-  const p=document.createElement('div');p.className='preview';p.textContent=c.last?.body|| (isDev?'Написать разработчику':'Начните переписку');
+  const p=document.createElement('div');p.className='preview';p.textContent=(typeof c.last?.body==='string'&&c.last.body.startsWith('🎮 UGR DUEL ·'))?'':(c.last?.body|| (isDev?'Написать разработчику':'Начните переписку'));
   const status=document.createElement('div');status.className='chat-status'+(isUserOnline(personId)?' online':'');status.textContent=(c.other.status_emoji||'')+(c.other.status_emoji?' ':'')+(c.other.status_text||getUserStatus(personId));
   top.append(n,t);info.append(top,p,status);const streakDays=ugrChatStreaks.get(personId)||0;if(streakDays>0){const flame=document.createElement('span');flame.className='chat-streak';flame.textContent='🔥 '+streakDays;flame.title='Серия общения: '+streakDays+' дней';el.append(av,info,flame)}else el.append(av,info);el.onclick=()=>openChat(c);list.append(el);
  });
