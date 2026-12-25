@@ -1630,6 +1630,47 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 
 /* Chat list: keep presence visible and keep streak below metadata, never beside timestamp. */
 .chat-presence{font-size:11px;line-height:1.25;color:#a7a0b2;margin-top:3px}.chat-presence.online{color:#7edba4}.chat-streak{display:inline-flex;width:max-content;max-width:100%;margin:5px 0 0;padding:3px 7px;font-size:11px;line-height:1.2}
+/* UGR Messenger collectible gift mark */
+.gift-ugr_messenger{--ga:#c45cff;--gb:#f4c52f}.gift-object-messenger{width:128px;height:128px;display:grid;place-items:center;filter:drop-shadow(0 10px 20px #000b)}.gift-messenger-mark{width:100%;height:100%;display:block;filter:drop-shadow(0 0 12px #a84cff66)}.gift-collection-item .gift-object-messenger{width:68px;height:68px}.gift-reveal .gift-object-messenger{width:190px;height:190px}
+
+
+/* Curtain color must come from the owner's saved profile on BOTH profile views. */
+#modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain,
+#modal #foreignProfile>#publicCurtainPreview .curtain{
+ background-color:var(--curtain-base,#594080)!important;
+ background-image:linear-gradient(90deg,
+  color-mix(in srgb,var(--curtain-base,#594080),black 48%) 0%,
+  color-mix(in srgb,var(--curtain-base,#594080),white 28%) 7%,
+  color-mix(in srgb,var(--curtain-base,#594080),black 24%) 15%,
+  color-mix(in srgb,var(--curtain-base,#594080),white 20%) 25%,
+  color-mix(in srgb,var(--curtain-base,#594080),black 34%) 37%,
+  color-mix(in srgb,var(--curtain-base,#594080),white 34%) 49%,
+  color-mix(in srgb,var(--curtain-base,#594080),black 22%) 61%,
+  color-mix(in srgb,var(--curtain-base,#594080),white 18%) 73%,
+  color-mix(in srgb,var(--curtain-base,#594080),black 40%) 86%,
+  color-mix(in srgb,var(--curtain-base,#594080),white 18%) 96%,
+  color-mix(in srgb,var(--curtain-base,#594080),black 48%) 100%)!important;
+}
+#modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain-sticker,
+#modal #foreignProfile>#publicCurtainPreview .curtain-sticker{
+ position:absolute!important;z-index:20!important;display:block!important;
+ pointer-events:none!important;line-height:1!important;white-space:nowrap!important;
+}
+
+
+/* Voice recording controls: unmistakable recording and send states */
+.record-btn{transition:background .18s,border-color .18s,transform .18s,color .18s;font-weight:900}
+.record-btn.recording{background:linear-gradient(145deg,#8b263d,#541b31)!important;border-color:#ff526f!important;color:#fff!important;box-shadow:0 0 0 4px #ff526f22,0 0 18px #ff526f55}
+.record-btn.voice-starting{background:#393047!important;border-color:#a78bfa!important;color:#d9c8ff!important}
+.voice-record-panel{min-height:66px;flex-wrap:wrap;background:linear-gradient(110deg,#241923,#191b27)!important;border-color:#a83b58!important;box-shadow:0 0 0 3px #e34c7020,0 8px 26px #0005}
+.voice-record-label{font-size:10px;font-weight:900;letter-spacing:1px;color:#ff8297;white-space:nowrap}
+.voice-record-timer{min-width:48px}
+.voice-record-panel .voice-cancel{padding:10px 12px;border:1px solid #68404d;border-radius:11px;background:#30212a;color:#ffc0ca}
+.voice-record-panel .voice-send{width:auto;height:44px;padding:0 16px;border-radius:12px;background:linear-gradient(135deg,#9b5de5,#7046c8);font-size:13px;font-weight:800;white-space:nowrap}
+.voice-record-panel .voice-send:disabled{opacity:.65;cursor:wait}
+@media(max-width:420px){.voice-record-panel{gap:8px;padding:9px}.voice-record-label{font-size:9px}.voice-record-panel .voice-cancel{padding:9px}.voice-record-panel .voice-send{height:42px;padding:0 11px;font-size:12px}}
+
+@media(max-width:700px){body{position:fixed;top:var(--viewport-offset,0px);left:0;right:0;width:100%;height:var(--app-height,100dvh);overflow:hidden}}
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -2756,7 +2797,7 @@ function syncAppViewport(){
  // visualViewport height can shrink when the mobile keyboard opens. Anchor app to its visible viewport.
  const vv=window.visualViewport;const h=vv?vv.height:window.innerHeight;const offset=vv?vv.offsetTop:0;
  document.documentElement.style.setProperty('--app-height',Math.max(240,h)+'px');document.documentElement.style.setProperty('--viewport-offset',offset+'px');
- if(activeChat)requestAnimationFrame(()=>{scrollMessages();$('messageInput').scrollIntoView({block:'nearest',behavior:'smooth'})});
+ if(activeChat)requestAnimationFrame(()=>scrollMessages());
 }
 window.addEventListener('resize',syncAppViewport);window.addEventListener('orientationchange',()=>setTimeout(syncAppViewport,250));
 if(window.visualViewport){window.visualViewport.addEventListener('resize',syncAppViewport);window.visualViewport.addEventListener('scroll',syncAppViewport)}
@@ -2912,42 +2953,3 @@ function ugrRpsPlay(player){if(ugrArcadeState!=='rps'||window.ugrRpsRound>=3)ret
 
 </body>
 </html>
-/* UGR Messenger collectible gift mark */
-.gift-ugr_messenger{--ga:#c45cff;--gb:#f4c52f}.gift-object-messenger{width:128px;height:128px;display:grid;place-items:center;filter:drop-shadow(0 10px 20px #000b)}.gift-messenger-mark{width:100%;height:100%;display:block;filter:drop-shadow(0 0 12px #a84cff66)}.gift-collection-item .gift-object-messenger{width:68px;height:68px}.gift-reveal .gift-object-messenger{width:190px;height:190px}
-
-
-/* Curtain color must come from the owner's saved profile on BOTH profile views. */
-#modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain,
-#modal #foreignProfile>#publicCurtainPreview .curtain{
- background-color:var(--curtain-base,#594080)!important;
- background-image:linear-gradient(90deg,
-  color-mix(in srgb,var(--curtain-base,#594080),black 48%) 0%,
-  color-mix(in srgb,var(--curtain-base,#594080),white 28%) 7%,
-  color-mix(in srgb,var(--curtain-base,#594080),black 24%) 15%,
-  color-mix(in srgb,var(--curtain-base,#594080),white 20%) 25%,
-  color-mix(in srgb,var(--curtain-base,#594080),black 34%) 37%,
-  color-mix(in srgb,var(--curtain-base,#594080),white 34%) 49%,
-  color-mix(in srgb,var(--curtain-base,#594080),black 22%) 61%,
-  color-mix(in srgb,var(--curtain-base,#594080),white 18%) 73%,
-  color-mix(in srgb,var(--curtain-base,#594080),black 40%) 86%,
-  color-mix(in srgb,var(--curtain-base,#594080),white 18%) 96%,
-  color-mix(in srgb,var(--curtain-base,#594080),black 48%) 100%)!important;
-}
-#modal.profile-fullscreen #modalBody>#ownCurtainPreview .curtain-sticker,
-#modal #foreignProfile>#publicCurtainPreview .curtain-sticker{
- position:absolute!important;z-index:20!important;display:block!important;
- pointer-events:none!important;line-height:1!important;white-space:nowrap!important;
-}
-
-
-/* Voice recording controls: unmistakable recording and send states */
-.record-btn{transition:background .18s,border-color .18s,transform .18s,color .18s;font-weight:900}
-.record-btn.recording{background:linear-gradient(145deg,#8b263d,#541b31)!important;border-color:#ff526f!important;color:#fff!important;box-shadow:0 0 0 4px #ff526f22,0 0 18px #ff526f55}
-.record-btn.voice-starting{background:#393047!important;border-color:#a78bfa!important;color:#d9c8ff!important}
-.voice-record-panel{min-height:66px;flex-wrap:wrap;background:linear-gradient(110deg,#241923,#191b27)!important;border-color:#a83b58!important;box-shadow:0 0 0 3px #e34c7020,0 8px 26px #0005}
-.voice-record-label{font-size:10px;font-weight:900;letter-spacing:1px;color:#ff8297;white-space:nowrap}
-.voice-record-timer{min-width:48px}
-.voice-record-panel .voice-cancel{padding:10px 12px;border:1px solid #68404d;border-radius:11px;background:#30212a;color:#ffc0ca}
-.voice-record-panel .voice-send{width:auto;height:44px;padding:0 16px;border-radius:12px;background:linear-gradient(135deg,#9b5de5,#7046c8);font-size:13px;font-weight:800;white-space:nowrap}
-.voice-record-panel .voice-send:disabled{opacity:.65;cursor:wait}
-@media(max-width:420px){.voice-record-panel{gap:8px;padding:9px}.voice-record-label{font-size:9px}.voice-record-panel .voice-cancel{padding:9px}.voice-record-panel .voice-send{height:42px;padding:0 11px;font-size:12px}}
