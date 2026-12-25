@@ -1554,9 +1554,23 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 #modal.profile-fullscreen #foreignProfile .profile-meta-row #publicProfileBadges{display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
 #modal.profile-fullscreen #foreignProfile .profile-meta-row #publicProfileBadges .ugr-profile-status-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin:0}
 #modal.profile-fullscreen #foreignProfile .profile-meta-row #publicProfileBadges .ugr-profile-badge{white-space:nowrap}
+
+/* Temporary winter welcome effect: only the sign-in screen, removed with authScreen. */
+#authScreen{isolation:isolate}
+#authScreen .panel{position:relative;z-index:2}
+.ugr-winter-snow{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;opacity:.72}
+.ugr-winter-snow:before,.ugr-winter-snow:after{content:"";position:absolute;top:-12vh;left:0;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:7vw 8vh 0 0 #ffffffb8,15vw 28vh 0 0 #ffffffa6,23vw 4vh 0 0 #ffffffd0,31vw 42vh 0 0 #ffffffa8,39vw 17vh 0 0 #ffffffc9,47vw 61vh 0 0 #ffffffa8,55vw 10vh 0 0 #ffffffc9,63vw 35vh 0 0 #ffffffa8,71vw 5vh 0 0 #ffffffc9,79vw 53vh 0 0 #ffffffa8,87vw 22vh 0 0 #ffffffc9,95vw 68vh 0 0 #ffffffa8,4vw 78vh 0 0 #ffffffc9,18vw 91vh 0 0 #ffffffa8,34vw 73vh 0 0 #ffffffc9,52vw 88vh 0 0 #ffffffa8,68vw 79vh 0 0 #ffffffc9,84vw 94vh 0 0 #ffffffa8,98vw 42vh 0 0 #ffffffc9;filter:drop-shadow(0 0 3px #dceaff88);animation:ugrWinterFall 17s linear infinite}
+.ugr-winter-snow:after{width:2px;height:2px;opacity:.72;transform:translateY(-25vh);box-shadow:11vw 14vh 0 0 #ffffffa8,20vw 55vh 0 0 #ffffffc9,28vw 25vh 0 0 #ffffffa8,36vw 83vh 0 0 #ffffffc9,44vw 37vh 0 0 #ffffffa8,58vw 67vh 0 0 #ffffffc9,66vw 16vh 0 0 #ffffffa8,74vw 45vh 0 0 #ffffffc9,82vw 8vh 0 0 #ffffffa8,91vw 76vh 0 0 #ffffffc9,2vw 49vh 0 0 #ffffffa8,14vw 71vh 0 0 #ffffffc9,42vw 5vh 0 0 #ffffffa8,61vw 92vh 0 0 #ffffffc9,77vw 87vh 0 0 #ffffffa8,96vw 31vh 0 0 #ffffffc9;animation-duration:25s;animation-delay:-11s}
+@keyframes ugrWinterFall{from{transform:translate3d(0,-12vh,0)}to{transform:translate3d(2vw,115vh,0)}}
+.social-brand{display:grid;place-items:center;line-height:1;color:#fff}
+.social-brand svg{display:block;width:72%;height:72%;fill:currentColor}
+.social-edit-list .social-brand svg{width:23px;height:23px}
+@media(prefers-reduced-motion:reduce){.ugr-winter-snow{display:none!important}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
+ <div class="ugr-winter-snow" aria-hidden="true"></div>
  <div class="panel">
   <img class="logo" src="./icons/icon-192.png?v=2" alt="UGR"><h1 style="margin-top:15px">UGR MESSENGER</h1>
   <div class="muted" id="authSubtitle">Твой личный мессенджер</div>
@@ -2268,6 +2282,17 @@ function readSocialLinks(){
  return result;
 }
 
+function ugrSocialIcon(key){
+ const paths={
+  vk:'<path d="M21.5 7.1c.15-.5 0-.86-.72-.86h-2.38c-.61 0-.89.32-1.04.68 0 0-1.22 2.98-2.95 4.92-.56.56-.82.74-1.13.74-.15 0-.38-.18-.38-.68V7.1c0-.61-.18-.86-.69-.86H8.47c-.38 0-.61.28-.61.54 0 .58.87.71.96 2.34v3.54c0 .78-.14.92-.45.92-.82 0-2.82-3-4-6.43-.24-.66-.47-.91-1.09-.91H.9c-.68 0-.82.32-.82.68 0 .64.82 3.82 3.82 8.02 2 2.87 4.82 4.42 7.38 4.42 1.53 0 1.72-.34 1.72-.93v-2.14c0-.68.14-.82.62-.82.35 0 .96.18 2.38 1.55 1.62 1.62 1.89 2.34 2.8 2.34h2.38c.68 0 1.02-.34.82-1.01-.22-.67-.99-1.65-2.02-2.81-.56-.67-1.4-1.39-1.65-1.75-.35-.46-.25-.67 0-1.08 0 0 2.92-4.11 3.22-5.51z"/>',
+  whatsapp:'<path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.3 4.75L7.1 20.5A10 10 0 1 0 12.04 2zm0 18.2a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-2.48.65.66-2.42-.2-.32a8.2 8.2 0 1 1 6.5 3.41zm4.5-6.15c-.25-.13-1.48-.73-1.71-.81-.23-.08-.4-.13-.57.13-.17.25-.65.81-.8.98-.15.17-.3.19-.55.06-.25-.13-1.05-.39-2-.1-.74-.67-1.24-1.5-1.39-1.75-.15-.25-.02-.39.11-.52.11-.11.25-.3.38-.44.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.45-.06-.13-.57-1.37-.78-1.88-.2-.49-.41-.42-.57-.43h-.49c-.17 0-.45.06-.68.32-.23.25-.89.87-.89 2.12s.91 2.46 1.04 2.63c.13.17 1.79 2.73 4.34 3.83.61.26 1.09.42 1.46.54.61.19 1.16.16 1.6.1.49-.07 1.48-.61 1.69-1.2.21-.59.21-1.1.15-1.2-.06-.1-.23-.17-.49-.3z"/>',
+  instagram:'<path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.25-3.25a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z"/>',
+  youtube:'<path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.55 3.6 12 3.6 12 3.6s-7.55 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.85.5 9.4.5 9.4.5s7.55 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>',
+  tiktok:'<path d="M19.6 6.2a5.8 5.8 0 0 1-3.5-4.9V1h-4.2v15.3a3.5 3.5 0 1 1-3-3.46V8.6a7.7 7.7 0 1 0 7.2 7.7V8.4a9.9 9.9 0 0 0 5.8 1.9V6.1c-.8 0-1.6-.1-2.3-.4z"/>'
+ };
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[key]||'')+'</svg>';
+}
+
 function openOwnProfileSocials(){
  const labels={vk:'VK',whatsapp:'WhatsApp',instagram:'Instagram',youtube:'YouTube',tiktok:'TikTok'};
  const marks={vk:'VK',whatsapp:'WA',instagram:'◎',youtube:'▶',tiktok:'♪'};
@@ -2277,7 +2302,7 @@ function openOwnProfileSocials(){
  const head=document.createElement('div');head.className='social-popup-head';head.innerHTML='<strong>Мои соцсети</strong>';
  const close=document.createElement('button');close.type='button';close.className='social-popup-close';close.textContent='✕';close.onclick=()=>wrap.remove();head.append(close);panel.append(head);
  const list=document.createElement('div');list.className='social-edit-list';
- UGR_SOCIALS.forEach(item=>{const label=document.createElement('label');const icon=document.createElement('span');icon.className='social-brand '+({vk:'vk',whatsapp:'wa',instagram:'ig',youtube:'yt',tiktok:'tt'}[item.key]);icon.textContent=marks[item.key];const input=document.createElement('input');input.className='field profile-input';input.type='url';input.inputMode='url';input.placeholder=item.label+' · https://…';input.value=data[item.key]||'';input.dataset.socialKey=item.key;label.append(icon,input);list.append(label)});
+ UGR_SOCIALS.forEach(item=>{const label=document.createElement('label');const icon=document.createElement('span');icon.className='social-brand '+({vk:'vk',whatsapp:'wa',instagram:'ig',youtube:'yt',tiktok:'tt'}[item.key]);icon.innerHTML=ugrSocialIcon(item.key);const input=document.createElement('input');input.className='field profile-input';input.type='url';input.inputMode='url';input.placeholder=item.label+' · https://…';input.value=data[item.key]||'';input.dataset.socialKey=item.key;label.append(icon,input);list.append(label)});
  panel.append(list);
  const save=document.createElement('button');save.type='button';save.className='primary social-save-button';save.textContent='Сохранить ссылки';save.onclick=async()=>{
   const next={};
@@ -2298,7 +2323,7 @@ function openProfileSocials(links){
  const head=document.createElement('div');head.className='social-popup-head';head.innerHTML='<strong>Социальные сети</strong>';
  const close=document.createElement('button');close.type='button';close.className='social-popup-close';close.textContent='✕';close.onclick=()=>wrap.remove();head.append(close);panel.append(head);
  const list=document.createElement('div');list.className='social-popup-list';
- Object.keys(labels).forEach(key=>{const href=data[key];if(!href)return;const a=document.createElement('a');a.className='social-popup-item';a.href=href;a.target='_blank';a.rel='noopener noreferrer';const icon=document.createElement('span');icon.className='social-brand '+({vk:'vk',whatsapp:'wa',instagram:'ig',youtube:'yt',tiktok:'tt'}[key]);icon.textContent=marks[key];const label=document.createElement('strong');label.textContent=labels[key];const arrow=document.createElement('span');arrow.className='social-popup-arrow';arrow.textContent='↗';a.append(icon,label,arrow);list.append(a)});
+ Object.keys(labels).forEach(key=>{const href=data[key];if(!href)return;const a=document.createElement('a');a.className='social-popup-item';a.href=href;a.target='_blank';a.rel='noopener noreferrer';const icon=document.createElement('span');icon.className='social-brand '+({vk:'vk',whatsapp:'wa',instagram:'ig',youtube:'yt',tiktok:'tt'}[key]);icon.innerHTML=ugrSocialIcon(key);const label=document.createElement('strong');label.textContent=labels[key];const arrow=document.createElement('span');arrow.className='social-popup-arrow';arrow.textContent='↗';a.append(icon,label,arrow);list.append(a)});
  if(!list.children.length){const empty=document.createElement('div');empty.className='muted social-popup-empty';empty.textContent='Пользователь пока не добавил ссылки';list.append(empty)}
  panel.append(list);wrap.append(panel);document.body.append(wrap);
 }
