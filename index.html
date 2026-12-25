@@ -1681,6 +1681,7 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 <script>
 const SUPABASE_URL='https://wpdltxncbzcuwmidtzys.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_PNACWSzOfHMNLFB-1Lbj7g_kqLVvKnM';
+const UGR_AUTH_REDIRECT_URL='https://myselfardor-dev.github.io/ugr-messenger/';
 let sb=null, currentUser=null, profile=null, chats=[], activeChat=null, channel=null, receiptPoll=null, authMode='login', authMethod='email', phoneAuthMode='login', phoneOtpPending=false, pendingPhone='', notificationChannel=null, unreadNotifications=0, totalXp=0, selectedAvatarEmoji='🙂', selectedAvatarPhoto=false, selectedCurtainColor='#5a3b8d', selectedAvatarAnimation='none', selectedAvatarFrame='none', presenceChannel=null, onlineUsers=new Set(), typingTimer=null, mediaRecorder=null, voiceChunks=[], isRecordingVoice=false;
 const DEVELOPER_USER_ID='3bc957da-10a5-4587-aa76-05f4d1d67bb2';
 let lastSeenByUser=new Map(),lastSeenHeartbeatTimer=null,giftCatalog=[],ugrChatStreaks=new Map();
@@ -1688,7 +1689,7 @@ const $=id=>document.getElementById(id);
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2600)}
 function initSupabase(){
  if(!window.supabase){$('authSubtitle').textContent='Не удалось загрузить клиент Supabase. Проверь подключение к интернету и перезапусти приложение.';return}
- sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  $('authForm').classList.remove('hidden');
  sb.auth.getSession().then(({data,error})=>{if(error)console.warn(error);if(data.session)enterApp(data.session.user)});
 }
@@ -1753,8 +1754,8 @@ async function submitAuth(){
   if(!email||password.length<8)throw Error('Укажи почту и пароль не короче 8 символов.');
   if(authMode==='signup'){
    if(!/^[a-z0-9_]{3,20}$/.test(username))throw Error('Ник: 3–20 символов, латиница, цифры или _.');
-   const {data,error}=await sb.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;
-   if(data.session)enterApp(data.user);else $('authError').textContent='Аккаунт создан. Подтверди почту по ссылке из письма, затем войди.';
+   const {data,error}=await sb.auth.signUp({email,password,options:{data:{username},emailRedirectTo:UGR_AUTH_REDIRECT_URL}});if(error)throw error;
+   if(data.session)enterApp(data.user);else $('authError').textContent='Письмо отправлено. Открой его и нажми «Подтвердить почту». После подтверждения UGR откроется автоматически. Возвращаться сюда и входить заново не нужно.';
   }else{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;enterApp(data.user)}
  }catch(e){$('authError').textContent=e.message||'Ошибка авторизации'}
 }
