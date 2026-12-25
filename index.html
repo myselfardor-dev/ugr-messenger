@@ -2641,13 +2641,13 @@ async function ugrCreateMoment(){
 }
 async function ugrOpenMoments(items,index,person){
  const m=items[index];if(!m)return;
- if(m.user_id!==currentUser.id)await sb.from('ugr_moment_views').upsert({moment_id:m.id,viewer_id:currentUser.id},{onConflict:'moment_id,viewer_id'});
+ if(m.user_id!==currentUser.id)await sb.from('ugr_moment_views').upsert({moment_id:m.id,viewer_id:currentUser.id},{onConflict:'moment_id,viewer_id'});else{const {data:views}=await sb.from('ugr_moment_views').select('viewer_id').eq('moment_id',m.id);const ids=(views||[]).map(v=>v.viewer_id).filter(id=>id!==currentUser.id);if(ids.length){const {data:cards}=await sb.rpc('get_profile_cards',{target_user_ids:ids});m._viewers=(cards||[]).map(p=>'@'+(p.username||'пользователь'))}}
  $('modalTitle').textContent=person?.username?'@'+person.username:'История UGR';
  let media=m.media_type==='image'?'<img src="'+m.media_url+'" alt="История">':m.media_type==='video'?'<video src="'+m.media_url+'" controls autoplay playsinline></video>':'<div class="ugr-moment-text"></div>';
  $('modalBody').innerHTML='<div class="ugr-moment-view">'+media+'<div class="ugr-moment-caption"></div><div class="muted"></div><div style="display:flex;gap:10px"><button class="smallbtn" id="ugrMomentPrev">Назад</button><button class="smallbtn" id="ugrMomentNext">Далее</button></div></div>';
  if(m.media_type==='text')$('modalBody').querySelector('.ugr-moment-text').textContent=m.caption||'';
  $('modalBody').querySelector('.ugr-moment-caption').textContent=m.caption||'';
- $('modalBody').querySelector('.muted').textContent=(index+1)+' / '+items.length;
+ $('modalBody').querySelector('.muted').textContent=(index+1)+' / '+items.length;if(m._viewers?.length)$('modalBody').querySelector('.muted').textContent+=' · Просмотрели: '+m._viewers.join(', ');
  $('ugrMomentPrev').disabled=index===0;$('ugrMomentNext').disabled=index>=items.length-1;
  $('ugrMomentPrev').onclick=()=>ugrOpenMoments(items,index-1,person);$('ugrMomentNext').onclick=()=>ugrOpenMoments(items,index+1,person);
  $('modal').classList.add('catalog-fullscreen');$('modal').classList.remove('hidden');
@@ -2687,17 +2687,9 @@ function ugrRenderOnlineDuel(d){
 }
 async function ugrDuelMove(move){
  const d=ugrDuelCurrent;if(!d||d.status!=='active')return;
- const state=structuredClone(d.state||{round:0,moves:{},scores:{}});state.moves=state.moves||{};if(state.moves[currentUser.id])return;state.moves[currentUser.id]=move;
- const {data,error}=await sb.from('ugr_duels').update({state}).eq('id',d.id).eq('status','active').select().single();
- if(error){toast('Не удалось отправить ход: '+error.message);return}ugrDuelCurrent=data;ugrRenderOnlineDuel(data);
- if(data.state?.moves?.[data.challenger_id]&&data.state?.moves?.[data.opponent_id]){
-  const a=data.state.moves[data.challenger_id],b=data.state.moves[data.opponent_id],win=(a===b)?null:((a==='rock'&&b==='scissors')||(a==='paper'&&b==='rock')||(a==='scissors'&&b==='paper')?data.challenger_id:data.opponent_id);
-  const scores={...(data.state.scores||{})};if(win)scores[win]=(scores[win]||0)+1;
-  const round=(data.state.round||0)+1,done=round>=3;
-  const next={round,moves:{},scores};
-  const {data:updated,error:finishErr}=await sb.from('ugr_duels').update({state:next,status:done?'completed':'active',winner_id:done?(scores[data.challenger_id]===scores[data.opponent_id]?null:(scores[data.challenger_id]>scores[data.opponent_id]?data.challenger_id:data.opponent_id)):null}).eq('id',d.id).eq('status','active').select().single();
-  if(!finishErr){ugrDuelCurrent=updated;ugrRenderOnlineDuel(updated)}
- }
+ const {data,error}=await sb.rpc('ugr_submit_duel_move',{p_duel_id:d.id,p_move:move});
+ if(error){toast(error.message||'Не удалось отправить ход');return}
+ ugrDuelCurrent=data;ugrRenderOnlineDuel(data);
 }
 
 </script>
