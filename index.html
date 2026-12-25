@@ -1733,16 +1733,32 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 const SUPABASE_URL='https://wpdltxncbzcuwmidtzys.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_PNACWSzOfHMNLFB-1Lbj7g_kqLVvKnM';
 const UGR_AUTH_REDIRECT_URL='https://myselfardor-dev.github.io/ugr-messenger/';
-let sb=null, currentUser=null, profile=null, chats=[], activeChat=null, channel=null, receiptPoll=null, authMode='login', authMethod='email', phoneAuthMode='login', phoneOtpPending=false, pendingPhone='', authBusy=false, pendingConfirmEmail='', notificationChannel=null, unreadNotifications=0, totalXp=0, selectedAvatarEmoji='🙂', selectedAvatarPhoto=false, selectedCurtainColor='#5a3b8d', selectedAvatarAnimation='none', selectedAvatarFrame='none', presenceChannel=null, onlineUsers=new Set(), typingTimer=null, mediaRecorder=null, voiceChunks=[], isRecordingVoice=false;
+let sb=null, currentUser=null, profile=null, appBootPromise=null, authStateSubscription=null, chats=[], activeChat=null, channel=null, receiptPoll=null, authMode='login', authMethod='email', phoneAuthMode='login', phoneOtpPending=false, pendingPhone='', authBusy=false, pendingConfirmEmail='', notificationChannel=null, unreadNotifications=0, totalXp=0, selectedAvatarEmoji='🙂', selectedAvatarPhoto=false, selectedCurtainColor='#5a3b8d', selectedAvatarAnimation='none', selectedAvatarFrame='none', presenceChannel=null, onlineUsers=new Set(), typingTimer=null, mediaRecorder=null, voiceChunks=[], isRecordingVoice=false;
 const DEVELOPER_USER_ID='3bc957da-10a5-4587-aa76-05f4d1d67bb2';
 let lastSeenByUser=new Map(),lastSeenHeartbeatTimer=null,giftCatalog=[],ugrChatStreaks=new Map();
 const $=id=>document.getElementById(id);
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2600)}
+function showAuthScreen(message=''){
+ currentUser=null;profile=null;
+ if(lastSeenHeartbeatTimer)clearInterval(lastSeenHeartbeatTimer);
+ $('app').classList.add('hidden');$('authScreen').classList.remove('hidden');
+ $('authForm').classList.remove('hidden');
+ if(message)$('authError').textContent=message;
+}
 function initSupabase(){
  if(!window.supabase){$('authSubtitle').textContent='Не удалось загрузить клиент Supabase. Проверь подключение к интернету и перезапусти приложение.';return}
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  $('authForm').classList.remove('hidden');
- sb.auth.getSession().then(({data,error})=>{if(error)console.warn(error);if(data.session)enterApp(data.session.user)});
+ authStateSubscription=sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){showAuthScreen('Сессия завершилась. Войди снова, переписка и профиль сохранены.');return}
+  if(session?.user&&['INITIAL_SESSION','SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED'].includes(event)){
+   if(currentUser?.id!==session.user.id&&!appBootPromise)queueMicrotask(()=>enterApp(session.user));
+  }
+ });
+ sb.auth.getSession().then(({data,error})=>{
+  if(error){console.warn('Session restore:',error.message);$('authError').textContent='Не удалось восстановить вход. Войди ещё раз.';return}
+  if(data.session?.user)void enterApp(data.session.user);
+ }).catch(error=>{console.warn('Session restore:',error);$('authError').textContent='Ошибка восстановления входа. Проверь подключение и попробуй войти.'});
 }
 function setAuthMethod(method){
  authMethod=method;
@@ -1844,17 +1860,27 @@ async function resendConfirmationEmail(){
  }
 }
 async function enterApp(user){
- currentUser=user;applyUgrPrefs();$('authScreen').classList.add('hidden');$('app').classList.remove('hidden');
- await loadProfile();
- startLastSeenTracking();
- await ensureDeveloperChat();
- subscribeGlobalMessages();
- subscribeNotifications();
- const sharedProfile=new URLSearchParams(location.search).get('user');
- if(sharedProfile&&/^[a-z0-9_]{3,20}$/.test(sharedProfile))setTimeout(()=>viewUserProfileByUsername(sharedProfile),250);
- sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){if(lastSeenHeartbeatTimer)clearInterval(lastSeenHeartbeatTimer);location.reload()}});
- void Promise.allSettled([claimDailyXp(),loadUnreadNotifications()]);
- await loadChats();
+ if(!user?.id||!sb)return;
+ if(appBootPromise){if(currentUser?.id===user.id)return appBootPromise;await appBootPromise}
+ if(currentUser?.id===user.id&&!$('app').classList.contains('hidden'))return;
+ appBootPromise=(async()=>{
+  currentUser=user;applyUgrPrefs();$('authScreen').classList.add('hidden');$('app').classList.remove('hidden');
+  try{
+   await loadProfile();
+   startLastSeenTracking();
+   await ensureDeveloperChat();
+   subscribeGlobalMessages();
+   subscribeNotifications();
+   const sharedProfile=new URLSearchParams(location.search).get('user');
+   if(sharedProfile&&/^[a-z0-9_]{3,20}$/.test(sharedProfile))setTimeout(()=>viewUserProfileByUsername(sharedProfile),250);
+   void Promise.allSettled([claimDailyXp(),loadUnreadNotifications()]);
+   await loadChats();
+  }catch(e){
+   console.error('UGR app startup:',e);
+   toast('Вход выполнен, но часть данных не загрузилась. Проверь интернет и обнови экран.');
+  }
+ })();
+ try{return await appBootPromise}finally{appBootPromise=null}
 }
 async function loadProfile(){
  const {data,error}=await sb.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
