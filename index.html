@@ -1648,6 +1648,7 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
     <input id="username" class="field hidden" autocomplete="username" placeholder="Уникальный ник (латиница, цифры, _)">
     <button id="authSubmit" class="primary" onclick="submitAuth()">Войти</button>
     <button class="link" id="authSwitch" onclick="toggleAuthMode()">Нет аккаунта? Зарегистрироваться</button>
+    <button class="link hidden" id="resendConfirm" onclick="resendConfirmationEmail()">Отправить письмо повторно</button>
    </div>
    <div id="phoneAuthFields" class="hidden">
     <input id="phone" class="field" type="tel" autocomplete="tel" inputmode="tel" placeholder="Номер с кодом страны, например +7 900 000-00-00">
@@ -1682,7 +1683,7 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 const SUPABASE_URL='https://wpdltxncbzcuwmidtzys.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_PNACWSzOfHMNLFB-1Lbj7g_kqLVvKnM';
 const UGR_AUTH_REDIRECT_URL='https://myselfardor-dev.github.io/ugr-messenger/';
-let sb=null, currentUser=null, profile=null, chats=[], activeChat=null, channel=null, receiptPoll=null, authMode='login', authMethod='email', phoneAuthMode='login', phoneOtpPending=false, pendingPhone='', notificationChannel=null, unreadNotifications=0, totalXp=0, selectedAvatarEmoji='🙂', selectedAvatarPhoto=false, selectedCurtainColor='#5a3b8d', selectedAvatarAnimation='none', selectedAvatarFrame='none', presenceChannel=null, onlineUsers=new Set(), typingTimer=null, mediaRecorder=null, voiceChunks=[], isRecordingVoice=false;
+let sb=null, currentUser=null, profile=null, chats=[], activeChat=null, channel=null, receiptPoll=null, authMode='login', authMethod='email', phoneAuthMode='login', phoneOtpPending=false, pendingPhone='', authBusy=false, pendingConfirmEmail='', notificationChannel=null, unreadNotifications=0, totalXp=0, selectedAvatarEmoji='🙂', selectedAvatarPhoto=false, selectedCurtainColor='#5a3b8d', selectedAvatarAnimation='none', selectedAvatarFrame='none', presenceChannel=null, onlineUsers=new Set(), typingTimer=null, mediaRecorder=null, voiceChunks=[], isRecordingVoice=false;
 const DEVELOPER_USER_ID='3bc957da-10a5-4587-aa76-05f4d1d67bb2';
 let lastSeenByUser=new Map(),lastSeenHeartbeatTimer=null,giftCatalog=[],ugrChatStreaks=new Map();
 const $=id=>document.getElementById(id);
@@ -1748,16 +1749,49 @@ async function submitPhoneAuth(){
  }catch(e){$('authError').textContent=e.message||'Ошибка авторизации по телефону'}
 }
 async function submitAuth(){
+ if(authBusy||!sb)return;
  const email=$('email').value.trim(),password=$('password').value,username=$('username').value.trim().toLowerCase();
  $('authError').textContent='';
+ authBusy=true;$('authSubmit').disabled=true;
+ const originalLabel=authMode==='login'?'Войти':'Создать аккаунт';
+ $('authSubmit').textContent=authMode==='login'?'Входим…':'Создаём аккаунт…';
  try{
   if(!email||password.length<8)throw Error('Укажи почту и пароль не короче 8 символов.');
   if(authMode==='signup'){
    if(!/^[a-z0-9_]{3,20}$/.test(username))throw Error('Ник: 3–20 символов, латиница, цифры или _.');
-   const {data,error}=await sb.auth.signUp({email,password,options:{data:{username},emailRedirectTo:UGR_AUTH_REDIRECT_URL}});if(error)throw error;
-   if(data.session)enterApp(data.user);else $('authError').textContent='Письмо отправлено. Открой его и нажми «Подтвердить почту». После подтверждения UGR откроется автоматически. Возвращаться сюда и входить заново не нужно.';
-  }else{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;enterApp(data.user)}
- }catch(e){$('authError').textContent=e.message||'Ошибка авторизации'}
+   const {data,error}=await sb.auth.signUp({email,password,options:{data:{username},emailRedirectTo:UGR_AUTH_REDIRECT_URL}});
+   if(error)throw error;
+   if(data.session&&data.user){enterApp(data.user);return}
+   pendingConfirmEmail=email;$('resendConfirm').classList.remove('hidden');
+   $('authError').textContent='Аккаунт создан. Открой письмо от UGR и нажми «Подтвердить почту». После подтверждения вернись сюда: если вход не выполнится автоматически, введи ту же почту и пароль. Проверь также папку «Спам».';
+  }else{
+   const {data,error}=await sb.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   enterApp(data.user);
+  }
+ }catch(e){
+  const msg=e.message||'Ошибка авторизации';
+  if(/email rate limit exceeded/i.test(msg))$('authError').textContent='Лимит отправки писем Supabase исчерпан. Не повторяй регистрацию: подожди сброса лимита. Если аккаунт уже создан, попробуй войти.';
+  else if(/invalid login credentials/i.test(msg))$('authError').textContent='Неверная почта или пароль. Если только что зарегистрировался, сначала подтверди почту.';
+  else $('authError').textContent=msg;
+ }finally{
+  authBusy=false;
+  if($('authSubmit')){$('authSubmit').disabled=false;$('authSubmit').textContent=originalLabel}
+ }
+}
+async function resendConfirmationEmail(){
+ if(!sb||!pendingConfirmEmail||authBusy)return;
+ authBusy=true;$('resendConfirm').disabled=true;$('resendConfirm').textContent='Отправляем…';
+ try{
+  const {error}=await sb.auth.resend({type:'signup',email:pendingConfirmEmail,options:{emailRedirectTo:UGR_AUTH_REDIRECT_URL}});
+  if(error)throw error;
+  $('authError').textContent='Повторное письмо отправлено. Проверь входящие и папку «Спам».';
+ }catch(e){
+  const msg=e.message||'Не удалось отправить письмо';
+  $('authError').textContent=/email rate limit exceeded/i.test(msg)?'Supabase временно ограничил отправку писем. Дождись сброса лимита.':'Ошибка повторной отправки: '+msg;
+ }finally{
+  authBusy=false;$('resendConfirm').disabled=false;$('resendConfirm').textContent='Отправить письмо повторно';
+ }
 }
 async function enterApp(user){
  currentUser=user;applyUgrPrefs();$('authScreen').classList.add('hidden');$('app').classList.remove('hidden');
