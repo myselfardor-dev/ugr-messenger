@@ -1588,6 +1588,25 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 .ugr-lab-identity small{color:#d2c4ed}
 @media(max-width:700px){.ugr-lab-tabs{gap:3px}.ugr-lab-tab{font-size:10px;padding:8px 1px}}
 
+
+/* UGR social layer */
+.ugr-moments-bar{display:flex;gap:12px;overflow-x:auto;padding:12px 14px 14px;scrollbar-width:none;border-bottom:1px solid var(--border,#ffffff12);min-height:94px}
+.ugr-moments-bar::-webkit-scrollbar{display:none}
+.ugr-moment-chip{flex:0 0 64px;width:64px;border:0;background:transparent;color:inherit;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;cursor:pointer}
+.ugr-moment-ring{width:58px;height:58px;border-radius:50%;padding:2px;background:linear-gradient(135deg,#f8c45b,#a45bff,#4aa9ff);display:grid;place-items:center}
+.ugr-moment-avatar{width:52px;height:52px;border-radius:50%;overflow:hidden;background:#202333;display:grid;place-items:center;border:2px solid #111}
+.ugr-moment-avatar img{width:100%;height:100%;object-fit:cover}
+.ugr-moment-chip small{font-size:10px;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted,#aaa)}
+.ugr-moment-add .ugr-moment-ring{background:#ffffff24}
+.ugr-moment-view{display:flex;flex-direction:column;gap:12px;align-items:center}
+.ugr-moment-view img,.ugr-moment-view video{max-width:100%;max-height:58vh;border-radius:16px;object-fit:contain}
+.ugr-moment-text{min-height:220px;width:100%;display:grid;place-items:center;padding:24px;border-radius:18px;background:linear-gradient(145deg,#22263c,#5a397a);font-size:24px;text-align:center;overflow-wrap:anywhere}
+.ugr-moment-caption{color:var(--muted,#aaa);text-align:center}
+.ugr-status-edit-row{display:flex;gap:8px}.ugr-status-edit-row input:first-child{max-width:76px;text-align:center}
+.ugr-head-streak{display:block;color:#ffb85c;font-size:11px;min-height:13px}
+.voice-speed{border:0;border-radius:9px;padding:5px 7px;background:#ffffff14;color:inherit;font-size:11px;align-self:center;cursor:pointer}
+.ugr-duel-choice{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.ugr-duel-choice button{font-size:26px;padding:12px 18px;border-radius:14px}
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -1623,60 +1642,19 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
  <aside class="sidebar">
   <div class="brand"><img class="logo" src="./icons/icon-192.png?v=2" alt="UGR"><div><div class="brand-name">UGR</div><div class="brand-sub">MESSENGER</div></div></div>
   <div class="search ugr-unified-search"><div class="ugr-search-wrap"><span class="ugr-search-icon">⌕</span><input id="searchChats" placeholder="Поиск чатов или людей..." autocomplete="off" oninput="handleUnifiedSearch()"><button type="button" class="ugr-search-clear hidden" id="clearUnifiedSearch" onclick="clearUnifiedSearch()" aria-label="Очистить поиск">×</button></div><div class="ugr-search-caption">Ищи по нику пользователя или по своим чатам</div></div>
-  <nav class="toolbar ugr-menu-grid" aria-label="Главное меню"><button class="smallbtn ugr-lab-launch" onclick="ugrOpenLab()"><span>✦</span>UGR SPACE · эксперимент</button><button class="smallbtn" onclick="openProfile()"><span>◉</span>Профиль</button><button class="smallbtn gift-launch" onclick="openGiftShop()"><span>🎁</span>Подарки</button><button class="smallbtn" onclick="openTop10()"><span>🏆</span>TOP-10</button><button class="smallbtn" onclick="ugrOpenControlCenter()"><span>⚙</span>Настройки</button></nav>
-  <div class="section">ВАШИ ЧАТЫ</div><div class="chat-list" id="chatList"></div>
+  <nav class="toolbar ugr-menu-grid" aria-label="Главное меню"><button class="smallbtn" onclick="openProfile()"><span>◉</span>Профиль</button><button class="smallbtn gift-launch" onclick="openGiftShop()"><span>🎁</span>Подарки</button><button class="smallbtn" onclick="openTop10()"><span>🏆</span>TOP-10</button><button class="smallbtn" onclick="ugrOpenControlCenter()"><span>⚙</span>Настройки</button></nav>
+  <div id="ugrMomentsBar" class="ugr-moments-bar"></div><div class="section">ВАШИ ЧАТЫ</div><div class="chat-list" id="chatList"></div>
   <div class="sidebar-bottom"><div class="me-avatar" id="myAvatar">U</div><div class="me"><strong id="myName">Профиль</strong><small id="myEmail"></small></div><button class="icon-btn" onclick="signOut()" title="Выйти">↪</button></div>
  </aside>
  <main class="main">
-  <header class="topbar"><button class="icon-btn mobile-back" onclick="backToChats()" aria-label="Назад">‹</button><div class="avatar" id="headAvatar">U</div><div class="top-info"><strong id="headName">UGR MESSENGER</strong><small id="headStatus">Выбери чат</small></div><button class="icon-btn" onclick="searchInChat()" title="Поиск по переписке" aria-label="Поиск по переписке">⌕</button><button class="icon-btn" onclick="openChatWallpaperSettings()" title="Обои чата" aria-label="Обои чата">▧</button></header>
+  <header class="topbar"><button class="icon-btn mobile-back" onclick="backToChats()" aria-label="Назад">‹</button><div class="avatar" id="headAvatar">U</div><div class="top-info"><strong id="headName">UGR MESSENGER</strong><small id="headStatus">Выбери чат</small><small id="headStreak" class="ugr-head-streak"></small></div><button class="icon-btn" onclick="searchInChat()" title="Поиск по переписке" aria-label="Поиск по переписке">⌕</button><button class="icon-btn" onclick="openChatWallpaperSettings()" title="Обои чата" aria-label="Обои чата">▧</button></header>
   <section class="messages" id="messages"><div class="empty"><div style="font-size:42px">✦</div>Найди друга и начни общение</div></section>
   <div class="composer-wrap" id="composer-wrap"><div class="composer"><textarea id="messageInput" rows="1" placeholder="Написать сообщение..." disabled></textarea><button type="button" class="record-btn ugr-game-launch" id="ugrGameLaunch" onclick="ugrOpenArcade()" title="Мини-игры UGR" aria-label="Мини-игры UGR">🎮</button><button type="button" class="record-btn" id="recordVoice" title="Удерживайте для записи голосового" aria-label="Удерживайте для записи голосового" disabled><svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path></svg></button><button class="send" id="send" onclick="sendMessage()" disabled>➤</button></div><div class="hint">Сообщения отправляются кнопкой ➤</div></div>
  </main>
 </div>
 <div id="modal" class="screen hidden"><div class="panel"><div class="row"><h2 id="modalTitle" style="flex:1;margin:0">Поиск</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><div id="modalBody" class="form"></div></div></div>
 <div id="toast" class="toast hidden"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-/* UGR SPACE: first five experimental modules. Prototype data stays on this device. */
-const UGR_LAB_KEY='ugr-space-lab-v1';
-let ugrLabTab='world';
-function ugrLabState(){try{return JSON.parse(localStorage.getItem(UGR_LAB_KEY)||'{}')}catch(_){return {}}}
-function ugrLabSave(v){localStorage.setItem(UGR_LAB_KEY,JSON.stringify(v))}
-function ugrLabEsc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function ugrOpenLab(tab){
- ugrLabTab=tab||'world';
- $('modalTitle').textContent='UGR SPACE';
- $('modal').classList.add('profile-fullscreen');
- ugrRenderLab();
- $('modal').classList.remove('hidden');
-}
-function ugrLabSwitch(tab){ugrLabTab=tab;ugrRenderLab()}
-function ugrRenderLab(){
- const st=ugrLabState(), tabs=[['world','🌍','WORLD'],['memory','▤','MEMORY'],['identity','✦','ID'],['live','◉','LIVE'],['signals','⌁','SIGNALS']];
- let html='<div class="muted">Пять новых направлений UGR. Сейчас это тестовый прототип.</div><div class="ugr-lab-tabs">'+tabs.map(t=>'<button class="ugr-lab-tab '+(ugrLabTab===t[0]?'active':'')+'" onclick="ugrLabSwitch(\''+t[0]+'\')">'+t[1]+' '+t[2]+'</button>').join('')+'</div>';
- if(ugrLabTab==='world'){
-  html+='<div class="ugr-lab-card"><h3>🌍 Твоё место в UGR</h3><p>Создай точку, которая станет частью общего мира: база, дом, двор или любимое место вашей компании.</p><input id="ugrWorldName" class="field" maxlength="40" placeholder="Название места"><textarea id="ugrWorldDesc" class="field" rows="2" maxlength="140" placeholder="Что здесь происходит?"></textarea><div class="ugr-lab-actions"><button class="primary" onclick="ugrLabAddWorld()">Создать место</button></div></div><div class="ugr-lab-list">'+((st.places||[]).map(p=>'<div class="ugr-lab-item"><strong>📍 '+ugrLabEsc(p.name)+'</strong><div class="muted">'+ugrLabEsc(p.desc)+'</div></div>').join('')||'<div class="muted">Пока пусто. Первое место можно создать выше.</div>')+'</div>';
- }else if(ugrLabTab==='memory'){
-  html+='<div class="ugr-lab-card"><h3>▤ Архив вашей истории</h3><p>Сохраняй события, которые не хочется терять среди тысяч сообщений.</p><input id="ugrMemoryTitle" class="field" maxlength="60" placeholder="Событие или воспоминание"><textarea id="ugrMemoryText" class="field" rows="3" maxlength="500" placeholder="Что произошло?"></textarea><div class="ugr-lab-actions"><button class="primary" onclick="ugrLabAddMemory()">Сохранить в архив</button></div></div><div class="ugr-lab-list">'+((st.memories||[]).slice().reverse().map(m=>'<div class="ugr-lab-item"><strong>'+ugrLabEsc(m.title)+'</strong><div class="muted">'+ugrLabEsc(m.date)+'</div><div>'+ugrLabEsc(m.text)+'</div></div>').join('')||'<div class="muted">Архив пока пуст.</div>')+'</div>';
- }else if(ugrLabTab==='identity'){
-  const nick=profile?.username||'username', name=profile?.display_name||profile?.username||'Твой профиль';
-  html+='<div class="ugr-lab-card"><h3>✦ Твоя карточка</h3><p>Персональный визуальный стиль, который будет узнаваем в UGR.</p><div class="ugr-lab-identity" id="ugrIdentityPreview"><strong>'+ugrLabEsc(name)+'</strong><small>@'+ugrLabEsc(nick)+' · '+ugrLabEsc(st.identityTag||'свой человек')+'</small></div><input id="ugrIdentityTag" class="field" maxlength="28" placeholder="Короткая подпись" value="'+ugrLabEsc(st.identityTag||'')+'"><div class="ugr-lab-actions"><button class="primary" onclick="ugrLabSaveIdentity()">Сохранить стиль</button></div></div>';
- }else if(ugrLabTab==='live'){
-  html+='<div class="ugr-lab-card"><h3>◉ Комната присутствия</h3><p>Идея LIVE: зайти в комнату с друзьями, быть на связи, слушать музыку и проводить время вместе.</p><div class="ugr-lab-status">'+(st.liveRoom?'Комната создана: '+ugrLabEsc(st.liveRoom):'Сейчас нет активной комнаты')+'</div><div class="ugr-lab-actions"><button class="primary" onclick="ugrLabCreateRoom()">Создать комнату</button><button class="smallbtn" onclick="ugrLabCloseRoom()">Закрыть</button></div><div class="ugr-lab-note">Пока это локальный макет: другие пользователи не подключаются, голосовой связи ещё нет.</div></div>';
- }else{
-  const signals=['Я рядом','Зови, если что','На связи','Занят, позже','Есть свободное время'];
-  html+='<div class="ugr-lab-card"><h3>⌁ Сигнал друзьям</h3><p>Короткий статус вместо сообщения в каждый чат.</p><div class="ugr-lab-list">'+signals.map((v,i)=>'<button class="smallbtn" onclick="ugrLabSetSignal('+i+')">'+ugrLabEsc(v)+'</button>').join('')+'</div><div class="ugr-lab-status" style="margin-top:12px">Твой сигнал: '+ugrLabEsc(st.signal||'не установлен')+'</div><div class="ugr-lab-note">Сигнал пока сохраняется только на этом устройстве.</div></div>';
- }
- html+='<div class="ugr-lab-note">Экспериментальная сборка. Данные этого прототипа хранятся локально и пока не синхронизируются между аккаунтами.</div>';
- $('modalBody').innerHTML=html;
-}
-function ugrLabAddWorld(){const n=$('ugrWorldName')?.value.trim();if(!n)return toast('Введи название места');const st=ugrLabState();st.places=st.places||[];st.places.push({name:n,desc:$('ugrWorldDesc').value.trim()});ugrLabSave(st);ugrRenderLab()}
-function ugrLabAddMemory(){const n=$('ugrMemoryTitle')?.value.trim(),t=$('ugrMemoryText')?.value.trim();if(!n||!t)return toast('Заполни событие и описание');const st=ugrLabState();st.memories=st.memories||[];st.memories.push({title:n,text:t,date:new Date().toLocaleDateString('ru-RU')});ugrLabSave(st);ugrRenderLab()}
-function ugrLabSaveIdentity(){const st=ugrLabState();st.identityTag=$('ugrIdentityTag')?.value.trim()||'свой человек';ugrLabSave(st);ugrRenderLab();toast('Карточка сохранена')}
-function ugrLabCreateRoom(){const st=ugrLabState();st.liveRoom='UGR-'+Math.random().toString(36).slice(2,7).toUpperCase();ugrLabSave(st);ugrRenderLab()}
-function ugrLabCloseRoom(){const st=ugrLabState();st.liveRoom='';ugrLabSave(st);ugrRenderLab()}
-function ugrLabSetSignal(i){const vals=['Я рядом','Зови, если что','На связи','Занят, позже','Есть свободное время'];const st=ugrLabState();st.signal=vals[i];ugrLabSave(st);ugrRenderLab();toast('Сигнал установлен')}
-
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://wpdltxncbzcuwmidtzys.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_PNACWSzOfHMNLFB-1Lbj7g_kqLVvKnM';
@@ -1857,7 +1835,7 @@ async function loadChats(){
   let card=null;if(other.user_id===DEVELOPER_USER_ID){const {data:devCard}=await sb.rpc('get_developer_profile_card');card=Array.isArray(devCard)?devCard[0]:devCard;}else{const {data:cards}=await sb.rpc('get_profile_cards',{target_user_ids:[other.user_id]});card=cards?.[0]||null;}const {data:details}=await sb.rpc('get_public_profile_details',{target_user_id:other.user_id});const detail=Array.isArray(details)?details[0]:details;const p=card?{...card,...(detail||{}),...(other.user_id===DEVELOPER_USER_ID?card:{}),id:other.user_id}:null;
   const {data:last}=await sb.from('messages').select('body,created_at').eq('conversation_id',id).order('created_at',{ascending:false}).limit(1);  if(p)chats.push({id,other:p,last:last?.[0]||null});
  }
- await attachAvatarAppearance(chats.map(c=>c.other));const idsForStatus=chats.map(c=>c.other.id||c.other.user_id).filter(Boolean);
+ await attachAvatarAppearance(chats.map(c=>c.other));const idsForStatus=chats.map(c=>c.other.id||c.other.user_id).filter(Boolean);if(idsForStatus.length){const {data:statuses,error:statusErr}=await sb.rpc('get_ugr_user_statuses',{target_user_ids:idsForStatus});if(!statusErr)(statuses||[]).forEach(s=>{const c=chats.find(z=>(z.other.id||z.other.user_id)===s.user_id);if(c)Object.assign(c.other,{status_text:s.status_text,status_emoji:s.status_emoji})})}
  if(idsForStatus.length){const {data:seen,error:seenError}=await sb.rpc('get_profile_last_seen',{target_user_ids:idsForStatus});if(!seenError)(seen||[]).forEach(x=>lastSeenByUser.set(x.user_id,x.last_seen_at));else console.warn('last seen:',seenError.message)} chats.sort((a,b)=>{const ap=(a.other.id||a.other.user_id)===DEVELOPER_USER_ID,bp=(b.other.id||b.other.user_id)===DEVELOPER_USER_ID;if(ap!==bp)return ap?-1:1;return new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0)});renderChats();
 }
 function formatLastSeen(value){
@@ -1882,7 +1860,7 @@ function renderChats(){
   if(isDev){const chip=document.createElement('span');chip.className='developer-chip';chip.textContent='СОЗДАТЕЛЬ';n.append(chip)}
   const t=document.createElement('span');t.className='time';t.textContent=c.last?new Date(c.last.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
   const p=document.createElement('div');p.className='preview';p.textContent=c.last?.body|| (isDev?'Написать разработчику':'Начните переписку');
-  const status=document.createElement('div');status.className='chat-status'+(isUserOnline(personId)?' online':'');status.textContent=getUserStatus(personId);
+  const status=document.createElement('div');status.className='chat-status'+(isUserOnline(personId)?' online':'');status.textContent=(c.other.status_emoji||'')+(c.other.status_emoji?' ':'')+(c.other.status_text||getUserStatus(personId));
   top.append(n,t);info.append(top,p,status);el.append(av,info);el.onclick=()=>openChat(c);list.append(el);
  });
  if(q.length>=2&&!window.ugrUnifiedSearchLoading&&matched.length===0){const empty=document.createElement('div');empty.className='ugr-search-empty';empty.textContent='Ищем пользователей…';list.append(empty)}
@@ -2023,7 +2001,7 @@ async function openChat(c){
  ugrUnreadInOpenChat=0;ugrLastTimelineDay='';
  if(receiptPoll){clearInterval(receiptPoll);receiptPoll=null}
  if(channel){await sb.removeChannel(channel);channel=null}
- clearSelection();activeChat=c;const isDev=(c.other.id||c.other.user_id)===DEVELOPER_USER_ID;$('headName').textContent=isDev?'Разработчик UGR':'@'+(c.other.username||'пользователь');$('headStatus').textContent=getUserStatus(c.other.id||c.other.user_id);renderAvatar($('headAvatar'),c.other);$('headName').onclick=()=>viewUserProfile(c.other.id||c.other.user_id);$('headAvatar').onclick=()=>viewUserProfile(c.other.id||c.other.user_id);$('headName').style.cursor='pointer';$('headAvatar').style.cursor='pointer';$('headAvatar').classList.add('profile-card-open');
+ clearSelection();activeChat=c;const isDev=(c.other.id||c.other.user_id)===DEVELOPER_USER_ID;$('headName').textContent=isDev?'Разработчик UGR':'@'+(c.other.username||'пользователь');$('headStatus').textContent=(c.other.status_emoji?c.other.status_emoji+' ':'')+(c.other.status_text||getUserStatus(c.other.id||c.other.user_id));$('headStreak').textContent='';ugrLoadStreak(c);renderAvatar($('headAvatar'),c.other);$('headName').onclick=()=>viewUserProfile(c.other.id||c.other.user_id);$('headAvatar').onclick=()=>viewUserProfile(c.other.id||c.other.user_id);$('headName').style.cursor='pointer';$('headAvatar').style.cursor='pointer';$('headAvatar').classList.add('profile-card-open');
  replyingTo=null;renderReplyCompose();$('messageInput').disabled=false;$('send').disabled=false;$('recordVoice').disabled=false;$('messages').innerHTML='<div class="empty">Загружаем сообщения…</div>';$('app').classList.add('show-chat');renderChats();
  channel=sb.channel('ugr-chat-'+c.id,{config:{broadcast:{self:false},presence:{key:currentUser.id}}})
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+c.id},payload=>{if(payload.new.sender_id!==currentUser.id){appendMessage(payload.new);markIncomingRead(c.id);ugrPlaySound()}})
@@ -2051,7 +2029,7 @@ function searchInChat(){
  };
  input.addEventListener('input',run);input.focus();
 }
-function refreshChatStatus(){if(!activeChat)return;const id=activeChat.other.id||activeChat.other.user_id;$('headStatus').textContent=getUserStatus(id);}
+function refreshChatStatus(){if(!activeChat)return;const id=activeChat.other.id||activeChat.other.user_id;const c=chats.find(z=>(z.other.id||z.other.user_id)===id);$('headStatus').textContent=(c?.other?.status_emoji?c.other.status_emoji+' ':'')+(c?.other?.status_text||getUserStatus(id));}
 function broadcastTyping(value){if(!channel||!activeChat)return;channel.send({type:'broadcast',event:'typing',payload:{user_id:currentUser.id,typing:value}})}
 async function loadMessages(id){
  const {data,error}=await sb.from('messages').select('id,conversation_id,sender_id,body,created_at,delivered_at,read_at,message_type,media_url,reactions,reply_to_id,pinned_at').eq('conversation_id',id).order('created_at',{ascending:true}).limit(500);
@@ -2106,7 +2084,7 @@ async function togglePin(m){const pinned=!!m.pinned_at;const {data,error}=await 
 async function loadPinnedMessage(id){const {data,error}=await sb.from('messages').select('id,body,message_type').eq('conversation_id',id).not('pinned_at','is',null).order('pinned_at',{ascending:false}).limit(1);if(error){console.warn('pinned message',error.message);return}document.querySelector('.pinned-banner')?.remove();if(data?.[0]){const bar=document.createElement('div');bar.className='pinned-banner';bar.innerHTML='<span>📌 Закреплено: '+escapeHtml((data[0].body||'Голосовое сообщение').slice(0,100))+'</span><b>Перейти →</b>';bar.onclick=()=>document.querySelector('[data-id="'+data[0].id+'"]')?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelector('.topbar').after(bar)}}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function deleteMessage(m){if(getUgrPrefs().confirmDelete!==false&&!confirm('Удалить это сообщение?'))return;const {error}=await sb.from('messages').delete().eq('id',m.id).eq('sender_id',currentUser.id);if(error)toast('Не удалось удалить: '+error.message);else{document.querySelector('[data-id="'+m.id+'"]')?.remove();toast('Сообщение удалено')}}
-function buildVoicePlayer(url,id){const card=document.createElement('div');card.className='voice-card';const audio=document.createElement('audio');audio.src=url;audio.preload='metadata';const play=document.createElement('button');play.type='button';play.className='voice-play';play.textContent='▶';const mid=document.createElement('div');mid.className='voice-mid';const wave=document.createElement('div');wave.className='voice-wave';const heights=[8,15,22,12,27,18,24,11,19,28,16,22,10,25,14,20,29,13,23,17,8,21,12,26,18,24,10,16,28,13,19,7,23,14,27,11,20,16,25,9,18,22,12,29];heights.forEach(h=>{const bar=document.createElement('span');bar.style.height=h+'px';wave.append(bar)});const time=document.createElement('div');time.className='voice-time';time.textContent='00:00';mid.append(wave,time);card.append(play,mid,audio);const fmt=n=>{if(!isFinite(n))return'0:00';return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')};function draw(){time.textContent=fmt(audio.duration).replace(/^([0-9]):/,'0$1:');const pct=audio.duration?audio.currentTime/audio.duration:0;wave.querySelectorAll('span').forEach((bar,i)=>bar.classList.toggle('played',i/ heights.length<pct))}audio.addEventListener('loadedmetadata',draw);audio.addEventListener('timeupdate',draw);audio.addEventListener('ended',()=>play.textContent='▶');play.onclick=()=>{if(audio.paused){document.querySelectorAll('.voice-card audio').forEach(a=>{if(a!==audio)a.pause()});audio.play().then(()=>play.textContent='Ⅱ').catch(()=>toast('Не удалось воспроизвести аудио'));}else{audio.pause();play.textContent='▶'}};wave.onclick=e=>{if(!audio.duration)return;const r=wave.getBoundingClientRect();audio.currentTime=Math.max(0,Math.min(audio.duration,(e.clientX-r.left)/r.width*audio.duration))};return card}
+function buildVoicePlayer(url,id){const card=document.createElement('div');card.className='voice-card';const audio=document.createElement('audio');audio.src=url;audio.preload='metadata';const play=document.createElement('button');play.type='button';play.className='voice-play';play.textContent='▶';const mid=document.createElement('div');mid.className='voice-mid';const wave=document.createElement('div');wave.className='voice-wave';const heights=[8,15,22,12,27,18,24,11,19,28,16,22,10,25,14,20,29,13,23,17,8,21,12,26,18,24,10,16,28,13,19,7,23,14,27,11,20,16,25,9,18,22,12,29];heights.forEach(h=>{const bar=document.createElement('span');bar.style.height=h+'px';wave.append(bar)});const speed=document.createElement('button');speed.type='button';speed.className='voice-speed';speed.textContent='1×';speed.title='Скорость воспроизведения';speed.onclick=()=>{const rates=[1,1.5,2],idx=rates.indexOf(audio.playbackRate),next=rates[(idx+1)%rates.length];audio.playbackRate=next;speed.textContent=next+'×'};const time=document.createElement('div');time.className='voice-time';time.textContent='00:00';mid.append(wave,time);card.append(play,mid,speed,audio);const fmt=n=>{if(!isFinite(n))return'0:00';return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')};function draw(){time.textContent=fmt(audio.duration).replace(/^([0-9]):/,'0$1:');const pct=audio.duration?audio.currentTime/audio.duration:0;wave.querySelectorAll('span').forEach((bar,i)=>bar.classList.toggle('played',i/ heights.length<pct))}audio.addEventListener('loadedmetadata',draw);audio.addEventListener('timeupdate',draw);audio.addEventListener('ended',()=>play.textContent='▶');play.onclick=()=>{if(audio.paused){document.querySelectorAll('.voice-card audio').forEach(a=>{if(a!==audio)a.pause()});audio.play().then(()=>play.textContent='Ⅱ').catch(()=>toast('Не удалось воспроизвести аудио'));}else{audio.pause();play.textContent='▶'}};wave.onclick=e=>{if(!audio.duration)return;const r=wave.getBoundingClientRect();audio.currentTime=Math.max(0,Math.min(audio.duration,(e.clientX-r.left)/r.width*audio.duration))};return card}
 function refreshMessage(m){const old=document.querySelector('[data-id="'+m.id+'"]');if(!old)return;const list=$('messages'),next=old.nextSibling,scrollTop=list.scrollTop,atBottom=list.scrollHeight-list.clientHeight-scrollTop<50;old.remove();selectedMessageIds.delete(m.id);appendMessage(m);const fresh=document.querySelector('[data-id="'+m.id+'"]');if(fresh&&next&&next.parentNode===list)list.insertBefore(fresh,next);if(!atBottom)list.scrollTop=scrollTop}
 function chooseReaction(id){const bubble=document.querySelector('[data-id="'+id+'"]');if(!bubble)return;let picker=bubble.querySelector('.reaction-picker');if(picker){picker.remove();return}picker=document.createElement('div');picker.className='reaction-picker message-tools';['❤️','🔥','👍','👎','😮','😂','😭','👏','🎉','🤡','💀','🥰','🤔','🙏','🤯','✨','🫡','🫶'].forEach(e=>{const b=document.createElement('button');b.className='reaction-chip';b.type='button';b.textContent=e;b.onclick=()=>{picker.remove();toggleReaction(id,e)};picker.append(b)});bubble.append(picker)}
 function selectMessage(id){if(!selectedMessageIds.has(id)){selectedMessageIds.add(id);document.querySelector('[data-id="'+id+'"]')?.classList.add('selected')}showSelectionBar()}
@@ -2261,7 +2239,7 @@ async function openProfile(){
  $('modalTitle').textContent='Мой профиль';$('modal').classList.add('profile-fullscreen');
  $('modalBody').innerHTML=`<div class="profile-view profile-editor"><div class="profile-cover-editor" id="ownProfileCover"><button class="cover-change" type="button" onclick="document.getElementById('coverFile').click()">🖼 Обложка</button><div class="profile-curtain-stage" id="ownCurtainPreview"><div class="curtain left"></div><div class="curtain right"></div></div></div><input id="coverFile" type="file" accept="image/*" hidden>
  <div class="profile-editor-head"><div class="profile-hero-avatar" id="previewAvatar" role="button" tabindex="0" aria-label="Изменить фото профиля" title="Нажмите, чтобы изменить фото">U</div><div class="profile-editor-identity"><div class="profile-display-name" id="previewDisplayName"></div><div class="profile-username" id="previewNick"></div></div><button class="profile-more-compact" type="button" onclick="openOwnProfileSocials()" aria-label="Ещё" title="Ещё">⋯</button></div><input id="avatarFile" type="file" accept="image/*" hidden>
- <div class="profile-section profile-fields"><label>Имя<input id="displayName" class="field profile-input" maxlength="40"></label><label>Ник<input id="profileUsername" class="field profile-input" maxlength="20"></label><label>О себе<textarea id="bio" class="field profile-input profile-bio-input" maxlength="240" rows="2"></textarea></label><button class="primary" type="button" onclick="saveProfile()">Сохранить профиль</button></div>
+ <div class="profile-section profile-fields"><label>Имя<input id="displayName" class="field profile-input" maxlength="40"></label><label>Ник<input id="profileUsername" class="field profile-input" maxlength="20"></label><label>О себе<textarea id="bio" class="field profile-input profile-bio-input" maxlength="240" rows="2"></textarea></label><div class="ugr-status-editor"><div class="profile-section-title">Статус</div><div class="ugr-status-edit-row"><input id="statusEmoji" class="field profile-input" maxlength="8" placeholder="🙂" aria-label="Эмодзи статуса"><input id="statusText" class="field profile-input" maxlength="48" placeholder="Например: В дороге"></div><div class="muted">Короткая подпись под именем. До 48 символов.</div></div><button class="primary" type="button" onclick="saveProfile()">Сохранить профиль</button></div>
  <div class="profile-section profile-social-editor"><div class="profile-section-title">Мои соцсети</div><div class="muted">Добавь ссылки на свои страницы. Пустые поля не будут видны в профиле.</div><div class="social-edit-list">
  <label><span class="social-brand vk">VK</span><input id="socialVk" class="field profile-input" type="url" placeholder="https://vk.com/username" inputmode="url"></label>
  <label><span class="social-brand wa">WA</span><input id="socialWhatsapp" class="field profile-input" type="url" placeholder="https://wa.me/номер" inputmode="url"></label>
@@ -2274,7 +2252,7 @@ async function openProfile(){
  <div class="profile-section"><div class="profile-gift-heading"><div class="profile-section-title">🎁 Подарки</div><button class="gift-visibility-btn" type="button" onclick="toggleGiftCollection('myGiftCollection',this)">Скрыть</button></div><div id="myGiftCollection" class="gift-collection"></div></div><button class="link profile-signout" type="button" onclick="signOut()">Выйти из аккаунта</button></div>`;
  selectedCurtainColor=safeColor(profile.curtain_color||'#594080');$('modalBody').prepend($('ownCurtainPreview'));$('curtainTonePicker').value=selectedCurtainColor;$('ownCurtainPreview').style.setProperty('--curtain-base',selectedCurtainColor);$('curtainPreview')?.style.setProperty('--curtain-base',selectedCurtainColor);renderCurtainDecorations($('ownCurtainPreview'),profile.curtain_decorations||[]);$('modal').classList.remove('hidden');updatePushSettingsUI();loadGiftCollection($('myGiftCollection'),currentUser.id);
  $('previewAvatar').onclick=()=>$('avatarFile').click();$('previewAvatar').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('avatarFile').click()}};
- $('profileUsername').value=profile.username||'';$('displayName').value=profile.display_name||'';$('bio').value=profile.bio||'';
+ $('profileUsername').value=profile.username||'';$('displayName').value=profile.display_name||'';$('bio').value=profile.bio||'';$('statusText').value=profile.status_text||'';$('statusEmoji').value=profile.status_emoji||'';
  const savedSocials=profile.social_links&&typeof profile.social_links==='object'?profile.social_links:{};
  $('socialVk').value=savedSocials.vk||'';$('socialWhatsapp').value=savedSocials.whatsapp||'';$('socialInstagram').value=savedSocials.instagram||'';$('socialYoutube').value=savedSocials.youtube||'';$('socialTiktok').value=savedSocials.tiktok||'';
  $('previewNick').textContent='@'+(profile.username||'username');$('previewDisplayName').textContent=profile.display_name||'';renderAvatar($('previewAvatar'),profile);updateCurtainButton();ugrRenderProfileBadges(currentUser.id,$('previewNick'));
@@ -2405,7 +2383,8 @@ async function saveProfile(){
  if(file){if(file.size>5*1024*1024){toast('Фото должно быть меньше 5 МБ');return}const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg',path=currentUser.id+'/'+Date.now()+'.'+ext;const {error:upErr}=await sb.storage.from('ugr-avatars').upload(path,file,{upsert:true,contentType:file.type||'image/jpeg'});if(upErr){toast('Не удалось загрузить фото: '+upErr.message);return}avatar_url=sb.storage.from('ugr-avatars').getPublicUrl(path).data.publicUrl}
  let cover_url=profile.cover_url||null;const coverFile=$('coverFile')?.files?.[0];
  if(coverFile){if(coverFile.size>8*1024*1024){toast('Обложка должна быть меньше 8 МБ');return}const ext=(coverFile.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg',path=currentUser.id+'/cover-'+Date.now()+'.'+ext;const {error:coverErr}=await sb.storage.from('ugr-avatars').upload(path,coverFile,{upsert:true,contentType:coverFile.type||'image/jpeg'});if(coverErr){toast('Не удалось загрузить обложку: '+coverErr.message);return}cover_url=sb.storage.from('ugr-avatars').getPublicUrl(path).data.publicUrl}
- const {data,error}=await sb.from('profiles').update({username,display_name,bio,social_links,avatar_url,avatar_emoji:file?null:(profile.avatar_emoji||null),cover_url,profile_private:!!profile.profile_private,curtain_color:safeColor(selectedCurtainColor||profile.curtain_color||'#594080')}).eq('id',currentUser.id).select().single();
+ const status_text=$('statusText')?.value.trim().slice(0,48)||'',status_emoji=$('statusEmoji')?.value.trim().slice(0,8)||'';
+ const {data,error}=await sb.from('profiles').update({username,display_name,bio,social_links,avatar_url,avatar_emoji:file?null:(profile.avatar_emoji||null),cover_url,profile_private:!!profile.profile_private,curtain_color:safeColor(selectedCurtainColor||profile.curtain_color||'#594080'),status_text,status_emoji,status_updated_at:new Date().toISOString()}).eq('id',currentUser.id).select().single();
  if(error){toast('Не удалось сохранить профиль: '+error.message);return}
  profile=data;$('myName').textContent='@'+profile.username;renderAvatar($('myAvatar'),profile);closeModal();toast('Профиль сохранён');
 }
@@ -2641,6 +2620,86 @@ initSupabase();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker:', err)));
 }
+
+/* UGR MOMENTS, status, streak and online duels */
+let ugrDuelChannel=null,ugrDuelCurrent=null;
+async function ugrLoadMoments(){
+ const bar=$('ugrMomentsBar');if(!bar||!currentUser)return;
+ const {data,error}=await sb.from('ugr_moments').select('id,user_id,media_url,media_type,caption,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(100);
+ if(error){console.warn('Moments:',error.message);return}
+ const rows=data||[],ids=[...new Set(rows.map(m=>m.user_id))],people={};
+ if(ids.length){const {data:p}=await sb.rpc('get_profile_cards',{target_user_ids:ids});(p||[]).forEach(v=>people[v.id||v.user_id]=v)}
+ const groups=new Map();rows.forEach(m=>{if(!groups.has(m.user_id))groups.set(m.user_id,[]);groups.get(m.user_id).push(m)});
+ bar.replaceChildren();
+ const add=document.createElement('button');add.className='ugr-moment-chip ugr-moment-add';add.innerHTML='<span class="ugr-moment-ring"><span class="ugr-moment-avatar">＋</span></span><small>Моя история</small>';add.onclick=ugrCreateMoment;bar.append(add);
+ groups.forEach((items,uid)=>{const p=people[uid]||{},b=document.createElement('button');b.className='ugr-moment-chip';const ring=document.createElement('span');ring.className='ugr-moment-ring';const av=document.createElement('span');av.className='ugr-moment-avatar';if(p.avatar_url){const im=document.createElement('img');im.src=p.avatar_url;av.append(im)}else av.textContent=(p.username||'U')[0].toUpperCase();ring.append(av);const label=document.createElement('small');label.textContent=uid===currentUser.id?'Вы':('@'+(p.username||'пользователь'));b.append(ring,label);b.onclick=()=>ugrOpenMoments(items,0,p);bar.append(b)});
+}
+async function ugrCreateMoment(){
+ const choice=prompt('Что добавить? Напиши текст или оставь поле пустым, чтобы выбрать фото/видео.','');if(choice===null)return;
+ if(choice.trim()){const {error}=await sb.from('ugr_moments').insert({user_id:currentUser.id,media_type:'text',caption:choice.trim()});if(error){toast('Не удалось опубликовать: '+error.message);return}await ugrLoadMoments();toast('История опубликована на 24 часа');return}
+ const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp,video/mp4,video/webm';input.onchange=async()=>{const f=input.files?.[0];if(!f)return;if(f.size>50*1024*1024){toast('Файл больше 50 МБ');return}const ext=(f.name.split('.').pop()||'jpg').toLowerCase(),path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;const {error:up}=await sb.storage.from('ugr-moments').upload(path,f,{upsert:false,contentType:f.type});if(up){toast('Не удалось загрузить: '+up.message);return}const url=sb.storage.from('ugr-moments').getPublicUrl(path).data.publicUrl;const {error}=await sb.from('ugr_moments').insert({user_id:currentUser.id,media_url:url,media_type:f.type.startsWith('video/')?'video':'image'});if(error){toast('Файл загружен, но история не создана: '+error.message);return}await ugrLoadMoments();toast('История опубликована на 24 часа')};input.click();
+}
+async function ugrOpenMoments(items,index,person){
+ const m=items[index];if(!m)return;
+ if(m.user_id!==currentUser.id)await sb.from('ugr_moment_views').upsert({moment_id:m.id,viewer_id:currentUser.id},{onConflict:'moment_id,viewer_id'});
+ $('modalTitle').textContent=person?.username?'@'+person.username:'История UGR';
+ let media=m.media_type==='image'?'<img src="'+m.media_url+'" alt="История">':m.media_type==='video'?'<video src="'+m.media_url+'" controls autoplay playsinline></video>':'<div class="ugr-moment-text"></div>';
+ $('modalBody').innerHTML='<div class="ugr-moment-view">'+media+'<div class="ugr-moment-caption"></div><div class="muted"></div><div style="display:flex;gap:10px"><button class="smallbtn" id="ugrMomentPrev">Назад</button><button class="smallbtn" id="ugrMomentNext">Далее</button></div></div>';
+ if(m.media_type==='text')$('modalBody').querySelector('.ugr-moment-text').textContent=m.caption||'';
+ $('modalBody').querySelector('.ugr-moment-caption').textContent=m.caption||'';
+ $('modalBody').querySelector('.muted').textContent=(index+1)+' / '+items.length;
+ $('ugrMomentPrev').disabled=index===0;$('ugrMomentNext').disabled=index>=items.length-1;
+ $('ugrMomentPrev').onclick=()=>ugrOpenMoments(items,index-1,person);$('ugrMomentNext').onclick=()=>ugrOpenMoments(items,index+1,person);
+ $('modal').classList.add('catalog-fullscreen');$('modal').classList.remove('hidden');
+}
+async function ugrLoadStreak(c){
+ const el=$('headStreak');if(!el||!c)return;const peer=c.other.id||c.other.user_id;const low=peer<currentUser.id?peer:currentUser.id,high=peer<currentUser.id?currentUser.id:peer;
+ const {data,error}=await sb.from('ugr_streaks').select('current_days,best_days,last_activity_date').eq('user_low',low).eq('user_high',high).maybeSingle();
+ if(error||!data){el.textContent='';return}el.textContent='🔥 '+data.current_days+' дней · рекорд '+data.best_days;
+}
+async function ugrStartOnlineDuel(){
+ if(!activeChat)return;const peer=activeChat.other.id||activeChat.other.user_id;
+ const {data,error}=await sb.from('ugr_duels').insert({conversation_id:activeChat.id,challenger_id:currentUser.id,opponent_id:peer,game_type:'rps',status:'invited',state:{round:0,moves:{},scores:{}}}).select().single();
+ if(error){toast('Не удалось отправить вызов: '+error.message);return}
+ ugrDuelCurrent=data;$('modalTitle').textContent='⚔️ Вызов отправлен';$('modalBody').innerHTML='<div class="ugr-arcade-intro">Ждём, пока собеседник примет игру. Камень, ножницы, бумага, три раунда.</div><button class="smallbtn" onclick="closeModal()">Закрыть</button>';$('modal').classList.add('catalog-fullscreen');$('modal').classList.remove('hidden');
+}
+async function ugrListenDuels(){
+ if(ugrDuelChannel||!currentUser)return;
+ ugrDuelChannel=sb.channel('ugr-duels-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'ugr_duels',filter:'opponent_id=eq.'+currentUser.id},payload=>{
+  const d=payload.new;if(d.status!=='invited')return;
+  const who=chats.find(c=>c.id===d.conversation_id)?.other?.username||'Собеседник';
+  if(confirm(who+' вызывает тебя на UGR DUEL. Принять?'))ugrAcceptDuel(d.id);else sb.from('ugr_duels').update({status:'declined'}).eq('id',d.id).eq('opponent_id',currentUser.id);
+ }).on('postgres_changes',{event:'UPDATE',schema:'public',table:'ugr_duels'},payload=>{
+  if(ugrDuelCurrent?.id===payload.new.id){ugrDuelCurrent=payload.new;ugrRenderOnlineDuel(payload.new)}
+ }).subscribe();
+}
+async function ugrAcceptDuel(id){
+ const {data,error}=await sb.from('ugr_duels').update({status:'active'}).eq('id',id).eq('opponent_id',currentUser.id).eq('status','invited').select().single();
+ if(error){toast('Не удалось принять игру: '+error.message);return}ugrDuelCurrent=data;ugrRenderOnlineDuel(data);$('modalTitle').textContent='⚔️ UGR DUEL';$('modal').classList.add('catalog-fullscreen');$('modal').classList.remove('hidden');
+}
+function ugrRenderOnlineDuel(d){
+ if(!d)return;$('modalTitle').textContent='⚔️ UGR DUEL · '+(d.status==='completed'?'Игра завершена':'Раунд '+((d.state?.round||0)+1));
+ const mine=d.state?.moves?.[currentUser.id],other=d.state?.moves?.[currentUser.id===d.challenger_id?d.opponent_id:d.challenger_id];
+ const choices=[['rock','✊'],['paper','✋'],['scissors','✌️']];
+ if(d.status==='invited'){$('modalBody').innerHTML='<p>Ожидание принятия вызова…</p>';return}
+ if(d.status==='completed'){$('modalBody').innerHTML='<h3>'+(d.winner_id===currentUser.id?'Ты победил!':d.winner_id?'Победил соперник':'Ничья')+'</h3><button class="smallbtn" onclick="closeModal()">Закрыть</button>';return}
+ $('modalBody').innerHTML='<p>Выбери жест. Когда оба игрока выберут, раунд завершится.</p><div class="ugr-duel-choice">'+choices.map(c=>'<button class="smallbtn" '+(mine?'disabled':'')+' onclick="ugrDuelMove(\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div><p class="muted">'+(mine?'Твой выбор принят. Ждём соперника.':'Выбор ещё не сделан.')+'</p><div class="muted">Счёт: '+JSON.stringify(d.state?.scores||{})+'</div>';
+}
+async function ugrDuelMove(move){
+ const d=ugrDuelCurrent;if(!d||d.status!=='active')return;
+ const state=structuredClone(d.state||{round:0,moves:{},scores:{}});state.moves=state.moves||{};if(state.moves[currentUser.id])return;state.moves[currentUser.id]=move;
+ const {data,error}=await sb.from('ugr_duels').update({state}).eq('id',d.id).eq('status','active').select().single();
+ if(error){toast('Не удалось отправить ход: '+error.message);return}ugrDuelCurrent=data;ugrRenderOnlineDuel(data);
+ if(data.state?.moves?.[data.challenger_id]&&data.state?.moves?.[data.opponent_id]){
+  const a=data.state.moves[data.challenger_id],b=data.state.moves[data.opponent_id],win=(a===b)?null:((a==='rock'&&b==='scissors')||(a==='paper'&&b==='rock')||(a==='scissors'&&b==='paper')?data.challenger_id:data.opponent_id);
+  const scores={...(data.state.scores||{})};if(win)scores[win]=(scores[win]||0)+1;
+  const round=(data.state.round||0)+1,done=round>=3;
+  const next={round,moves:{},scores};
+  const {data:updated,error:finishErr}=await sb.from('ugr_duels').update({state:next,status:done?'completed':'active',winner_id:done?(scores[data.challenger_id]===scores[data.opponent_id]?null:(scores[data.challenger_id]>scores[data.opponent_id]?data.challenger_id:data.opponent_id)):null}).eq('id',d.id).eq('status','active').select().single();
+  if(!finishErr){ugrDuelCurrent=updated;ugrRenderOnlineDuel(updated)}
+ }
+}
+
 </script>
 
 <script>
@@ -2691,7 +2750,7 @@ function ugrArcadeStats(){try{return JSON.parse(localStorage.getItem(UGR_ARCADE_
 function ugrSaveArcadeResult(game,result){const stats=ugrArcadeStats();stats[game]=stats[game]||{plays:0,best:null};stats[game].plays++;if(typeof result==='number'&&(stats[game].best===null||result<stats[game].best)&&game==='reaction')stats[game].best=result;if(typeof result==='number'&&game==='race'&&(stats[game].best===null||result>stats[game].best))stats[game].best=result;try{localStorage.setItem(UGR_ARCADE_STATS_KEY,JSON.stringify(stats))}catch(e){}}
 function ugrOpenArcade(){
  if(!activeChat){toast('Сначала открой переписку с другом');return}
- clearTimeout(ugrArcadeTimer);$('modalTitle').textContent='🎮 UGR DUEL';$('modal').classList.add('catalog-fullscreen');$('modalBody').innerHTML='<div class="ugr-arcade-intro">МИНИ-АРКАДА UGR · Тренируй реакцию, бей рекорды и отправляй результат прямо в чат. Рекорды хранятся на этом устройстве.</div><div class="ugr-arcade-grid"><button class="ugr-game-tile" onclick="ugrStartReaction()"><span class="ugr-game-icon">⚡</span><strong>Проверка реакции</strong><small>Нажми сразу, как экран станет зелёным.</small></button><button class="ugr-game-tile" onclick="ugrStartRace()"><span class="ugr-game-icon">🏁</span><strong>Гонка нажатий</strong><small>20 нажатий. Соревнуйся с виртуальным соперником.</small></button><button class="ugr-game-tile" onclick="ugrStartRps()"><span class="ugr-game-icon">✊</span><strong>Камень, ножницы, бумага</strong><small>Три раунда против бота.</small></button><button class="ugr-game-tile" onclick="ugrShowArcadeRecords()"><span class="ugr-game-icon">🏆</span><strong>Мои рекорды</strong><small>Посмотреть личную статистику.</small></button></div><div class="ugr-game-record" id="ugrArcadeRecords"></div>';$('modal').classList.remove('hidden');ugrRenderArcadeRecords();
+ clearTimeout(ugrArcadeTimer);$('modalTitle').textContent='🎮 UGR DUEL';$('modal').classList.add('catalog-fullscreen');$('modalBody').innerHTML='<div class="ugr-arcade-intro">МИНИ-АРКАДА UGR · Тренируй реакцию, бей рекорды и отправляй результат прямо в чат. Рекорды хранятся на этом устройстве.</div><div class="ugr-arcade-grid"><button class="ugr-game-tile" onclick="ugrStartOnlineDuel()"><span class="ugr-game-icon">⚔️</span><strong>Играть с другом</strong><small>Отправить приглашение в эту переписку.</small></button><button class="ugr-game-tile" onclick="ugrStartReaction()"><span class="ugr-game-icon">⚡</span><strong>Проверка реакции</strong><small>Нажми сразу, как экран станет зелёным.</small></button><button class="ugr-game-tile" onclick="ugrStartRace()"><span class="ugr-game-icon">🏁</span><strong>Гонка нажатий</strong><small>20 нажатий. Соревнуйся с виртуальным соперником.</small></button><button class="ugr-game-tile" onclick="ugrStartRps()"><span class="ugr-game-icon">✊</span><strong>Камень, ножницы, бумага</strong><small>Три раунда против бота.</small></button><button class="ugr-game-tile" onclick="ugrShowArcadeRecords()"><span class="ugr-game-icon">🏆</span><strong>Мои рекорды</strong><small>Посмотреть личную статистику.</small></button></div><div class="ugr-game-record" id="ugrArcadeRecords"></div>';$('modal').classList.remove('hidden');ugrRenderArcadeRecords();
 }
 function ugrRenderArcadeRecords(){const el=$('ugrArcadeRecords');if(!el)return;const s=ugrArcadeStats();el.textContent='⚡ Реакция: '+(s.reaction?.best? s.reaction.best+' мс':'нет рекорда')+'  ·  🏁 Гонка: '+(s.race?.best??'нет рекорда')+' нажатий  ·  ✊ Сыграно раундов: '+(s.rps?.plays||0)}
 function ugrGameStage(html){clearTimeout(ugrArcadeTimer);$('modalBody').innerHTML='<div class="ugr-game-stage" id="ugrGameStage">'+html+'</div><div class="ugr-game-foot"><button class="smallbtn" onclick="ugrOpenArcade()">← Все игры</button><button class="smallbtn" onclick="closeModal()">Закрыть</button></div>'}
