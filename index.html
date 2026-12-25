@@ -1485,6 +1485,21 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 .social-profile-link:active{transform:scale(.92)}
 .social-profile-link:hover{border-color:#a78bfa88;filter:brightness(1.13)}
 @media(max-width:600px){#modal.profile-fullscreen .profile-social-editor{padding:14px}.social-profile-row{gap:10px}.social-profile-link{width:46px;height:46px}}
+
+/* Social links live behind the profile's More button, not in the profile feed */
+.profile-action-row.own-profile-actions{margin:12px 0 16px}
+.social-popup-backdrop{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:22px;background:#05060bc9;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);animation:socialPopupFade .16s ease}
+.social-popup-panel{width:min(100%,360px);padding:17px;border:1px solid #ffffff1a;border-radius:22px;background:linear-gradient(155deg,#25283a,#151824 75%);box-shadow:0 24px 70px #0009;animation:socialPopupIn .2s ease}
+.social-popup-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;color:#f5f1ff;font-size:16px}
+.social-popup-close{width:32px;height:32px;border:1px solid #ffffff16;border-radius:10px;background:#ffffff0b;color:#d9d4e7}
+.social-popup-list{display:grid;gap:9px}
+.social-popup-item{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 11px;border:1px solid #ffffff12;border-radius:14px;background:#ffffff08;color:#f5f1ff;text-decoration:none}
+.social-popup-item strong{font-size:14px}
+.social-popup-arrow{margin-left:auto;color:#aaa1bd;font-size:18px}
+.social-popup-empty{padding:18px 8px;text-align:center;font-size:13px}
+@keyframes socialPopupFade{from{opacity:0}to{opacity:1}}
+@keyframes socialPopupIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.social-popup-backdrop,.social-popup-panel{animation:none}}
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -2115,7 +2130,7 @@ async function openProfile(){
  if(!profile){toast('Профиль ещё загружается');return}
  $('modalTitle').textContent='Мой профиль';$('modal').classList.add('profile-fullscreen');
  $('modalBody').innerHTML=`<div class="profile-view profile-editor"><div class="profile-cover-editor" id="ownProfileCover"><button class="cover-change" type="button" onclick="document.getElementById('coverFile').click()">🖼 Обложка</button><div class="profile-curtain-stage" id="ownCurtainPreview"><div class="curtain left"></div><div class="curtain right"></div></div></div><input id="coverFile" type="file" accept="image/*" hidden>
- <div class="profile-editor-head"><div class="profile-hero-avatar" id="previewAvatar" role="button" tabindex="0" aria-label="Изменить фото профиля" title="Нажмите, чтобы изменить фото">U</div><div class="profile-editor-identity"><div class="profile-display-name" id="previewDisplayName"></div><div class="profile-username" id="previewNick"></div></div></div><input id="avatarFile" type="file" accept="image/*" hidden>
+ <div class="profile-editor-head"><div class="profile-hero-avatar" id="previewAvatar" role="button" tabindex="0" aria-label="Изменить фото профиля" title="Нажмите, чтобы изменить фото">U</div><div class="profile-editor-identity"><div class="profile-display-name" id="previewDisplayName"></div><div class="profile-username" id="previewNick"></div></div></div><div class="profile-action-row own-profile-actions"><button class="profile-action" type="button" onclick="openProfileSocials(profile?.social_links)"><span class="action-icon">⋯</span><span>Ещё</span></button></div><input id="avatarFile" type="file" accept="image/*" hidden>
  <div class="profile-section profile-fields"><label>Имя<input id="displayName" class="field profile-input" maxlength="40"></label><label>Ник<input id="profileUsername" class="field profile-input" maxlength="20"></label><label>О себе<textarea id="bio" class="field profile-input profile-bio-input" maxlength="240" rows="2"></textarea></label><button class="primary" type="button" onclick="saveProfile()">Сохранить профиль</button></div>
  <div class="profile-section profile-social-editor"><div class="profile-section-title">Мои соцсети</div><div class="muted">Добавь ссылки на свои страницы. Пустые поля не будут видны в профиле.</div><div class="social-edit-list">
  <label><span class="social-brand vk">VK</span><input id="socialVk" class="field profile-input" type="url" placeholder="https://vk.com/username" inputmode="url"></label>
@@ -2152,7 +2167,7 @@ async function viewUserProfile(userId){
  $('modal').classList.remove('hidden');$('publicCurtainPreview').style.setProperty('--curtain-base',safeColor(p.curtain_color));renderCurtainDecorations($('publicCurtainPreview'),p.curtain_decorations||[]);$('publicProfileCover')?.style.setProperty('--ugr-cover',safeColor(p.curtain_color));if(p.cover_url)$('publicProfileCover').style.backgroundImage="linear-gradient(180deg,#0002,#0008),url('"+p.cover_url.replace(/'/g,'%27')+"')";if(p.cover_url)$('publicProfileCover').style.backgroundImage="linear-gradient(180deg,#0002,#0008),url('"+p.cover_url.replace(/'/g,'%27')+"')";$('publicDisplayName').textContent=p.display_name||p.username||'Пользователь';$('publicPreviewNick').textContent='@'+(p.username||'пользователь');$('metaUsername').textContent='@'+(p.username||'—');$('publicBio').textContent=p.bio||'Нет информации о себе';
  $('publicPreviewNick').after(Object.assign(document.createElement('div'),{className:'ugr-public-badges',textContent:p.created_at?Math.max(0,Math.floor((Date.now()-new Date(p.created_at).getTime())/86400000))+' дней в UGR':''}));ugrRenderProfileBadges(userId,$('publicPreviewNick'));if(p.created_at){$('metaJoined').textContent=new Date(p.created_at).toLocaleDateString('ru-RU',{year:'numeric',month:'long',day:'numeric'})}else{$('joinedRow').classList.add('hidden')}
  renderAvatar($('publicPreviewAvatar'),p);$('publicPreviewAvatar').classList.toggle('emoji-avatar',!p.avatar_url);
- const socialBlock=renderSocialLinks(p.social_links);if(socialBlock)$('publicBio').parentElement.before(socialBlock);
+ $('publicMoreButton').onclick=()=>openProfileSocials(p.social_links);
  $('publicWriteButton').querySelector('span:last-child').textContent=closed?'Личка закрыта':'Чат';$('publicWriteButton').disabled=closed;$('publicWriteButton').title=closed?'Пользователь закрыл личные сообщения':'';$('publicWriteButton').onclick=()=>{if(closed){toast('Этот пользователь закрыл личные сообщения');return}startChat({id:userId,...p})};
  $('publicCallButton').onclick=()=>toast('Звонки пока не подключены к UGR MESSENGER');
  $('publicMoreButton').onclick=()=>{const action=confirm('Скопировать ссылку на профиль @'+(p.username||'пользователь')+'?');if(action){const url=location.origin+location.pathname+'?user='+encodeURIComponent(p.username||'');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(()=>toast('Ссылка скопирована')).catch(()=>toast(url));else toast(url)}};
@@ -2197,6 +2212,19 @@ function readSocialLinks(){
   result[item.key]=url.href;
  }
  return result;
+}
+function openProfileSocials(links){
+ const data=links&&typeof links==='object'?links:{};
+ const labels={vk:'VK',whatsapp:'WhatsApp',instagram:'Instagram',youtube:'YouTube',tiktok:'TikTok'};
+ const marks={vk:'VK',whatsapp:'WA',instagram:'◎',youtube:'▶',tiktok:'♪'};
+ const wrap=document.createElement('div');wrap.className='social-popup-backdrop';wrap.onclick=e=>{if(e.target===wrap)wrap.remove()};
+ const panel=document.createElement('div');panel.className='social-popup-panel';
+ const head=document.createElement('div');head.className='social-popup-head';head.innerHTML='<strong>Социальные сети</strong>';
+ const close=document.createElement('button');close.type='button';close.className='social-popup-close';close.textContent='✕';close.onclick=()=>wrap.remove();head.append(close);panel.append(head);
+ const list=document.createElement('div');list.className='social-popup-list';
+ Object.keys(labels).forEach(key=>{const href=data[key];if(!href)return;const a=document.createElement('a');a.className='social-popup-item';a.href=href;a.target='_blank';a.rel='noopener noreferrer';const icon=document.createElement('span');icon.className='social-brand '+({vk:'vk',whatsapp:'wa',instagram:'ig',youtube:'yt',tiktok:'tt'}[key]);icon.textContent=marks[key];const label=document.createElement('strong');label.textContent=labels[key];const arrow=document.createElement('span');arrow.className='social-popup-arrow';arrow.textContent='↗';a.append(icon,label,arrow);list.append(a)});
+ if(!list.children.length){const empty=document.createElement('div');empty.className='muted social-popup-empty';empty.textContent='Пользователь пока не добавил ссылки';list.append(empty)}
+ panel.append(list);wrap.append(panel);document.body.append(wrap);
 }
 function renderSocialLinks(links){
  const box=document.createElement('div');box.className='profile-section profile-social-links';
