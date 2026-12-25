@@ -1464,6 +1464,27 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 #modal .panel>.row:first-child:after{content:"";position:absolute;left:12px;right:12px;bottom:-2px;height:7px;pointer-events:none;z-index:8;background:radial-gradient(circle at 6% 70%,#f6d98b 0 2px,transparent 3px),radial-gradient(circle at 19% 90%,#b5e9d4 0 2px,transparent 3px),radial-gradient(circle at 32% 70%,#f3a5a5 0 2px,transparent 3px),radial-gradient(circle at 45% 90%,#f6d98b 0 2px,transparent 3px),radial-gradient(circle at 58% 70%,#b5e9d4 0 2px,transparent 3px),radial-gradient(circle at 71% 90%,#f3a5a5 0 2px,transparent 3px),radial-gradient(circle at 84% 70%,#f6d98b 0 2px,transparent 3px),radial-gradient(circle at 96% 90%,#b5e9d4 0 2px,transparent 3px);filter:drop-shadow(0 0 3px #f4d28a55);animation:ugrHolidayGlow 4.8s ease-in-out infinite alternate}
 .brand{position:relative}
 .brand:after{content:"";position:absolute;left:4px;right:4px;bottom:-7px;height:5px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 8% 50%,#f6d98b 0 2px,transparent 3px),radial-gradient(circle at 29% 50%,#b5e9d4 0 2px,transparent 3px),radial-gradient(circle at 50% 50%,#f3a5a5 0 2px,transparent 3px),radial-gradient(circle at 71% 50%,#f6d98b 0 2px,transparent 3px),radial-gradient(circle at 92% 50%,#b5e9d4 0 2px,transparent 3px);opacity:.72;animation:ugrHolidayGlow 4.8s ease-in-out infinite alternate}
+
+/* Profile social links editor and public icon row */
+#modal.profile-fullscreen .profile-social-editor{border:1px solid #34394b;border-radius:20px;background:linear-gradient(145deg,#1b1d2b,#131722);padding:17px}
+#modal.profile-fullscreen .profile-social-editor>.muted{font-size:12px;line-height:1.45;margin:-3px 0 14px}
+#modal.profile-fullscreen .social-edit-list{display:grid;gap:10px}
+#modal.profile-fullscreen .social-edit-list label{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:11px}
+#modal.profile-fullscreen .social-edit-list .profile-input{min-width:0;height:43px;min-height:43px;padding:9px 12px;font-size:13px}
+.social-brand{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;font-size:13px;font-weight:900;letter-spacing:-.5px;color:#fff;box-shadow:inset 0 1px 0 #ffffff35}
+.social-brand.vk,.social-brand.vk{background:linear-gradient(145deg,#1685e8,#0862b4)}
+.social-brand.wa{background:linear-gradient(145deg,#28c86b,#138c48)}
+.social-brand.ig{background:linear-gradient(145deg,#f6a04b,#c33c86 58%,#6549c8)}
+.social-brand.yt{background:linear-gradient(145deg,#ff4545,#c51f2b)}
+.social-brand.tt{background:linear-gradient(145deg,#24242b,#09090c);text-shadow:2px 1px #ff426f,-2px -1px #32d9e8}
+#modal.profile-fullscreen .social-save-button{width:100%;margin-top:14px;min-height:45px}
+.profile-social-links{padding-top:15px;padding-bottom:15px}
+.social-profile-row{display:flex;flex-wrap:wrap;gap:12px}
+.social-profile-link{display:grid;place-items:center;width:48px;height:48px;border:1px solid #ffffff17;border-radius:15px;background:linear-gradient(145deg,#262a39,#171b27);box-shadow:0 6px 16px #0003;transition:transform .18s ease,border-color .18s ease,filter .18s ease}
+.social-profile-link .social-brand{width:35px;height:35px;border-radius:11px}
+.social-profile-link:active{transform:scale(.92)}
+.social-profile-link:hover{border-color:#a78bfa88;filter:brightness(1.13)}
+@media(max-width:600px){#modal.profile-fullscreen .profile-social-editor{padding:14px}.social-profile-row{gap:10px}.social-profile-link{width:46px;height:46px}}
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -2096,12 +2117,21 @@ async function openProfile(){
  $('modalBody').innerHTML=`<div class="profile-view profile-editor"><div class="profile-cover-editor" id="ownProfileCover"><button class="cover-change" type="button" onclick="document.getElementById('coverFile').click()">🖼 Обложка</button><div class="profile-curtain-stage" id="ownCurtainPreview"><div class="curtain left"></div><div class="curtain right"></div></div></div><input id="coverFile" type="file" accept="image/*" hidden>
  <div class="profile-editor-head"><div class="profile-hero-avatar" id="previewAvatar" role="button" tabindex="0" aria-label="Изменить фото профиля" title="Нажмите, чтобы изменить фото">U</div><div class="profile-editor-identity"><div class="profile-display-name" id="previewDisplayName"></div><div class="profile-username" id="previewNick"></div></div></div><input id="avatarFile" type="file" accept="image/*" hidden>
  <div class="profile-section profile-fields"><label>Имя<input id="displayName" class="field profile-input" maxlength="40"></label><label>Ник<input id="profileUsername" class="field profile-input" maxlength="20"></label><label>О себе<textarea id="bio" class="field profile-input profile-bio-input" maxlength="240" rows="2"></textarea></label><button class="primary" type="button" onclick="saveProfile()">Сохранить профиль</button></div>
+ <div class="profile-section profile-social-editor"><div class="profile-section-title">Мои соцсети</div><div class="muted">Добавь ссылки на свои страницы. Пустые поля не будут видны в профиле.</div><div class="social-edit-list">
+ <label><span class="social-brand vk">VK</span><input id="socialVk" class="field profile-input" type="url" placeholder="https://vk.com/username" inputmode="url"></label>
+ <label><span class="social-brand wa">WA</span><input id="socialWhatsapp" class="field profile-input" type="url" placeholder="https://wa.me/номер" inputmode="url"></label>
+ <label><span class="social-brand ig">◎</span><input id="socialInstagram" class="field profile-input" type="url" placeholder="https://instagram.com/username" inputmode="url"></label>
+ <label><span class="social-brand yt">▶</span><input id="socialYoutube" class="field profile-input" type="url" placeholder="https://youtube.com/@channel" inputmode="url"></label>
+ <label><span class="social-brand tt">♪</span><input id="socialTiktok" class="field profile-input" type="url" placeholder="https://tiktok.com/@username" inputmode="url"></label>
+ </div><button class="primary social-save-button" type="button" onclick="saveProfile()">Сохранить ссылки</button></div>
  <div class="profile-section profile-privacy-row"><div><strong>Личные сообщения</strong><div class="muted">Профиль виден всем, но написать вам нельзя</div></div><div class="curtain-tools" id="curtainTools"><button class="smallbtn" id="curtainDecorButton" type="button" onclick="scatterCurtainEmojis()">✨ Украшения</button><div class="curtain-color-control"><button class="curtain-color-button" id="curtainColorButton" type="button" onclick="$('curtainTonePicker').click()" aria-label="Изменить цвет штор" title="Цвет штор"><span aria-hidden="true">◉</span></button><input id="curtainTonePicker" type="color" value="#594080" oninput="setCurtainTone(this.value)" onchange="saveCurtainTone(this.value)" aria-label="Цвет штор"></div><button class="smallbtn" id="curtainButton" type="button" onclick="toggleCurtains()">Закрыть шторы</button></div></div>
  <div class="profile-section" id="pushSettings"><div class="profile-section-title">Уведомления</div><div id="pushStatus" class="muted">Проверяем поддержку уведомлений…</div><div class="row"><button class="primary" id="pushEnableButton" type="button" onclick="enablePushNotifications()">Включить</button><button class="smallbtn" id="pushDisableButton" type="button" onclick="disablePushNotifications()" style="display:none">Выключить</button></div></div>
  <div class="profile-section"><div class="profile-gift-heading"><div class="profile-section-title">🎁 Подарки</div><button class="gift-visibility-btn" type="button" onclick="toggleGiftCollection('myGiftCollection',this)">Скрыть</button></div><div id="myGiftCollection" class="gift-collection"></div></div><button class="link profile-signout" type="button" onclick="signOut()">Выйти из аккаунта</button></div>`;
  selectedCurtainColor=safeColor(profile.curtain_color||'#594080');$('modalBody').prepend($('ownCurtainPreview'));$('curtainTonePicker').value=selectedCurtainColor;$('ownCurtainPreview').style.setProperty('--curtain-base',selectedCurtainColor);$('curtainPreview')?.style.setProperty('--curtain-base',selectedCurtainColor);renderCurtainDecorations($('ownCurtainPreview'),profile.curtain_decorations||[]);$('modal').classList.remove('hidden');updatePushSettingsUI();loadGiftCollection($('myGiftCollection'),currentUser.id);
  $('previewAvatar').onclick=()=>$('avatarFile').click();$('previewAvatar').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('avatarFile').click()}};
  $('profileUsername').value=profile.username||'';$('displayName').value=profile.display_name||'';$('bio').value=profile.bio||'';
+ const savedSocials=profile.social_links&&typeof profile.social_links==='object'?profile.social_links:{};
+ $('socialVk').value=savedSocials.vk||'';$('socialWhatsapp').value=savedSocials.whatsapp||'';$('socialInstagram').value=savedSocials.instagram||'';$('socialYoutube').value=savedSocials.youtube||'';$('socialTiktok').value=savedSocials.tiktok||'';
  $('previewNick').textContent='@'+(profile.username||'username');$('previewDisplayName').textContent=profile.display_name||'';renderAvatar($('previewAvatar'),profile);updateCurtainButton();ugrRenderProfileBadges(currentUser.id,$('previewNick'));
  if(profile.cover_url)$('ownProfileCover').style.backgroundImage="linear-gradient(180deg,#0002,#0008),url('"+profile.cover_url+"')";
  $('avatarFile').onchange=()=>{const file=$('avatarFile').files?.[0];if(!file)return;if(file.size>5*1024*1024){toast('Фото должно быть меньше 5 МБ');return}const url=URL.createObjectURL(file);$('previewAvatar').innerHTML='';const img=document.createElement('img');img.src=url;$('previewAvatar').append(img)};
@@ -2122,6 +2152,7 @@ async function viewUserProfile(userId){
  $('modal').classList.remove('hidden');$('publicCurtainPreview').style.setProperty('--curtain-base',safeColor(p.curtain_color));renderCurtainDecorations($('publicCurtainPreview'),p.curtain_decorations||[]);$('publicProfileCover')?.style.setProperty('--ugr-cover',safeColor(p.curtain_color));if(p.cover_url)$('publicProfileCover').style.backgroundImage="linear-gradient(180deg,#0002,#0008),url('"+p.cover_url.replace(/'/g,'%27')+"')";if(p.cover_url)$('publicProfileCover').style.backgroundImage="linear-gradient(180deg,#0002,#0008),url('"+p.cover_url.replace(/'/g,'%27')+"')";$('publicDisplayName').textContent=p.display_name||p.username||'Пользователь';$('publicPreviewNick').textContent='@'+(p.username||'пользователь');$('metaUsername').textContent='@'+(p.username||'—');$('publicBio').textContent=p.bio||'Нет информации о себе';
  $('publicPreviewNick').after(Object.assign(document.createElement('div'),{className:'ugr-public-badges',textContent:p.created_at?Math.max(0,Math.floor((Date.now()-new Date(p.created_at).getTime())/86400000))+' дней в UGR':''}));ugrRenderProfileBadges(userId,$('publicPreviewNick'));if(p.created_at){$('metaJoined').textContent=new Date(p.created_at).toLocaleDateString('ru-RU',{year:'numeric',month:'long',day:'numeric'})}else{$('joinedRow').classList.add('hidden')}
  renderAvatar($('publicPreviewAvatar'),p);$('publicPreviewAvatar').classList.toggle('emoji-avatar',!p.avatar_url);
+ const socialBlock=renderSocialLinks(p.social_links);if(socialBlock)$('publicBio').parentElement.before(socialBlock);
  $('publicWriteButton').querySelector('span:last-child').textContent=closed?'Личка закрыта':'Чат';$('publicWriteButton').disabled=closed;$('publicWriteButton').title=closed?'Пользователь закрыл личные сообщения':'';$('publicWriteButton').onclick=()=>{if(closed){toast('Этот пользователь закрыл личные сообщения');return}startChat({id:userId,...p})};
  $('publicCallButton').onclick=()=>toast('Звонки пока не подключены к UGR MESSENGER');
  $('publicMoreButton').onclick=()=>{const action=confirm('Скопировать ссылку на профиль @'+(p.username||'пользователь')+'?');if(action){const url=location.origin+location.pathname+'?user='+encodeURIComponent(p.username||'');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(()=>toast('Ссылка скопирована')).catch(()=>toast(url));else toast(url)}};
@@ -2150,14 +2181,40 @@ async function toggleCurtains(){
  const {data,error}=await sb.from('profiles').update({profile_private:next}).eq('id',currentUser.id).select().single();
  if(error){if(stage){stage.classList.toggle('closed',!next);stage.classList.remove('closing')}toast('Не удалось изменить приватность: '+error.message);return;}profile=data;updateCurtainButton();toast(next?'Личные сообщения закрыты, шторы закрыты':'Личные сообщения открыты, шторы открыты');
 }
+const UGR_SOCIALS=[
+ {key:'vk',id:'socialVk',label:'VK',hosts:['vk.com','www.vk.com']},
+ {key:'whatsapp',id:'socialWhatsapp',label:'WhatsApp',hosts:['wa.me','www.whatsapp.com','whatsapp.com','api.whatsapp.com']},
+ {key:'instagram',id:'socialInstagram',label:'Instagram',hosts:['instagram.com','www.instagram.com']},
+ {key:'youtube',id:'socialYoutube',label:'YouTube',hosts:['youtube.com','www.youtube.com','youtu.be','www.youtu.be']},
+ {key:'tiktok',id:'socialTiktok',label:'TikTok',hosts:['tiktok.com','www.tiktok.com']},
+];
+function readSocialLinks(){
+ const result={};
+ for(const item of UGR_SOCIALS){
+  const raw=$(item.id)?.value.trim()||'';if(!raw)continue;
+  let url;try{url=new URL(/^https?:\/\//i.test(raw)?raw:'https://'+raw)}catch(_){throw new Error('Проверь ссылку '+item.label)}
+  if(url.protocol!=='https:'||!item.hosts.includes(url.hostname.toLowerCase())||url.username||url.password)throw new Error('Для '+item.label+' нужна ссылка на официальный сайт соцсети');
+  result[item.key]=url.href;
+ }
+ return result;
+}
+function renderSocialLinks(links){
+ const box=document.createElement('div');box.className='profile-section profile-social-links';
+ const title=document.createElement('div');title.className='profile-section-title';title.textContent='Соцсети';box.append(title);
+ const row=document.createElement('div');row.className='social-profile-row';
+ const data=links&&typeof links==='object'?links:{};
+ UGR_SOCIALS.forEach(item=>{const href=data[item.key];if(!href)return;const a=document.createElement('a');a.className='social-profile-link social-'+item.key;a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.title=item.label;a.setAttribute('aria-label',item.label);const mark=document.createElement('span');mark.className='social-brand '+item.key;mark.textContent=({vk:'VK',whatsapp:'WA',instagram:'◎',youtube:'▶',tiktok:'♪'})[item.key];a.append(mark);row.append(a)});
+ if(!row.children.length)return null;box.append(row);return box;
+}
 async function saveProfile(){
  const username=$('profileUsername').value.trim().toLowerCase(),display_name=$('displayName').value.trim(),bio=$('bio').value.trim();
+ let social_links;try{social_links=readSocialLinks()}catch(e){toast(e.message);return}
  if(!/^[a-z0-9_]{3,20}$/.test(username)){toast('Ник: 3–20 символов, латиница, цифры или _');return}
  let avatar_url=profile.avatar_url||null;const file=$('avatarFile')?.files?.[0];
  if(file){if(file.size>5*1024*1024){toast('Фото должно быть меньше 5 МБ');return}const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg',path=currentUser.id+'/'+Date.now()+'.'+ext;const {error:upErr}=await sb.storage.from('ugr-avatars').upload(path,file,{upsert:true,contentType:file.type||'image/jpeg'});if(upErr){toast('Не удалось загрузить фото: '+upErr.message);return}avatar_url=sb.storage.from('ugr-avatars').getPublicUrl(path).data.publicUrl}
  let cover_url=profile.cover_url||null;const coverFile=$('coverFile')?.files?.[0];
  if(coverFile){if(coverFile.size>8*1024*1024){toast('Обложка должна быть меньше 8 МБ');return}const ext=(coverFile.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg',path=currentUser.id+'/cover-'+Date.now()+'.'+ext;const {error:coverErr}=await sb.storage.from('ugr-avatars').upload(path,coverFile,{upsert:true,contentType:coverFile.type||'image/jpeg'});if(coverErr){toast('Не удалось загрузить обложку: '+coverErr.message);return}cover_url=sb.storage.from('ugr-avatars').getPublicUrl(path).data.publicUrl}
- const {data,error}=await sb.from('profiles').update({username,display_name,bio,avatar_url,avatar_emoji:file?null:(profile.avatar_emoji||null),cover_url,profile_private:!!profile.profile_private,curtain_color:safeColor(selectedCurtainColor||profile.curtain_color||'#594080')}).eq('id',currentUser.id).select().single();
+ const {data,error}=await sb.from('profiles').update({username,display_name,bio,social_links,avatar_url,avatar_emoji:file?null:(profile.avatar_emoji||null),cover_url,profile_private:!!profile.profile_private,curtain_color:safeColor(selectedCurtainColor||profile.curtain_color||'#594080')}).eq('id',currentUser.id).select().single();
  if(error){toast('Не удалось сохранить профиль: '+error.message);return}
  profile=data;$('myName').textContent='@'+profile.username;renderAvatar($('myAvatar'),profile);closeModal();toast('Профиль сохранён');
 }
