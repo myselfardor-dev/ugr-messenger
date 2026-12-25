@@ -1512,6 +1512,7 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 #modal.profile-fullscreen .profile-hero-text .profile-display-name{font-size:19px}
 #modal.profile-fullscreen .profile-hero-identity .profile-more-compact{flex:none;margin-left:auto}
 #modal.profile-fullscreen .profile-contact-actions{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:5px}
+#modal #publicMoreButton{position:relative;z-index:6;pointer-events:auto;touch-action:manipulation}
 #modal.profile-fullscreen .profile-social-editor{display:none!important}
 @media(max-width:600px){#modal.profile-fullscreen .profile-contact-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){
@@ -2191,10 +2192,11 @@ async function viewUserProfile(userId){
  renderAvatar($('publicPreviewAvatar'),p);$('publicPreviewAvatar').classList.toggle('emoji-avatar',!p.avatar_url);
  $('publicWriteButton').querySelector('span:last-child').textContent=closed?'Личка закрыта':'Чат';$('publicWriteButton').disabled=closed;$('publicWriteButton').title=closed?'Пользователь закрыл личные сообщения':'';$('publicWriteButton').onclick=()=>{if(closed){toast('Этот пользователь закрыл личные сообщения');return}startChat({id:userId,...p})};
  $('publicCallButton').onclick=()=>toast('Звонки пока не подключены к UGR MESSENGER');
- $('publicMoreButton').onclick=()=>openProfileSocials(p.social_links);
+ window.ugrPublicProfileSocialLinks=p.social_links&&typeof p.social_links==='object'?p.social_links:{};
  loadGiftCollection($('publicGiftCollection'),userId);
  }catch(e){toast('Не удалось открыть профиль: '+(e.message||e))}
 }
+document.addEventListener('click',function(event){const button=event.target.closest&&event.target.closest('#publicMoreButton');if(!button)return;event.preventDefault();event.stopPropagation();openProfileSocials(window.ugrPublicProfileSocialLinks||{});},true);
 const UGR_PROFILE_THEMES=['#594080','#315b88','#286b5a','#8a4a65','#8a6734','#35445f','#75433e','#41465b'];
 function renderProfileCoverSwatches(){const box=$('profileCoverSwatches');if(!box)return;box.innerHTML='';UGR_PROFILE_THEMES.forEach(color=>{const b=document.createElement('button');b.type='button';b.className='ugr-cover-swatch'+(safeColor(selectedCurtainColor)===color?' selected':'');b.style.background=color;b.title='Цвет обложки';b.setAttribute('aria-label','Выбрать цвет обложки');b.onclick=()=>{$('curtainColor').value=color;previewCurtainColor(color)};box.append(b)})}
 function ownProfileUrl(){return location.origin+location.pathname+'?user='+encodeURIComponent(profile?.username||'')}
