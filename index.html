@@ -1458,6 +1458,12 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 #modal.profile-fullscreen .panel>.row:first-child:after{top:auto;bottom:-2px;height:7px}
 @keyframes ugrHolidayGlow{0%,100%{opacity:.52}50%{opacity:.88}}
 @media(prefers-reduced-motion:reduce){#app .topbar:after,#modal.profile-fullscreen .panel>.row:first-child:after{animation:none;opacity:.65}}
+
+/* Garland accents continue through the app menu and utility dialogs */
+#modal .panel>.row:first-child{position:relative;overflow:visible}
+#modal .panel>.row:first-child:after{content:"";position:absolute;left:12px;right:12px;bottom:-2px;height:7px;pointer-events:none;z-index:8;background:radial-gradient(circle at 6% 70%,#f6d98b 0 2px,transparent 3px),radial-gradient(circle at 19% 90%,#b5e9d4 0 2px,transparent 3px),radial-gradient(circle at 32% 70%,#f3a5a5 0 2px,transparent 3px),radial-gradient(circle at 45% 90%,#f6d98b 0 2px,transparent 3px),radial-gradient(circle at 58% 70%,#b5e9d4 0 2px,transparent 3px),radial-gradient(circle at 71% 90%,#f3a5a5 0 2px,transparent 3px),radial-gradient(circle at 84% 70%,#f6d98b 0 2px,transparent 3px),radial-gradient(circle at 96% 90%,#b5e9d4 0 2px,transparent 3px);filter:drop-shadow(0 0 3px #f4d28a55);animation:ugrHolidayGlow 4.8s ease-in-out infinite alternate}
+.brand{position:relative}
+.brand:after{content:"";position:absolute;left:4px;right:4px;bottom:-7px;height:5px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 8% 50%,#f6d98b 0 2px,transparent 3px),radial-gradient(circle at 29% 50%,#b5e9d4 0 2px,transparent 3px),radial-gradient(circle at 50% 50%,#f3a5a5 0 2px,transparent 3px),radial-gradient(circle at 71% 50%,#f6d98b 0 2px,transparent 3px),radial-gradient(circle at 92% 50%,#b5e9d4 0 2px,transparent 3px);opacity:.72;animation:ugrHolidayGlow 4.8s ease-in-out infinite alternate}
 </style>
 </head>
 <body><div id="authScreen" class="screen">
