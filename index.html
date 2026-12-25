@@ -1530,6 +1530,20 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
  #modal.profile-fullscreen .profile-editor-head .profile-more-compact{flex:0 0 42px!important;width:42px!important;height:42px!important;margin-left:auto!important;align-self:center!important;position:relative!important;z-index:20!important}
  #modal.profile-fullscreen .profile-contact-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
+
+/* Mobile own-profile layout: keep the More control beside the avatar, never below it. */
+@media(max-width:600px){
+ #modal.profile-fullscreen .profile-editor-head{
+  grid-template-columns:100px minmax(0,1fr) 42px!important;
+  align-items:center!important;
+ }
+ #modal.profile-fullscreen .profile-editor-head .profile-more-compact{
+  grid-column:3!important;grid-row:1!important;
+  justify-self:end!important;align-self:center!important;
+  width:38px!important;height:38px!important;
+  margin:0!important;position:relative!important;z-index:25!important;
+ }
+}
 </style>
 </head>
 <body><div id="authScreen" class="screen">
