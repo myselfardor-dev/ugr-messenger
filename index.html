@@ -1757,8 +1757,16 @@ async function submitAuth(){
 }
 async function enterApp(user){
  currentUser=user;applyUgrPrefs();$('authScreen').classList.add('hidden');$('app').classList.remove('hidden');
- await loadProfile();startLastSeenTracking();await ensureDeveloperChat();await loadChats();await claimDailyXp();await loadUnreadNotifications();subscribeGlobalMessages();subscribeNotifications();const sharedProfile=new URLSearchParams(location.search).get('user');if(sharedProfile&&/^[a-z0-9_]{3,20}$/.test(sharedProfile))setTimeout(()=>viewUserProfileByUsername(sharedProfile),250);
+ await loadProfile();
+ startLastSeenTracking();
+ await ensureDeveloperChat();
+ subscribeGlobalMessages();
+ subscribeNotifications();
+ const sharedProfile=new URLSearchParams(location.search).get('user');
+ if(sharedProfile&&/^[a-z0-9_]{3,20}$/.test(sharedProfile))setTimeout(()=>viewUserProfileByUsername(sharedProfile),250);
  sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){if(lastSeenHeartbeatTimer)clearInterval(lastSeenHeartbeatTimer);location.reload()}});
+ void Promise.allSettled([claimDailyXp(),loadUnreadNotifications()]);
+ await loadChats();
 }
 async function loadProfile(){
  const {data,error}=await sb.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
@@ -1846,18 +1854,52 @@ async function openNotifications(){
  await sb.from('notifications').update({read_at:new Date().toISOString()}).is('read_at',null);await loadUnreadNotifications();
 }
 async function loadChats(){
- const {data,error}=await sb.from('conversation_members').select('conversation_id').eq('user_id',currentUser.id);
+ const {data,error}=await sb.from('conversation_members').select('conversation_id,user_id').eq('user_id',currentUser.id);
  if(error){toast(error.message);return}
  const ids=[...new Set((data||[]).map(x=>x.conversation_id))];chats=[];
- for(const id of ids){
-  const {data:members}=await sb.from('conversation_members').select('user_id').eq('conversation_id',id);
-  const other=(members||[]).find(x=>x.user_id!==currentUser.id);if(!other)continue;
-  let card=null;if(other.user_id===DEVELOPER_USER_ID){const {data:devCard}=await sb.rpc('get_developer_profile_card');card=Array.isArray(devCard)?devCard[0]:devCard;}else{const {data:cards}=await sb.rpc('get_profile_cards',{target_user_ids:[other.user_id]});card=cards?.[0]||null;}const {data:details}=await sb.rpc('get_public_profile_details',{target_user_id:other.user_id});const detail=Array.isArray(details)?details[0]:details;const p=card?{...card,...(detail||{}),...(other.user_id===DEVELOPER_USER_ID?card:{}),id:other.user_id}:null;
-  const {data:last}=await sb.from('messages').select('body,created_at').eq('conversation_id',id).order('created_at',{ascending:false}).limit(1);  if(p)chats.push({id,other:p,last:last?.[0]||null});
+ if(!ids.length){renderChats();void ugrLoadMoments();void ugrListenDuels();return}
+ const {data:allMembers,error:membersError}=await sb.from('conversation_members').select('conversation_id,user_id').in('conversation_id',ids);
+ if(membersError)console.warn('Chat members:',membersError.message);
+ const peerByConversation=new Map();
+ (allMembers||[]).forEach(row=>{if(row.user_id!==currentUser.id&&!peerByConversation.has(row.conversation_id))peerByConversation.set(row.conversation_id,row.user_id)});
+ const peers=[...new Set([...peerByConversation.values()])];
+ const regularPeers=peers.filter(id=>id!==DEVELOPER_USER_ID);
+ const [cardsResult,devResult]=await Promise.all([
+  regularPeers.length?sb.rpc('get_profile_cards',{target_user_ids:regularPeers}):Promise.resolve({data:[],error:null}),
+  peers.includes(DEVELOPER_USER_ID)?sb.rpc('get_developer_profile_card'):Promise.resolve({data:null,error:null})
+ ]);
+ if(cardsResult.error)console.warn('Profile cards:',cardsResult.error.message);
+ if(devResult.error)console.warn('Developer profile:',devResult.error.message);
+ const cardByUser=new Map((cardsResult.data||[]).map(card=>[card.id||card.user_id,card]));
+ const devCard=Array.isArray(devResult.data)?devResult.data[0]:devResult.data;
+ const entries=ids.map(id=>({id,peer:peerByConversation.get(id)})).filter(x=>x.peer);
+ const [detailsResults,lastResults]=await Promise.all([
+  Promise.all(entries.map(x=>sb.rpc('get_public_profile_details',{target_user_id:x.peer}))),
+  Promise.all(entries.map(x=>sb.from('messages').select('body,created_at').eq('conversation_id',x.id).order('created_at',{ascending:false}).limit(1)))
+ ]);
+ chats=entries.map((entry,index)=>{
+  const card=entry.peer===DEVELOPER_USER_ID?devCard:cardByUser.get(entry.peer);
+  const rawDetails=detailsResults[index]?.data;
+  const detail=Array.isArray(rawDetails)?rawDetails[0]:rawDetails;
+  const person=card?{...card,...(detail||{}),...(entry.peer===DEVELOPER_USER_ID?card:{}),id:entry.peer}:null;
+  const last=lastResults[index]?.data?.[0]||null;
+  return person?{id:entry.id,other:person,last}:null;
+ }).filter(Boolean);
+ await attachAvatarAppearance(chats.map(c=>c.other));
+ const idsForStatus=chats.map(c=>c.other.id||c.other.user_id).filter(Boolean);
+ if(idsForStatus.length){
+  const {data:statuses,error:statusErr}=await sb.rpc('get_ugr_user_statuses',{target_user_ids:idsForStatus});
+  if(!statusErr)(statuses||[]).forEach(s=>{const c=chats.find(z=>(z.other.id||z.other.user_id)===s.user_id);if(c)Object.assign(c.other,{status_text:s.status_text,status_emoji:s.status_emoji})});
+  const {data:seen,error:seenError}=await sb.rpc('get_profile_last_seen',{target_user_ids:idsForStatus});
+  if(!seenError)(seen||[]).forEach(x=>lastSeenByUser.set(x.user_id,x.last_seen_at));else console.warn('last seen:',seenError.message);
+  ugrChatStreaks.clear();
+  const {data:streakRows,error:streakErr}=await sb.from('ugr_streaks').select('user_low,user_high,current_days,best_days').or('user_low.eq.'+currentUser.id+',user_high.eq.'+currentUser.id);
+  if(!streakErr)(streakRows||[]).forEach(st=>{const peer=st.user_low===currentUser.id?st.user_high:st.user_low;ugrChatStreaks.set(peer,Number(st.current_days)||0)});
  }
- await attachAvatarAppearance(chats.map(c=>c.other));const idsForStatus=chats.map(c=>c.other.id||c.other.user_id).filter(Boolean);if(idsForStatus.length){const {data:statuses,error:statusErr}=await sb.rpc('get_ugr_user_statuses',{target_user_ids:idsForStatus});if(!statusErr)(statuses||[]).forEach(s=>{const c=chats.find(z=>(z.other.id||z.other.user_id)===s.user_id);if(c)Object.assign(c.other,{status_text:s.status_text,status_emoji:s.status_emoji})})}
- if(idsForStatus.length){const {data:seen,error:seenError}=await sb.rpc('get_profile_last_seen',{target_user_ids:idsForStatus});if(!seenError)(seen||[]).forEach(x=>lastSeenByUser.set(x.user_id,x.last_seen_at));else console.warn('last seen:',seenError.message);
-  ugrChatStreaks.clear();const {data:streakRows,error:streakErr}=await sb.from('ugr_streaks').select('user_low,user_high,current_days,best_days').or('user_low.eq.'+currentUser.id+',user_high.eq.'+currentUser.id);if(!streakErr)(streakRows||[]).forEach(st=>{const peer=st.user_low===currentUser.id?st.user_high:st.user_low;ugrChatStreaks.set(peer,Number(st.current_days)||0)})} chats.sort((a,b)=>{const ap=(a.other.id||a.other.user_id)===DEVELOPER_USER_ID,bp=(b.other.id||b.other.user_id)===DEVELOPER_USER_ID;if(ap!==bp)return ap?-1:1;return new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0)});renderChats();await ugrLoadMoments();await ugrListenDuels();
+ chats.sort((a,b)=>{const ap=(a.other.id||a.other.user_id)===DEVELOPER_USER_ID,bp=(b.other.id||b.other.user_id)===DEVELOPER_USER_ID;if(ap!==bp)return ap?-1:1;return new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0)});
+ renderChats();
+ void ugrLoadMoments();
+ void ugrListenDuels();
 }
 function formatLastSeen(value){
  if(!value)return 'Не в сети';const d=new Date(value);if(Number.isNaN(d.getTime()))return 'Не в сети';
