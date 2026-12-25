@@ -1567,6 +1567,27 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 .social-edit-list .social-brand svg{width:23px;height:23px}
 @media(prefers-reduced-motion:reduce){.ugr-winter-snow{display:none!important}}
 
+
+/* UGR experimental social space */
+.ugr-lab-launch{grid-column:1/-1;background:linear-gradient(110deg,#302442,#1d2634)!important;border-color:#66518a!important}
+.ugr-lab-launch span{margin-right:7px}
+.ugr-lab-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px 0}
+.ugr-lab-tab{padding:9px 3px;border:1px solid var(--line);border-radius:10px;background:#1b1a25;color:#c9c1d9;font-size:11px}
+.ugr-lab-tab.active{background:#493477;border-color:#9875d0;color:#fff}
+.ugr-lab-card{padding:14px;background:#1b1a25;border:1px solid #343141;border-radius:14px;margin:9px 0}
+.ugr-lab-card h3{margin:0 0 7px;font-size:15px}
+.ugr-lab-card p{margin:5px 0;color:var(--muted);font-size:12px}
+.ugr-lab-list{display:grid;gap:7px;margin-top:10px}
+.ugr-lab-item{padding:10px;background:#242131;border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+.ugr-lab-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.ugr-lab-actions button{flex:1}
+.ugr-lab-status{display:inline-flex;padding:5px 9px;border-radius:99px;background:#2c2540;color:#d9c5ff;font-size:11px}
+.ugr-lab-note{font-size:11px;color:#a49bb4;margin-top:12px}
+.ugr-lab-identity{padding:18px;border-radius:15px;background:linear-gradient(135deg,#35284e,#182a37);border:1px solid #66518a;text-align:center}
+.ugr-lab-identity strong{display:block;font-size:20px;letter-spacing:1px}
+.ugr-lab-identity small{color:#d2c4ed}
+@media(max-width:700px){.ugr-lab-tabs{gap:3px}.ugr-lab-tab{font-size:10px;padding:8px 1px}}
+
 </style>
 </head>
 <body><div id="authScreen" class="screen">
@@ -1602,7 +1623,7 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
  <aside class="sidebar">
   <div class="brand"><img class="logo" src="./icons/icon-192.png?v=2" alt="UGR"><div><div class="brand-name">UGR</div><div class="brand-sub">MESSENGER</div></div></div>
   <div class="search ugr-unified-search"><div class="ugr-search-wrap"><span class="ugr-search-icon">⌕</span><input id="searchChats" placeholder="Поиск чатов или людей..." autocomplete="off" oninput="handleUnifiedSearch()"><button type="button" class="ugr-search-clear hidden" id="clearUnifiedSearch" onclick="clearUnifiedSearch()" aria-label="Очистить поиск">×</button></div><div class="ugr-search-caption">Ищи по нику пользователя или по своим чатам</div></div>
-  <nav class="toolbar ugr-menu-grid" aria-label="Главное меню"><button class="smallbtn" onclick="openProfile()"><span>◉</span>Профиль</button><button class="smallbtn gift-launch" onclick="openGiftShop()"><span>🎁</span>Подарки</button><button class="smallbtn" onclick="openTop10()"><span>🏆</span>TOP-10</button><button class="smallbtn" onclick="ugrOpenControlCenter()"><span>⚙</span>Настройки</button></nav>
+  <nav class="toolbar ugr-menu-grid" aria-label="Главное меню"><button class="smallbtn ugr-lab-launch" onclick="ugrOpenLab()"><span>✦</span>UGR SPACE · эксперимент</button><button class="smallbtn" onclick="openProfile()"><span>◉</span>Профиль</button><button class="smallbtn gift-launch" onclick="openGiftShop()"><span>🎁</span>Подарки</button><button class="smallbtn" onclick="openTop10()"><span>🏆</span>TOP-10</button><button class="smallbtn" onclick="ugrOpenControlCenter()"><span>⚙</span>Настройки</button></nav>
   <div class="section">ВАШИ ЧАТЫ</div><div class="chat-list" id="chatList"></div>
   <div class="sidebar-bottom"><div class="me-avatar" id="myAvatar">U</div><div class="me"><strong id="myName">Профиль</strong><small id="myEmail"></small></div><button class="icon-btn" onclick="signOut()" title="Выйти">↪</button></div>
  </aside>
@@ -1614,7 +1635,48 @@ button:active,.smallbtn:active,.icon-btn:active,.record-btn:active,.send:active,
 </div>
 <div id="modal" class="screen hidden"><div class="panel"><div class="row"><h2 id="modalTitle" style="flex:1;margin:0">Поиск</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><div id="modalBody" class="form"></div></div></div>
 <div id="toast" class="toast hidden"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+/* UGR SPACE: first five experimental modules. Prototype data stays on this device. */
+const UGR_LAB_KEY='ugr-space-lab-v1';
+let ugrLabTab='world';
+function ugrLabState(){try{return JSON.parse(localStorage.getItem(UGR_LAB_KEY)||'{}')}catch(_){return {}}}
+function ugrLabSave(v){localStorage.setItem(UGR_LAB_KEY,JSON.stringify(v))}
+function ugrLabEsc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function ugrOpenLab(tab){
+ ugrLabTab=tab||'world';
+ $('modalTitle').textContent='UGR SPACE';
+ $('modal').classList.add('profile-fullscreen');
+ ugrRenderLab();
+ $('modal').classList.remove('hidden');
+}
+function ugrLabSwitch(tab){ugrLabTab=tab;ugrRenderLab()}
+function ugrRenderLab(){
+ const st=ugrLabState(), tabs=[['world','🌍','WORLD'],['memory','▤','MEMORY'],['identity','✦','ID'],['live','◉','LIVE'],['signals','⌁','SIGNALS']];
+ let html='<div class="muted">Пять новых направлений UGR. Сейчас это тестовый прототип.</div><div class="ugr-lab-tabs">'+tabs.map(t=>'<button class="ugr-lab-tab '+(ugrLabTab===t[0]?'active':'')+'" onclick="ugrLabSwitch(\''+t[0]+'\')">'+t[1]+' '+t[2]+'</button>').join('')+'</div>';
+ if(ugrLabTab==='world'){
+  html+='<div class="ugr-lab-card"><h3>🌍 Твоё место в UGR</h3><p>Создай точку, которая станет частью общего мира: база, дом, двор или любимое место вашей компании.</p><input id="ugrWorldName" class="field" maxlength="40" placeholder="Название места"><textarea id="ugrWorldDesc" class="field" rows="2" maxlength="140" placeholder="Что здесь происходит?"></textarea><div class="ugr-lab-actions"><button class="primary" onclick="ugrLabAddWorld()">Создать место</button></div></div><div class="ugr-lab-list">'+((st.places||[]).map(p=>'<div class="ugr-lab-item"><strong>📍 '+ugrLabEsc(p.name)+'</strong><div class="muted">'+ugrLabEsc(p.desc)+'</div></div>').join('')||'<div class="muted">Пока пусто. Первое место можно создать выше.</div>')+'</div>';
+ }else if(ugrLabTab==='memory'){
+  html+='<div class="ugr-lab-card"><h3>▤ Архив вашей истории</h3><p>Сохраняй события, которые не хочется терять среди тысяч сообщений.</p><input id="ugrMemoryTitle" class="field" maxlength="60" placeholder="Событие или воспоминание"><textarea id="ugrMemoryText" class="field" rows="3" maxlength="500" placeholder="Что произошло?"></textarea><div class="ugr-lab-actions"><button class="primary" onclick="ugrLabAddMemory()">Сохранить в архив</button></div></div><div class="ugr-lab-list">'+((st.memories||[]).slice().reverse().map(m=>'<div class="ugr-lab-item"><strong>'+ugrLabEsc(m.title)+'</strong><div class="muted">'+ugrLabEsc(m.date)+'</div><div>'+ugrLabEsc(m.text)+'</div></div>').join('')||'<div class="muted">Архив пока пуст.</div>')+'</div>';
+ }else if(ugrLabTab==='identity'){
+  const nick=profile?.username||'username', name=profile?.display_name||profile?.username||'Твой профиль';
+  html+='<div class="ugr-lab-card"><h3>✦ Твоя карточка</h3><p>Персональный визуальный стиль, который будет узнаваем в UGR.</p><div class="ugr-lab-identity" id="ugrIdentityPreview"><strong>'+ugrLabEsc(name)+'</strong><small>@'+ugrLabEsc(nick)+' · '+ugrLabEsc(st.identityTag||'свой человек')+'</small></div><input id="ugrIdentityTag" class="field" maxlength="28" placeholder="Короткая подпись" value="'+ugrLabEsc(st.identityTag||'')+'"><div class="ugr-lab-actions"><button class="primary" onclick="ugrLabSaveIdentity()">Сохранить стиль</button></div></div>';
+ }else if(ugrLabTab==='live'){
+  html+='<div class="ugr-lab-card"><h3>◉ Комната присутствия</h3><p>Идея LIVE: зайти в комнату с друзьями, быть на связи, слушать музыку и проводить время вместе.</p><div class="ugr-lab-status">'+(st.liveRoom?'Комната создана: '+ugrLabEsc(st.liveRoom):'Сейчас нет активной комнаты')+'</div><div class="ugr-lab-actions"><button class="primary" onclick="ugrLabCreateRoom()">Создать комнату</button><button class="smallbtn" onclick="ugrLabCloseRoom()">Закрыть</button></div><div class="ugr-lab-note">Пока это локальный макет: другие пользователи не подключаются, голосовой связи ещё нет.</div></div>';
+ }else{
+  const signals=['Я рядом','Зови, если что','На связи','Занят, позже','Есть свободное время'];
+  html+='<div class="ugr-lab-card"><h3>⌁ Сигнал друзьям</h3><p>Короткий статус вместо сообщения в каждый чат.</p><div class="ugr-lab-list">'+signals.map((v,i)=>'<button class="smallbtn" onclick="ugrLabSetSignal('+i+')">'+ugrLabEsc(v)+'</button>').join('')+'</div><div class="ugr-lab-status" style="margin-top:12px">Твой сигнал: '+ugrLabEsc(st.signal||'не установлен')+'</div><div class="ugr-lab-note">Сигнал пока сохраняется только на этом устройстве.</div></div>';
+ }
+ html+='<div class="ugr-lab-note">Экспериментальная сборка. Данные этого прототипа хранятся локально и пока не синхронизируются между аккаунтами.</div>';
+ $('modalBody').innerHTML=html;
+}
+function ugrLabAddWorld(){const n=$('ugrWorldName')?.value.trim();if(!n)return toast('Введи название места');const st=ugrLabState();st.places=st.places||[];st.places.push({name:n,desc:$('ugrWorldDesc').value.trim()});ugrLabSave(st);ugrRenderLab()}
+function ugrLabAddMemory(){const n=$('ugrMemoryTitle')?.value.trim(),t=$('ugrMemoryText')?.value.trim();if(!n||!t)return toast('Заполни событие и описание');const st=ugrLabState();st.memories=st.memories||[];st.memories.push({title:n,text:t,date:new Date().toLocaleDateString('ru-RU')});ugrLabSave(st);ugrRenderLab()}
+function ugrLabSaveIdentity(){const st=ugrLabState();st.identityTag=$('ugrIdentityTag')?.value.trim()||'свой человек';ugrLabSave(st);ugrRenderLab();toast('Карточка сохранена')}
+function ugrLabCreateRoom(){const st=ugrLabState();st.liveRoom='UGR-'+Math.random().toString(36).slice(2,7).toUpperCase();ugrLabSave(st);ugrRenderLab()}
+function ugrLabCloseRoom(){const st=ugrLabState();st.liveRoom='';ugrLabSave(st);ugrRenderLab()}
+function ugrLabSetSignal(i){const vals=['Я рядом','Зови, если что','На связи','Занят, позже','Есть свободное время'];const st=ugrLabState();st.signal=vals[i];ugrLabSave(st);ugrRenderLab();toast('Сигнал установлен')}
+
+</script>
 <script>
 const SUPABASE_URL='https://wpdltxncbzcuwmidtzys.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_PNACWSzOfHMNLFB-1Lbj7g_kqLVvKnM';
